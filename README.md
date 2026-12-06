@@ -3,6 +3,7 @@
 基于开源博客项目改造的大学软件协会官方博客，用作毕业设计项目。前台与后台统一为 **Google Material Design 3** 设计语言，支持浅色 / 深色 / 跟随系统三态与 5 套动态配色。
 
 - 项目路径：`X:\Coder\Java\SoftwareAssociation_Blog`（Java 项目统一存放位置，已导入 IntelliJ IDEA）
+- GitHub 仓库：<https://github.com/aeon20071/SW-Blog>（原 `aeon20071/SoftwareAssociation_Blog`，旧地址自动重定向）
 - 访问地址：<http://localhost:8080/>
 - 技术栈：Java 17 + Spring Boot 2.7.18 + MyBatis + Thymeleaf + Layui + MySQL 8.0.28
 - 前端：Material Design 3 自建设计系统（CSS 变量 / tonal palette / state layer / motion），无外部运行时依赖
@@ -69,7 +70,7 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 ## 版本历史（完善内容按版本记录）
 
-> 说明：以下版本按实际完成顺序编号；截至 v2.3.0，所有改动**尚未提交 git**。
+> 说明：以下版本按实际完成顺序编号；v0.9.0–v2.3.0 已随 `26423e3` 推送到 GitHub，v2.4.0 及之后的改动另记。
 > 内部标识 `com.my.bbs`、`my_bbs_db`、`tb_bbs_*` 保留不变，仅品牌与前后台界面统一为 SW-Blog / M3。
 
 ### v0.9.0 · 项目导入基线（2026-12-02）
@@ -181,6 +182,13 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 - 根治手动启动时的同类报错：`start-mysql-hidden.vbs` 去掉 WMI 进程检测（调用方 `start-mysql.bat` 已用 3306 监听做判断，不会重复启动），改为 `On Error Resume Next` + `WScript.Quit 0` 静默执行，`sh.Run` 的命令行参数保持原样；即使脚本宿主或路径异常也不会再弹阻断式错误框，bat 后续的 3306 检测与 `start /min` 回退分支仍可兜底。
 - 影响与替代方案：MySQL 不再开机常驻，网站与 Navicat 需要数据库时双击 `start-app.bat` 即可（脚本自动检测 3306 并拉起）。注册表 `Run` 项与计划任务中均无相关自启条目，无需额外清理。
 - 验证：静态检查确认启动项已无任何启动调用、隐藏脚本已无 `winmgmts` / `ExecQuery` 代码；文件保持 LF + 纯 ASCII 无 BOM（与原文件一致）；当前 3306 / 8080 均未监听，未启动任何服务。实际执行脚本的运行时验证被本机安全策略拦截（禁止调用脚本宿主执行任意代码），故未实跑，需下次开机 / 双击 `start-app.bat` 时确认。
+
+### v2.4.0 · 推送 GitHub 与仓库基本信息同步（2026-12-06）
+
+- 将 v0.9.0–v2.3.0 的全部改动一次性提交为 `26423e3`（79 个文件、+6323 / −3483）并推送到 `main`；`app.log` 加入 `.gitignore`，不进入仓库。
+- GitHub 仓库由 `aeon20071/SoftwareAssociation_Blog` 重命名为 **`aeon20071/SW-Blog`**，本地 `origin` 同步更新，旧地址由 GitHub 自动重定向；本地目录 `X:\Coder\Java\SoftwareAssociation_Blog` 保持不变，避免影响 `start-app.bat` 与 IDEA 项目路径。
+- 更新仓库 About：描述改为 SW-Blog / M3 / Java 17 + Spring Boot 2.7.18 的中英双语简介；新增 8 个 topics（`java`、`spring-boot`、`material-design-3`、`thymeleaf`、`mybatis`、`mysql`、`blog`、`graduation-project`）；网站留空。
+- 同步替换项目内 **19 个文件 / 21 处**旧仓库链接（页脚、详情页资源卡、issue 链接、Java `@link` 注释），统一指向 `https://github.com/aeon20071/SW-Blog`；README 的 v0.9.0 历史记录保留当时的旧仓库名以保持史实。
 
 ---
 

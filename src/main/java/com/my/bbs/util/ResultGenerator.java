@@ -8,7 +8,7 @@ import org.springframework.util.StringUtils;
  * @author 13
  * @qq交流群 719099151
  * @email 2449207463@qq.com
- * @link https://github.com/aeon20071/SoftwareAssociation_Blog
+ * @link https://github.com/aeon20071/SW-Blog
  */
 public class ResultGenerator {
     private static final String DEFAULT_SUCCESS_MESSAGE = "SUCCESS";
