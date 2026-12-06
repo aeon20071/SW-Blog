@@ -8,7 +8,9 @@
 package com.my.bbs.config;
 
 import com.my.bbs.common.Constants;
-import com.my.bbs.interceptor.MyBBSLoginInterceptor;
+import com.my.bbs.interceptor.SWBlogAdminInterceptor;
+import com.my.bbs.interceptor.SWBlogAutoLoginInterceptor;
+import com.my.bbs.interceptor.SWBlogLoginInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -16,20 +18,39 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-public class MyBBSWebMvcConfigurer implements WebMvcConfigurer {
+public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
 
     @Autowired
-    private MyBBSLoginInterceptor myBBSLoginInterceptor;
+    private SWBlogLoginInterceptor swBlogLoginInterceptor;
+
+    @Autowired
+    private SWBlogAutoLoginInterceptor swBlogAutoLoginInterceptor;
+
+    @Autowired
+    private SWBlogAdminInterceptor swBlogAdminInterceptor;
 
     public void addInterceptors(InterceptorRegistry registry) {
+        // 后台登录保护（登录页与登录请求本身放行）
+        registry.addInterceptor(swBlogAdminInterceptor)
+                .addPathPatterns("/admin/**")
+                .excludePathPatterns("/admin/login", "/admin/toAdmin", "/admin/tologin",
+                        "/admin/", "/admin", "/admin/admin",
+                        "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/admin/images/**");
+        // v1.8.0：先跑自动登录（读取「记住我」cookie 恢复 session），再做登录校验。
+        // 静态资源不需要登录态，直接跳过以免每个 css/js 都查一次库。
+        registry.addInterceptor(swBlogAutoLoginInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
+                        "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
         // 登陆拦截
-        registry.addInterceptor(myBBSLoginInterceptor)
+        registry.addInterceptor(swBlogLoginInterceptor)
                 .excludePathPatterns("/register")
                 .excludePathPatterns("/login")
                 .addPathPatterns("/logout")
                 .addPathPatterns("/addPostPage")
                 .addPathPatterns("/addPost")
                 .addPathPatterns("/addCollect/**")
+                .addPathPatterns("/delCollect/**")
                 .addPathPatterns("/editPostPage/**")
                 .addPathPatterns("/editPost")
                 .addPathPatterns("/detail/**")

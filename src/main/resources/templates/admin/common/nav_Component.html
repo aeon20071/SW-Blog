@@ -1,59 +1,53 @@
-
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-
-<div class="navbar-default navbar-static-side" role="navigation" th:fragment="nav">
-    <div class="nav-close"><i class="fa fa-times-circle"></i>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- v2.1.0 后台侧边导航：CSS Grid 内的普通文档流，不再用 H+ 的 fixed-sidebar / iframe -->
+<div class="admin-side" th:fragment="nav(active)">
+    <div class="admin-brand">
+        <span class="admin-brand-mark">S</span>
+        <span>
+            <strong>SW-Blog</strong>
+            <small>软件协会 · 管理后台</small>
+        </span>
     </div>
-    <div class="sidebar-collapse">
-        <ul class="nav" id="side-menu">
-            <li class="nav-header">
-                <div class="dropdown profile-element">
-                    <a data-toggle="dropdown" class="dropdown-toggle" href="#">
-                                <span class="clear">
-                                    <span class="block m-t-xs" style="font-size:20px;">
-                                        <i class="fa fa-area-chart"></i>
-                                        <strong class="font-bold">软协博客后台</strong>
-                                    </span>
-                                </span>
-                    </a>
-                </div>
-                <div class="logo-element">
-                </div>
-            </li>
-            <li class="hidden-folded padder m-t m-b-sm text-muted text-xs">
-                <span class="ng-scope">首页</span>
-            </li>
-            <li>
-                <a class="J_menuItem" th:href="@{/admin/toindex}">
-                    <i class="fa fa-home"></i>
-                    <span class="nav-label">首页</span>
-                </a>
-            </li>
-            <li class="hidden-folded padder m-t m-b-sm text-muted text-xs">
-                <span class="ng-scope">用户管理</span>
-            </li>
-            <li>
-                <a class="J_menuItem" th:href="@{/admin/toUserAdmin}">
-                    <i class="fa fa-home"></i>
-                    <span class="nav-label">用户列表</span>
-                </a>
-            </li>
-            <li class="line dk"></li>
-            <li class="hidden-folded padder m-t m-b-sm text-muted text-xs">
-                <span class="ng-scope">软协博客管理</span>
-            </li>
-            <li>
-                <a href="#"><i class="fa fa-envelope"></i> <span class="nav-label">博客主页管理 </span></a>
-                <ul class="nav nav-second-level">
-                    <li><a class="J_menuItem" th:href="@{/admin/toBlogsSet}">发布公告</a>
-                    </li>
-                    <li><a class="J_menuItem" th:href="@{/admin/toBlogs}">文章审核</a>
-                    </li>
-                </ul>
-            </li>
-        </ul>
+
+    <div class="admin-nav-group">概览</div>
+    <nav class="admin-nav" aria-label="后台导航">
+        <a th:href="@{/admin/toindex}" th:classappend="${active=='index'} ? 'is-active' : ''">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-5h8v13h-8V8Z"/></svg>
+            控制台
+        </a>
+    </nav>
+
+    <div class="admin-nav-group">内容管理</div>
+    <nav class="admin-nav">
+        <a th:href="@{/admin/toBlogs}" th:classappend="${active=='blog'} ? 'is-active' : ''">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4V4Zm0 5h16v3H4V9Zm0 5h10v3H4v-3Zm13 0h3v3h-3v-3Z"/></svg>
+            文章审核
+        </a>
+        <a th:href="@{/admin/toBlogsSet}" th:classappend="${active=='blogset'} ? 'is-active' : ''">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg>
+            公告管理
+        </a>
+        <a th:href="@{/addPostPage}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+            发布文章
+        </a>
+    </nav>
+
+    <div class="admin-nav-group">用户与站点</div>
+    <nav class="admin-nav">
+        <a th:href="@{/admin/toUserAdmin}" th:classappend="${active=='clients'} ? 'is-active' : ''">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg>
+            会员管理
+        </a>
+        <a th:href="@{/index}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z"/></svg>
+            返回前台
+        </a>
+    </nav>
+
+    <div class="admin-side-foot">
+        SW-Blog · Material Design 3<br>信息学院软件协会 2026
     </div>
 </div>
-
-
 </html>

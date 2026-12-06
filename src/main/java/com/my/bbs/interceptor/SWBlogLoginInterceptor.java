@@ -16,15 +16,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 /**
- * My-BBS系统身份验证拦截器
+ * SW-Blog系统身份验证拦截器
  *
  * @author 13
  * @qq交流群 719099151
  * @email 2449207463@qq.com
- * @link https://github.com/ZHENFENG13/My-BBS
+ * @link https://github.com/aeon20071/SoftwareAssociation_Blog
  */
 @Component
-public class MyBBSLoginInterceptor implements HandlerInterceptor {
+public class SWBlogLoginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object o) throws Exception {

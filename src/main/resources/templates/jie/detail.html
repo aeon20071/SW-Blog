@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="header::head-fragment('文章详情')">
-    <style>
-        .layui-btn{background-color:#287ED4;}
-    </style>
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
@@ -15,15 +12,12 @@
             <th:block th:unless="${null == bbsPostCategories}">
                 <th:block th:each="c : ${bbsPostCategories}">
                     <li th:class="${null !=categoryId and categoryId==c.categoryId} ?'layui-hide-xs layui-this':''">
-                        <a th:href="@{${'/index?categoryId='+c.categoryId}}"
-                           th:text="${c.categoryName}">分享</a>
+                        <a th:href="@{${'/index?categoryId='+c.categoryId}}" th:text="${c.categoryName}">分享</a>
                     </li>
                 </th:block>
             </th:block>
-
             <li class="layui-hide-xs layui-hide-sm layui-show-md-inline-block"><span class="fly-mid"></span></li>
         </ul>
-
         <div class="fly-column-right layui-hide-xs">
             <a th:href="@{/addPostPage}" class="layui-btn">发布文章</a>
         </div>
@@ -41,10 +35,9 @@
                            th:href="@{'/editPostPage/'+${bbsPost.postId}}">编辑</a>
                     </div>
                     <span class="fly-list-nums">
-            <a href="#comments"><i class="iconfont" title="评论">&#xe60c;</i> <th:block
-                    th:text="${bbsPost.postComments}"></th:block></a>
-            <i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${bbsPost.postViews}"></th:block>
-          </span>
+                        <a href="#comments"><i class="iconfont" title="评论">&#xe60c;</i> <th:block th:text="${bbsPost.postComments}"></th:block></a>
+                        <i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${bbsPost.postViews}"></th:block>
+                    </span>
                 </div>
                 <div class="detail-about">
                     <a class="fly-avatar" th:href="@{${'/userCenter/'+bbsUser.userId}}">
@@ -54,243 +47,351 @@
                         <a th:href="@{${'/userCenter/'+bbsUser.userId}}" class="fly-link">
                             <cite th:text="${bbsUser.nickName}">软件协会会员</cite>
                             <span>
-                              <th:block th:if="${bbsUser.userStatus==0}"> 状态正常
-                              </th:block>
-                              <th:block th:if="${bbsUser.userStatus==1}"> 已禁言
-                              </th:block>
+                                <th:block th:if="${bbsUser.userStatus==0}"> 状态正常</th:block>
+                                <th:block th:if="${bbsUser.userStatus==1}"> 已禁言</th:block>
                             </span>
                         </a>
                     </div>
-                    <div class="detail-hits" id="LAY_jieAdmin" data-id="123">
+                    <div class="detail-hits" id="LAY_jieAdmin">
                         <span th:text="${#dates.format(bbsPost.createTime, 'yyyy-MM-dd')}">2021-08-01</span>
-                        <span style="margin-left: 6px; padding-right: 10px; color: #FF7200"
-                              th:text="${'最新修改时间：'+#dates.format(bbsPost.lastUpdateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
+                        <span th:text="${'最新修改时间：'+#dates.format(bbsPost.lastUpdateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
                     </div>
                 </div>
-                <div class="detail-body photos" th:utext="${bbsPost.postContent}">
-                </div>
-                <div style="text-align: center;">
-                    <th:block th:unless="${currentUserCollectFlag}">
-                        <a href="##" th:onclick="'collect('+${bbsPost.postId}+')'">
-                        <span style="color: red;">
-                            <i class="iconfont icon-zan"></i>
-                            收藏&nbsp;&nbsp;(<th:block th:text="${bbsPost.postCollects}"></th:block>)
-                        </span>
-                        </a>
-                    </th:block>
-                    <th:block th:if="${currentUserCollectFlag}">
-                        <a href="##" th:onclick="'delCollect('+${bbsPost.postId}+')'">
-                        <span style="color: grey;">
-                            <i class="iconfont icon-zan"></i>
-                            取消收藏&nbsp;&nbsp;(<th:block th:text="${bbsPost.postCollects}"></th:block>)
-                        </span>
-                        </a>
-                    </th:block>
+                <div class="detail-body photos" th:utext="${bbsPost.postContent}"></div>
+
+                <!-- v2.0.0 帖子互动条：收藏 / 点赞 / 分享，状态按当前用户回显 -->
+                <div class="md3-action-bar">
+                    <button type="button" class="md3-action-btn" id="collectBtn"
+                            th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${bbsPost.postId}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm0 15-5-2.18L7 18V5h10v13Z"/></svg>
+                        <span id="collectLabel" th:text="${currentUserCollectFlag ? '已收藏' : '收藏'}">收藏</span>
+                        <span class="md3-action-count" id="collectCount" th:text="${bbsPost.postCollects}">0</span>
+                    </button>
+                    <button type="button" class="md3-action-btn" id="likeBtn"
+                            th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${bbsPost.postId}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
+                        <span id="likeLabel" th:text="${currentUserLikeFlag ? '已点赞' : '点赞'}">点赞</span>
+                        <span class="md3-action-count" id="likeCount" th:text="${postLikeCount}">0</span>
+                    </button>
+                    <button type="button" class="md3-action-btn" id="shareBtn"
+                            th:attr="data-post-id=${bbsPost.postId}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .04.49L8.03 9.6a3 3 0 1 0 0 4.8l7.01 4.11a3.4 3.4 0 0 0-.04.49 2.99 2.99 0 1 0 3-3Z"/></svg>
+                        <span>分享</span>
+                        <span class="md3-action-count" id="shareCount" th:text="${postShareCount}">0</span>
+                    </button>
                 </div>
             </div>
 
             <div class="fly-panel detail-box" id="comments">
-                <fieldset class="layui-elem-field layui-field-title" style="text-align: center;">
-                    <legend>评论</legend>
-                </fieldset>
+                <h2 class="md3-section-title">评论 <small th:text="${bbsPost.postComments + ' 条'}">条评论</small></h2>
 
                 <ul class="jieda" id="jieda">
                     <th:block th:if="${#lists.isEmpty(commentsPage.list)}">
-                        <!-- 无数据时 -->
                         <li class="fly-none">消灭零评论</li>
                     </th:block>
                     <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
-                        <th:block th:each="bbsCommentListEntity : ${commentsPage.list}">
-                            <li data-id="111">
-                                <a name="item-1111111111"></a>
-                                <div class="detail-about detail-about-reply">
-                                    <a class="fly-avatar"
-                                       th:href="@{${'/userCenter/'+bbsCommentListEntity.commentUserId}}">
-                                        <img th:src="@{${bbsCommentListEntity.headImgUrl}}"
-                                             th:alt="${bbsCommentListEntity.nickName}">
+                        <li th:each="c : ${commentsPage.list}" th:attr="data-comment-id=${c.commentId}">
+                            <a th:name="${'item-'+c.commentId}"></a>
+                            <div class="detail-about detail-about-reply">
+                                <a class="fly-avatar" th:href="@{${'/userCenter/'+c.commentUserId}}">
+                                    <img th:src="@{${c.headImgUrl}}" th:alt="${c.nickName}">
+                                </a>
+                                <div class="fly-detail-user">
+                                    <a th:href="@{${'/userCenter/'+c.commentUserId}}" class="fly-link">
+                                        <cite th:text="${c.nickName}">软件协会会员</cite>
+                                        <span class="md3-comment-reply-to" th:if="${c.replyToNickName != null}"
+                                              th:text="${'回复 @' + c.replyToNickName}">回复 @会员</span>
                                     </a>
-                                    <div class="fly-detail-user">
-                                        <a th:href="@{${'/userCenter/'+bbsCommentListEntity.commentUserId}}"
-                                           class="fly-link">
-                                            <cite th:text="${bbsCommentListEntity.nickName}">软件协会会员</cite>
-                                        </a>
-                                    </div>
-                                    <div class="detail-hits">
-                                        <span th:text="${#dates.format(bbsCommentListEntity.commentCreateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
-                                    </div>
                                 </div>
-                                <div class="detail-body jieda-body photos">
-                                    <p th:text="${bbsCommentListEntity.commentBody}">评论内容</p>
+                                <div class="detail-hits">
+                                    <span th:text="${#dates.format(c.commentCreateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
                                 </div>
-                                <div class="jieda-reply">
-                                    <a href="#replyTextarea"
-                                       th:onclick="'preReply('+${bbsCommentListEntity.commentUserId}+')'">
-                                    <span type="reply">
-                                    <i class="iconfont icon-svgmoban53"></i>
-                                    评论
-                                    </span>
-                                    </a>
-                                    <div class="jieda-admin">
-                                        <span type="del" th:onclick="'delReply('+${bbsCommentListEntity.commentId}+')'">删除</span>
-                                    </div>
-                                </div>
-                            </li>
-                        </th:block>
+                            </div>
+                            <div class="detail-body jieda-body photos">
+                                <p th:text="${c.commentBody}">评论内容</p>
+                            </div>
+                            <!-- v2.0.0 评论点赞 + 回复 -->
+                            <div class="jieda-reply md3-comment-actions">
+                                <button type="button" class="md3-mini-btn md3-comment-like"
+                                        th:attr="data-comment-id=${c.commentId},aria-pressed=${c.currentUserLiked}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
+                                    <span>赞</span>
+                                    <span class="md3-c-count" th:text="${c.likeCount}">0</span>
+                                </button>
+                                <button type="button" class="md3-mini-btn md3-reply-btn"
+                                        th:attr="data-uid=${c.commentUserId},data-nick=${c.nickName}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Zm-4 11H8v-2h8v2Zm0-4H8V7h8v2Z"/></svg>
+                                    回复
+                                </button>
+                                <button type="button" class="md3-mini-btn is-danger"
+                                        th:onclick="'delReply('+${c.commentId}+')'">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></svg>
+                                    删除
+                                </button>
+                            </div>
+                        </li>
                     </th:block>
                 </ul>
+
                 <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
-                    <!-- 有数据时才会显示分页按钮 -->
                     <div style="text-align: center">
                         <div class="laypage-main">
                             <th:block th:if="${commentsPage.currPage>1}">
-                                <a class="laypage-prev"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}">
-                                    &lt;&lt;</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}">&lt;&lt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage==1}">
-                                <a class="laypage-prev"
-                                   href="##">
-                                    &lt;&lt;</a>
+                                <a class="laypage-prev" href="##">&lt;&lt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage-2 >=1}">
-                                <a class="laypage-prev"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-2}+'#comments'}"
-                                   th:text="${commentsPage.currPage - 2}">1</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-2}+'#comments'}" th:text="${commentsPage.currPage - 2}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage-1 >=1}">
-                                <a class="laypage-prev"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}"
-                                   th:text="${commentsPage.currPage - 1}">1</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" th:text="${commentsPage.currPage - 1}">1</a>
                             </th:block>
                             <a href="##" class="laypage-curr" th:text="${commentsPage.currPage}">1</a>
                             <th:block th:if="${commentsPage.currPage+1<=commentsPage.totalPage}">
-                                <a class="laypage-next"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}"
-                                   th:text="${commentsPage.currPage + 1}">1</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" th:text="${commentsPage.currPage + 1}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage+2<=commentsPage.totalPage}">
-                                <a class="laypage-next"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+2}+'#comments'}"
-                                   th:text="${commentsPage.currPage + 2}">1</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+2}+'#comments'}" th:text="${commentsPage.currPage + 2}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage<commentsPage.totalPage}">
-                                <a class="laypage-next"
-                                   th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">
-                                    &gt;&gt;</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">&gt;&gt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage==commentsPage.totalPage}">
-                                <a class="laypage-next"
-                                   href="##">
-                                    &gt;&gt;</a>
+                                <a class="laypage-next" href="##">&gt;&gt;</a>
                             </th:block>
                         </div>
                     </div>
                 </th:block>
 
-                <div class="layui-form layui-form-pane" id="replyTextarea">
+                <div class="layui-form layui-form-pane md3-form-no-label" id="replyTextarea">
                     <form method="post" id="replyForm" onsubmit="return false;" action="##">
                         <input type="hidden" id="postId" name="postId" th:value="${bbsPost.postId}">
                         <input type="hidden" id="parentCommentUserId" name="parentCommentUserId" value="0">
+                        <!-- v2.0.0 回复目标提示条 -->
+                        <div class="md3-reply-chip" id="replyChip" style="display:none">
+                            <span id="replyChipText">回复某人</span>
+                            <button type="button" onclick="cancelReply()">取消回复</button>
+                        </div>
                         <div class="layui-form-item layui-form-text">
                             <div class="layui-input-block">
                                 <textarea id="commentBody" name="commentBody" required lay-verify="required"
-                                          placeholder="请输入内容" class="layui-textarea fly-editor"
+                                          placeholder="写下你的评论…" class="layui-textarea fly-editor"
                                           style="height: 150px;"></textarea>
                             </div>
                         </div>
-                        <div class="layui-form-item">
-                            <label for="verifyCode" class="layui-form-label">验证码</label>
+                        <div class="layui-form-item md3-form-row">
                             <div class="layui-input-inline">
                                 <input type="text" id="verifyCode" name="verifyCode" required lay-verify="required"
-                                       placeholder="请输入验证码" autocomplete="off" class="layui-input">
+                                       placeholder="4 位验证码（点图片可换）" autocomplete="off" class="layui-input sw-captcha-input" maxlength="4">
                             </div>
-                            <div class="layui-form-mid">
-                             <span><img data-tooltip="看不清楚？换一张"
-                                        th:src="@{/common/captcha}"
-                                        onclick="this.src='/common/captcha?d='+new Date()*1"
-                                        alt="单击图片刷新！"></span>
+                            <div class="layui-form-mid sw-captcha-mid">
+                                <span class="sw-captcha-box">
+                                    <img class="sw-captcha" th:src="@{/common/captcha}"
+                                         onclick="refreshCaptcha(this)" title="看不清？点击换一张" alt="验证码">
+                                </span>
                             </div>
                         </div>
-                        <div class="layui-form-item">
-                            <input type="hidden" name="jid" value="123">
+                        <div class="layui-form-item md3-form-actions">
                             <button class="layui-btn" lay-filter="*" lay-submit onclick="reply()">提交回复</button>
+                            <button type="button" class="layui-btn layui-btn-primary" onclick="cancelReply()">清空回复对象</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
         <div class="layui-col-md4">
-            <dl class="fly-panel fly-list-one">
-                <dt class="fly-panel-title">本周热议</dt>
-                <th:block th:if="${#lists.isEmpty(hotTopicBBSPostList)}">
-                    <!-- 无数据时 -->
-                    <div class="fly-none">没有相关数据</div>
-                </th:block>
-                <th:block th:unless="${#lists.isEmpty(hotTopicBBSPostList)}">
-                    <th:block th:each="bbsEntity : ${hotTopicBBSPostList}">
-                        <dd>
-                            <a th:href="@{'/detail/'+${bbsEntity.postId}}"
-                               th:text="${bbsEntity.postTitle}">软件协会官方博客已发布</a>
-                            <span><i class="iconfont icon-pinglun1"></i> <th:block
-                                    th:text="${bbsEntity.postComments}"></th:block></span>
-                        </dd>
-                    </th:block>
-                </th:block>
-            </dl>
-
-            <div class="fly-panel">
-                <div class="fly-panel-title">
-                    软件协会镜像站
-                </div>
-                <div class="fly-panel-main">
-                    <a href="https://juejin.im/user/59199e22a22b9d0058279886" target="_blank">
-                        <img style="max-width: 100%;" th:src="@{/images/my-gzh-qrcode.jpg}">
-                    </a>
-                </div>
+            <!-- 与首页完全一致的 M3 侧栏卡片 -->
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg></span>
+                    协会公告
+                    <span class="md3-side-count" th:text="|${#lists.size(allTitle)} 条|">6 条</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li th:each="title:${allTitle}" th:if="${titleStat.count<=6}">
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="${title.getTurl()}" target="_blank" th:text="${title.getTitle()}">协会公告</a>
+                        <span class="md3-side-meta">&#8599;</span>
+                    </li>
+                </ul>
             </div>
 
-            <div class="fly-panel">
-                <div class="fly-panel-title">
-                    广告投放
-                </div>
-                <div class="fly-panel-main">
-                    <a href="https://item.jd.com/12890115.html" target="_blank">
-                        <img style="max-width: 100%;" th:src="@{/images/my-book01.png}">
-                    </a>
-                </div>
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
+                    本周热议
+                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicBBSPostList)} 篇|">6 篇</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li th:each="bbsEntity : ${hotTopicBBSPostList}">
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="@{'/detail/'+${bbsEntity.postId}}" th:text="${bbsEntity.postTitle}">热议帖子</a>
+                        <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${bbsEntity.postComments}">0</span></span>
+                    </li>
+                </ul>
             </div>
 
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg></span>
+                    协会常用资源
+                    <span class="md3-side-count">5 个</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com" target="_blank">GitHub · 代码托管</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.mozilla.org/zh-CN/" target="_blank">MDN Web Docs · Web 文档</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://leetcode.cn/" target="_blank">LeetCode · 算法刷题</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://www.icourse163.org/" target="_blank">中国大学 MOOC · 课程</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">SW-Blog 开源仓库</a><span class="md3-side-meta">&#8599;</span></li>
+                </ul>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 2022 &copy; <a href="https://github.com/ZHENFENG13/My-BBS" target="_blank">毕业设计</a></p>
+    <p>信息学院软件协会官方博客 2026 &copy; <a href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">毕业设计</a></p>
 </div>
+
+<div class="md3-snackbar" id="md3Snackbar" role="status" aria-live="polite"></div>
 
 <script th:src="@{/layui/layui.js}"></script>
 <script th:src="@{/js/public.js}"></script>
-
 <script type="text/javascript">
     layui.use(['layer', 'element', 'jquery'], function () {
         var layer = layui.layer, $ = layui.$, element = layui.element;
-        var device = layui.device();
-        //阻止IE7以下访问
-        if (device.ie && device.ie < 8) {
-            layer.alert('如果您非得使用 IE 浏览器访问社区，那么请使用 IE8+');
+
+        function toast(msg) {
+            var bar = document.getElementById('md3Snackbar');
+            if (!bar) { layer.msg(msg); return; }
+            bar.textContent = msg;
+            bar.classList.add('is-visible');
+            window.clearTimeout(bar._timer);
+            bar._timer = window.setTimeout(function () { bar.classList.remove('is-visible'); }, 2200);
         }
 
-        //回复按钮的触发事件
-        window.preReply = function (parentCommentUserId) {
-            $('#parentCommentUserId').val(parentCommentUserId);
+        /* ---------- v2.0.0 帖子：收藏 / 点赞 / 分享 ---------- */
+        window.collectToggle = function () {
+            var btn = document.getElementById('collectBtn');
+            var liked = btn.getAttribute('aria-pressed') === 'true';
+            var postId = btn.getAttribute('data-post-id');
+            btn.classList.add('is-busy');
+            $.ajax({
+                type: 'POST', url: (liked ? '/delCollect/' : '/addCollect/') + postId,
+                success: function (r) {
+                    btn.classList.remove('is-busy');
+                    if (r.resultCode == 200) {
+                        var next = !liked;
+                        btn.setAttribute('aria-pressed', String(next));
+                        document.getElementById('collectLabel').textContent = next ? '已收藏' : '收藏';
+                        var count = document.getElementById('collectCount');
+                        count.textContent = Math.max(0, (parseInt(count.textContent, 10) || 0) + (next ? 1 : -1));
+                        toast(next ? '已加入收藏' : '已取消收藏');
+                    } else { toast(r.message); }
+                },
+                error: function () { btn.classList.remove('is-busy'); toast('操作失败，请稍后重试'); }
+            });
+        };
+
+        window.likePost = function () {
+            var btn = document.getElementById('likeBtn');
+            var postId = btn.getAttribute('data-post-id');
+            btn.classList.add('is-busy');
+            $.ajax({
+                type: 'POST', url: '/like/post/' + postId,
+                success: function (r) {
+                    btn.classList.remove('is-busy');
+                    if (r.resultCode == 200 && r.data) {
+                        btn.setAttribute('aria-pressed', String(r.data.liked));
+                        document.getElementById('likeLabel').textContent = r.data.liked ? '已点赞' : '点赞';
+                        document.getElementById('likeCount').textContent = r.data.count;
+                        toast(r.data.liked ? '点赞成功' : '已取消点赞');
+                    } else { toast(r.message || '操作失败'); }
+                },
+                error: function () { btn.classList.remove('is-busy'); toast('操作失败，请稍后重试'); }
+            });
+        };
+
+        window.sharePost = function () {
+            var btn = document.getElementById('shareBtn');
+            var postId = btn.getAttribute('data-post-id');
+            var url = window.location.origin + '/detail/' + postId;
+            function afterCopy(ok) {
+                if (!ok) { toast('复制失败，请手动复制地址栏链接'); return; }
+                $.ajax({
+                    type: 'POST', url: '/share/' + postId,
+                    success: function (r) {
+                        if (r.resultCode == 200) {
+                            document.getElementById('shareCount').textContent = r.data;
+                        }
+                        toast('文章链接已复制，快分享给同学吧');
+                    },
+                    error: function () { toast('文章链接已复制'); }
+                });
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(function () { afterCopy(true); }, function () { fallbackCopy(url, afterCopy); });
+            } else { fallbackCopy(url, afterCopy); }
+        };
+
+        function fallbackCopy(text, cb) {
+            var input = document.createElement('textarea');
+            input.value = text;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(input);
+            cb(ok);
         }
 
-        //评论
-        window.reply = function (postId) {
-            var $ = layui.$;
+        $('#collectBtn').on('click', collectToggle);
+        $('#likeBtn').on('click', likePost);
+        $('#shareBtn').on('click', sharePost);
+
+        /* ---------- v2.0.0 评论点赞（事件委托） ---------- */
+        $('#jieda').on('click', '.md3-comment-like', function () {
+            var btn = this;
+            var commentId = btn.getAttribute('data-comment-id');
+            $.ajax({
+                type: 'POST', url: '/like/comment/' + commentId,
+                success: function (r) {
+                    if (r.resultCode == 200 && r.data) {
+                        btn.setAttribute('aria-pressed', String(r.data.liked));
+                        btn.querySelector('.md3-c-count').textContent = r.data.count;
+                        toast(r.data.liked ? '已赞这条评论' : '已取消点赞');
+                    } else { toast(r.message || '操作失败'); }
+                },
+                error: function () { toast('操作失败，请稍后重试'); }
+            });
+        });
+
+        /* ---------- v2.0.0 回复：记录被回复者并给出明确的回复对象 ---------- */
+        $('#jieda').on('click', '.md3-reply-btn', function () {
+            var uid = this.getAttribute('data-uid');
+            var nick = this.getAttribute('data-nick');
+            $('#parentCommentUserId').val(uid);
+            $('#replyChipText').text('回复 @' + nick);
+            $('#replyChip').show();
+            document.getElementById('replyTextarea').scrollIntoView({behavior: 'smooth', block: 'center'});
+            $('#commentBody').focus();
+        });
+        window.cancelReply = function () {
+            $('#parentCommentUserId').val(0);
+            $('#replyChip').hide();
+            $('#replyChipText').text('');
+        };
+
+        /* ---------- 原有评论提交 / 删除 ---------- */
+        window.reply = function () {
             var verifyCode = $("#verifyCode").val();
-            if (!validLength(verifyCode, 5)) {
-                layer.alert('请输入正确的验证码!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+            if (verifyCode.trim().length !== 4) {
+                layer.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
                 return false;
             }
             var commentBody = $("#commentBody").val();
@@ -298,117 +399,35 @@
                 layer.alert('请输入评论!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
                 return false;
             }
-            var params = $("#replyForm").serialize();
-            var url = '/replyPost';
             $.ajax({
-                type: 'POST',//方法类型
-                url: url,
-                data: params,
+                type: 'POST', url: '/replyPost', data: $("#replyForm").serialize(),
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        layer.confirm('评论成功!将刷新本页面...', {
-                            icon: 3,
-                            skin: 'layui-layer-molv',
-                            title: '提示'
-                        }, function (index) {
+                        layer.confirm('评论成功!将刷新本页面...', {icon: 3, skin: 'layui-layer-molv', title: '提示'}, function (index) {
                             layer.close(index);
                             window.location.reload();
                         });
-                    } else {
-                        layer.msg(result.message);
-                    }
-                    ;
+                    } else { layer.msg(result.message); }
                 },
-                error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
-                }
+                error: function () { layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2}); }
             });
-        }
+        };
 
-        //删除评论
         window.delReply = function (commentId) {
-            var $ = layui.$;
             $.ajax({
-                type: 'POST',//方法类型
-                url: '/delReply/' + commentId,
+                type: 'POST', url: '/delReply/' + commentId,
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        layer.confirm('删除成功!将刷新本页面...', {
-                            icon: 3,
-                            skin: 'layui-layer-molv',
-                            title: '提示'
-                        }, function (index) {
+                        layer.confirm('删除成功!将刷新本页面...', {icon: 3, skin: 'layui-layer-molv', title: '提示'}, function (index) {
                             layer.close(index);
                             window.location.reload();
                         });
-                    } else {
-                        layer.msg(result.message);
-                    }
-                    ;
+                    } else { layer.msg(result.message); }
                 },
-                error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
-                }
+                error: function () { layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2}); }
             });
-        }
-
-        //收藏
-        window.collect = function (postId) {
-            var $ = layui.$;
-            $.ajax({
-                type: 'POST',//方法类型
-                url: '/addCollect/' + postId,
-                success: function (result) {
-                    if (result.resultCode == 200) {
-                        layer.confirm('收藏成功!将刷新本页面...', {
-                            icon: 3,
-                            skin: 'layui-layer-molv',
-                            title: '提示'
-                        }, function (index) {
-                            layer.close(index);
-                            window.location.reload();
-                        });
-                    } else {
-                        layer.msg(result.message);
-                    }
-                    ;
-                },
-                error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
-                }
-            });
-        }
-
-        //取消收藏
-        window.delCollect = function (postId) {
-            var $ = layui.$;
-            $.ajax({
-                type: 'POST',//方法类型
-                url: '/delCollect/' + postId,
-                success: function (result) {
-                    if (result.resultCode == 200) {
-                        layer.confirm('取消收藏成功!将刷新本页面...', {
-                            icon: 3,
-                            skin: 'layui-layer-molv',
-                            title: '提示'
-                        }, function (index) {
-                            layer.close(index);
-                            window.location.reload();
-                        });
-                    } else {
-                        layer.msg(result.message);
-                    }
-                    ;
-                },
-                error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
-                }
-            });
-        }
-
+        };
     });
-
-
 </script>
 </body>
 </html>

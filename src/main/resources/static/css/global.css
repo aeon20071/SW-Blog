@@ -553,3 +553,14 @@ body .fly-user-main{position: relative; min-height: 600px;}
   .site-mobile .fly-user-main>.layui-nav{left: 0;}
   .site-mobile .site-mobile-shade{content: ''; position: fixed; top: 0; bottom: 0; left: 0; right: 0; background-color: rgba(0,0,0,.9); z-index: 999;}
 }
+
+
+/* SW-Blog 验证码：高清卡片式，与 layui 输入框等高同行 */
+.sw-captcha-mid{padding:0!important;height:38px;display:flex;align-items:center;}
+.sw-captcha-box{display:inline-flex;flex-direction:row;align-items:center;gap:8px;vertical-align:middle;height:38px;}
+.sw-captcha{height:38px;width:auto;display:block;background:#f8fbff;border:1px solid #dce6f5;border-radius:10px;box-shadow:0 2px 8px rgba(31,58,95,.08);cursor:pointer;transition:box-shadow .2s ease,transform .2s ease;}
+.sw-captcha:hover{box-shadow:0 4px 14px rgba(31,58,95,.18);transform:translateY(-1px);}
+.sw-captcha:active{transform:translateY(0);}
+.sw-captcha-hint{font-size:12px;color:#94a3b8;user-select:none;white-space:nowrap;}
+.sw-captcha-input{text-transform:uppercase;letter-spacing:2px;}
+@media (max-width:768px){.sw-captcha-hint{display:none;}}

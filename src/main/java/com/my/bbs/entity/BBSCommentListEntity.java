@@ -24,6 +24,39 @@ public class BBSCommentListEntity {
 
     private String headImgUrl;
 
+    /** v2.0.0 评论点赞数 */
+    private Long likeCount = 0L;
+
+    /** v2.0.0 当前登录用户是否已给这条评论点赞 */
+    private Boolean currentUserLiked = false;
+
+    /** v2.0.0 被回复者昵称（楼层回复展示） */
+    private String replyToNickName;
+
+    public Long getLikeCount() {
+        return likeCount;
+    }
+
+    public void setLikeCount(Long likeCount) {
+        this.likeCount = likeCount;
+    }
+
+    public Boolean getCurrentUserLiked() {
+        return currentUserLiked;
+    }
+
+    public void setCurrentUserLiked(Boolean currentUserLiked) {
+        this.currentUserLiked = currentUserLiked;
+    }
+
+    public String getReplyToNickName() {
+        return replyToNickName;
+    }
+
+    public void setReplyToNickName(String replyToNickName) {
+        this.replyToNickName = replyToNickName;
+    }
+
     public Long getPostId() {
         return postId;
     }

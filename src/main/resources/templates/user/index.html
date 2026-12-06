@@ -5,140 +5,99 @@
 <body>
 <div th:replace="header::header-fragment"></div>
 
-<div class="layui-container fly-marginTop fly-user-main">
-  <ul class="layui-nav layui-nav-tree layui-inline" lay-filter="user">
-    <li class="layui-nav-item">
-      <a th:href="@{${'/userCenter/'+bbsUser.userId}}">
-        <i class="layui-icon">&#xe609;</i>
-        我的主页
-      </a>
-    </li>
-    <li class="layui-nav-item layui-this">
-      <a th:href="@{/myCenter}">
-        <i class="layui-icon">&#xe612;</i>
-        用户中心
-      </a>
-    </li>
-    <li class="layui-nav-item">
-      <a th:href="@{/userSet}">
-        <i class="layui-icon">&#xe620;</i>
-        基本设置
-      </a>
-    </li>
-  </ul>
+<div class="md3-user-shell">
+    <div class="md3-user-grid">
+        <!-- M3 侧边导航：替代 Layui 树导航，元素全部在文档流内 -->
+        <nav class="md3-user-nav" aria-label="用户导航">
+            <span class="md3-user-nav-title">我的空间</span>
+            <a th:href="@{${'/userCenter/'+bbsUser.userId}}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.2 7.2 0 0 1 12 19.2Z"/></svg>
+                我的主页
+            </a>
+            <a th:href="@{/myCenter}" class="is-active">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg>
+                用户中心
+            </a>
+            <a th:href="@{/userSet}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.1 7.1 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94L14.4 2.81a.5.5 0 0 0-.5-.41h-3.8a.5.5 0 0 0-.5.41L9.24 5.35a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.7 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.38.3.61.22l2.39-.96c.5.4 1.04.72 1.62.94l.36 2.54c.04.24.25.41.5.41h3.8c.25 0 .46-.17.5-.41l.36-2.54c.58-.22 1.12-.54 1.62-.94l2.39.96c.23.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+                基本设置
+            </a>
+        </nav>
 
-  <div class="fly-panel fly-panel-user" pad20>
-    <div class="layui-tab layui-tab-brief" lay-filter="user">
-      <ul class="layui-tab-title" id="LAY_mine">
-        <li data-type="mine-jie" lay-id="index" class="layui-this">我发的帖（<span th:text="${myBBSPostCount}">11</span>）</li>
-        <li data-type="collection" data-url="/collection/find/" lay-id="collection">我收藏的帖（<span th:text="${myCollectBBSPostCount}">16</span>）</li>
-      </ul>
-      <div class="layui-tab-content" style="padding: 20px 0;">
-        <div class="layui-tab-item layui-show">
+        <main class="md3-user-card" style="min-width:0">
+            <h2>用户中心</h2>
+            <div class="md3-user-tabs" id="md3CenterTabs">
+                <button type="button" class="is-active" data-pane="pane-posts"
+                        th:text="|我发的帖（${swBlogPostCount}）|">我发的帖</button>
+                <button type="button" data-pane="pane-collects"
+                        th:text="|我收藏的帖（${myCollectBBSPostCount}）|">我收藏的帖</button>
+            </div>
 
-          <th:block th:if="${#lists.isEmpty(myBBSPostList)}">
-            <!-- 无数据时 -->
-            <div class="fly-none">没有相关数据</div>
-          </th:block>
+            <div class="md3-user-pane is-active" id="pane-posts">
+                <ul class="md3-user-list" th:if="${not #lists.isEmpty(swBlogPostList)}">
+                    <li th:each="bbsPost : ${swBlogPostList}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank"
+                           th:text="${bbsPost.postTitle}">SW-Blog开源啦</a>
+                        <span class="md3-user-item-meta"
+                              th:text="${#dates.format(bbsPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
+                        <span class="md3-user-item-meta"
+                              th:text="|${bbsPost.postViews} 阅 / ${bbsPost.postComments} 答|">0 阅 / 0 答</span>
+                        <a class="md3-mini-btn" th:href="@{${'/editPostPage/'+bbsPost.postId}}">编辑</a>
+                        <button type="button" class="md3-mini-btn is-danger"
+                                th:attr="data-post-id=${bbsPost.postId}" onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
+                    </li>
+                </ul>
+                <div class="md3-user-empty" th:if="${#lists.isEmpty(swBlogPostList)}">还没有发布过帖子，去写一篇吧</div>
+            </div>
 
-          <th:block th:unless="${#lists.isEmpty(myBBSPostList)}">
-          <ul class="mine-view jie-row">
-            <th:block th:each="bbsPost : ${myBBSPostList}">
-            <li>
-              <a class="jie-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank" th:text="${bbsPost.postTitle}">My-BBS开源啦</a>
-              <i th:text="${#dates.format(bbsPost.createTime, 'yyyy/MM/dd HH:mm:ss')}">2021/08/01</i>
-              <a class="mine-edit" th:href="@{${'/editPostPage/'+bbsPost.postId}}">编辑</a>
-              <a class="mine-del" href="##" th:onclick="'delPost('+${bbsPost.postId}+')'">删除</a>
-              <em><th:block th:text="${bbsPost.postViews}"></th:block>阅/<th:block th:text="${bbsPost.postComments}"></th:block>答</em>
-            </li>
-            </th:block>
-          </ul>
-          </th:block>
-          <div id="LAY_page"></div>
-        </div>
-        <div class="layui-tab-item">
-
-          <th:block th:if="${#lists.isEmpty(collectRecords)}">
-            <!-- 无数据时 -->
-            <div class="fly-none">没有相关数据</div>
-          </th:block>
-
-          <th:block th:unless="${#lists.isEmpty(collectRecords)}">
-            <ul class="mine-view jie-row">
-              <th:block th:each="bbsPost : ${collectRecords}">
-                <li>
-                  <a class="jie-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank" th:text="${bbsPost.postTitle}">My-BBS开源啦</a>
-                  <em><th:block th:text="${bbsPost.postCollects}"></th:block>收藏</em>
-                </li>
-              </th:block>
-            </ul>
-          </th:block>
-          <div id="LAY_page1"></div>
-        </div>
-      </div>
+            <div class="md3-user-pane" id="pane-collects">
+                <ul class="md3-user-list" th:if="${not #lists.isEmpty(collectRecords)}">
+                    <li th:each="bbsPost : ${collectRecords}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank"
+                           th:text="${bbsPost.postTitle}">SW-Blog开源啦</a>
+                        <span class="md3-user-item-meta" th:text="|${bbsPost.postCollects} 人收藏|">0 人收藏</span>
+                    </li>
+                </ul>
+                <div class="md3-user-empty" th:if="${#lists.isEmpty(collectRecords)}">还没有收藏的帖子</div>
+            </div>
+        </main>
     </div>
-  </div>
 </div>
 
 <div class="fly-footer">
-  <p>My-BBS社区 2021 &copy; <a href="https://github.com/ZHENFENG13/My-BBS" target="_blank">十三</a></p>
+    <p>信息学院软件协会 2026 &copy; <a href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">软件协会</a></p>
 </div>
 
 <script th:src="@{/layui/layui.js}"></script>
 <script type="text/javascript">
-    layui.use(['layer', 'element', 'jquery'], function () {
-        var layer = layui.layer, $ = layui.$, element = layui.element;
-        var device = layui.device();
-        //阻止IE7以下访问
-        if (device.ie && device.ie < 8) {
-            layer.alert('如果您非得使用 IE 浏览器访问社区，那么请使用 IE8+');
-        }
-        //搜索
-        $('.fly-search').on('click', function () {
-            layer.open({
-                type: 1
-                , title: false
-                , closeBtn: false
-                //,shade: [0.1, '#fff']
-                , shadeClose: true
-                , maxWidth: 10000
-                , skin: 'fly-layer-search'
-                , content: ['<form action="/index">'
-                    , '<input autocomplete="off" placeholder="搜索内容，回车跳转" type="text" name="keyword">'
-                    , '</form>'].join('')
-                , success: function (layero) {
-                    var input = layero.find('input');
-                    input.focus();
-                    layero.find('form').submit(function () {
-                        var val = input.val();
-                        if (val.replace(/\s/g, '') === '') {
-                            return false;
-                        }
-                        input.val(input.val());
-                    });
-                }
-            })
+    /* M3 segmented tabs：原生切换，避免 Layui 旧 tab 结构与新栅格互相挤压 */
+    (function () {
+        var tabs = document.querySelectorAll('#md3CenterTabs button');
+        Array.prototype.forEach.call(tabs, function (btn) {
+            btn.addEventListener('click', function () {
+                Array.prototype.forEach.call(tabs, function (b) { b.classList.remove('is-active'); });
+                btn.classList.add('is-active');
+                Array.prototype.forEach.call(document.querySelectorAll('.md3-user-pane'), function (p) {
+                    p.classList.toggle('is-active', p.id === btn.getAttribute('data-pane'));
+                });
+            });
         });
-
+    })();
+</script>
+<script type="text/javascript">
+    layui.use(['layer', 'jquery'], function () {
+        var layer = layui.layer, $ = layui.$;
         window.delPost = function (postId) {
-            var $ = layui.$;
-            $.ajax({
-                type: 'POST',//方法类型
-                url: '/delPost/'+postId,
-                success: function (result) {
-                    if (result.resultCode == 200) {
-                        layer.confirm('删除成功!将刷新本页面...', {icon: 3, skin: 'layui-layer-molv',title:'提示'}, function(index){
-                            layer.close(index);
-                            window.location.reload();
-                        });
-                    } else {
-                        layer.msg(result.message);
-                    }
-                    ;
-                },
-                error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
-                }
+            layer.confirm('确定删除这篇文章吗？', {icon: 3, title: '提示'}, function (index) {
+                layer.close(index);
+                $.ajax({
+                    type: 'POST', url: '/delPost/' + postId,
+                    success: function (result) {
+                        if (result.resultCode == 200) { window.location.reload(); }
+                        else { layer.msg(result.message); }
+                    },
+                    error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                });
             });
         }
     });

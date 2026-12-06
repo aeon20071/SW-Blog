@@ -13,10 +13,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 @MapperScan("com.my.bbs.dao")
-public class MyBBSApplication {
+public class SWBlogApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MyBBSApplication.class, args);
+		SpringApplication.run(SWBlogApplication.class, args);
 	}
 
 }

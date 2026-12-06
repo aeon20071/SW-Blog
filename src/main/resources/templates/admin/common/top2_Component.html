@@ -1,12 +1,15 @@
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div class="row border-bottom" th:fragment="top">
-    <nav class="navbar navbar-static-top" role="navigation" style="margin-bottom: 0">
-        <div class="navbar-header"><a class="navbar-minimalize minimalize-styl-2 btn btn-info " href="#"><i class="fa fa-bars"></i> </a>
-            <form role="search" class="navbar-form-custom" method="post" action="search_results.html">
-
-            </form>
-        </div>
-    </nav>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- v2.1.0 top app bar。保留 .navbar-static-top，material3.js 会把主题按钮挂到这里 -->
+<div class="navbar-static-top admin-topbar" th:fragment="top(title, subtitle)">
+    <div>
+        <div class="admin-title" th:text="${title}">控制台</div>
+        <div class="admin-subtitle" th:text="${subtitle}">站点概览</div>
+    </div>
+    <div class="admin-top-actions">
+        <span class="admin-hint" th:text="${session.swBlogAdmin != null ? '管理员 · ' + session.swBlogAdmin : 'SW-Blog'}">管理员</span>
+        <a class="admin-btn is-outline is-small" th:href="@{/index}">前台</a>
+        <a class="admin-btn is-tonal is-small" th:href="@{/admin/logout}">退出</a>
+    </div>
 </div>
-
 </html>

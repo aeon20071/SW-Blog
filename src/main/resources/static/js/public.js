@@ -134,3 +134,13 @@ function validPassword(password) {
 }
 
 <!-- 正则验证 end-->
+
+/**
+ * 点击验证码图片换一张，并清空、聚焦输入框
+ * @param img 验证码图片元素
+ */
+function refreshCaptcha(img) {
+    img.src = '/common/captcha?t=' + Date.now();
+    var input = document.getElementById('verifyCode');
+    if (input) { input.value = ""; input.focus(); }
+}

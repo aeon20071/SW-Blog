@@ -70,7 +70,7 @@ public interface BBSPostService {
      *
      * @return
      */
-    List<BBSPost> getMyBBSPostList(Long userId);
+    List<BBSPost> getSWBlogPostList(Long userId);
 
     /**
      * 根据userId获取最近发帖列表

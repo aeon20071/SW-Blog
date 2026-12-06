@@ -2,6 +2,7 @@ package com.my.bbs.controller.rest;
 
 import com.my.bbs.common.Constants;
 import com.my.bbs.common.ServiceResultEnum;
+import com.my.bbs.entity.BBSCommentListEntity;
 import com.my.bbs.entity.BBSPost;
 import com.my.bbs.entity.BBSPostCategory;
 import com.my.bbs.entity.BBSUser;
@@ -17,8 +18,11 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Controller
 public class BBSPostController {
@@ -32,6 +36,9 @@ public class BBSPostController {
     private BBSPostCollectService bbsPostCollectService;
     @Resource
     private BBSPostCommentService bbsPostCommentService;
+
+    @Resource
+    private BBSReactionService bbsReactionService;
 
     @GetMapping("detail/{postId}")
     public String postDetail(HttpServletRequest request, @PathVariable(value = "postId") Long postId,
@@ -58,13 +65,36 @@ public class BBSPostController {
 
         // 是否收藏了本贴
         BBSUser currentUser = (BBSUser) request.getSession().getAttribute(Constants.USER_SESSION_KEY);
-        request.setAttribute("currentUserCollectFlag", bbsPostCollectService.validUserCollect(currentUser.getUserId(), postId));
+        Long currentUserId = currentUser == null ? null : currentUser.getUserId();
+        request.setAttribute("currentUserCollectFlag",
+                currentUserId != null && bbsPostCollectService.validUserCollect(currentUserId, postId));
+
+        // v2.0.0 帖子点赞 / 分享数据
+        request.setAttribute("currentUserLikeFlag", bbsReactionService.hasLiked(BBSReactionService.POST_LIKE, postId, currentUserId));
+        request.setAttribute("postLikeCount", bbsReactionService.count(BBSReactionService.POST_LIKE, postId));
+        request.setAttribute("postShareCount", bbsReactionService.count(BBSReactionService.POST_SHARE, postId));
 
         // 本周热议的帖子
         request.setAttribute("hotTopicBBSPostList", bbsPostService.getHotTopicBBSPostList());
         request.setAttribute("allTitle",bbsPostService.getAllTitle());
         // 评论数据
         PageResult commentsPage = bbsPostCommentService.getCommentsByPostId(postId, commentPage);
+        // v2.0.0 批量补齐评论点赞数与当前用户点赞状态，避免逐条查库
+        List<Long> commentIds = new ArrayList<>();
+        for (Object item : commentsPage.getList()) {
+            if (item instanceof BBSCommentListEntity) {
+                commentIds.add(((BBSCommentListEntity) item).getCommentId());
+            }
+        }
+        Map<Long, Long> commentLikeCounts = bbsReactionService.countByTargets(BBSReactionService.COMMENT_LIKE, commentIds);
+        Set<Long> likedCommentIds = bbsReactionService.likedIds(BBSReactionService.COMMENT_LIKE, commentIds, currentUserId);
+        for (Object item : commentsPage.getList()) {
+            if (item instanceof BBSCommentListEntity) {
+                BBSCommentListEntity comment = (BBSCommentListEntity) item;
+                comment.setLikeCount(commentLikeCounts.getOrDefault(comment.getCommentId(), 0L));
+                comment.setCurrentUserLiked(likedCommentIds.contains(comment.getCommentId()));
+            }
+        }
         request.setAttribute("commentsPage", commentsPage);
 
         return "jie/detail";
@@ -132,8 +162,8 @@ public class BBSPostController {
         if (postContent.trim().length() > 100000) {
             return ResultGenerator.genFailResult("内容过长");
         }
-        String kaptchaCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY) + "";
-        if (!StringUtils.hasLength(kaptchaCode) || !verifyCode.equals(kaptchaCode)) {
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
         BBSUser bbsUser = (BBSUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
@@ -204,8 +234,8 @@ public class BBSPostController {
         if (postContent.trim().length() > 100000) {
             return ResultGenerator.genFailResult("内容过长");
         }
-        String kaptchaCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY) + "";
-        if (!StringUtils.hasLength(kaptchaCode) || !verifyCode.equals(kaptchaCode)) {
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
         temp.setPostTitle(postTitle);

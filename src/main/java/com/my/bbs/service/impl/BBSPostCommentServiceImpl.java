@@ -122,13 +122,13 @@ public class BBSPostCommentServiceImpl implements BBSPostCommentService {
                 }
             }
             if (!CollectionUtils.isEmpty(parentUsers)) {
-                //添加被回复者的信息
+                // v2.0.0：回复关系改为独立的「回复 @昵称」徽标展示，不再把前缀硬塞进正文，
+                // 避免正文被污染、编辑/删除后残留 @ 文本。
                 Map<Long, BBSUser> parentUserMap = parentUsers.stream().collect(Collectors.toMap(BBSUser::getUserId, Function.identity(), (entity1, entity2) -> entity1));
                 for (BBSCommentListEntity bbsCommentListEntity : bbsCommentListEntities) {
                     if (parentUserMap.containsKey(bbsCommentListEntity.getParentCommentUserId())) {
-                        //在评论内容前加上"@xxx "
                         BBSUser tempUser = parentUserMap.get(bbsCommentListEntity.getParentCommentUserId());
-                        bbsCommentListEntity.setCommentBody("@" + tempUser.getNickName() + "：" + bbsCommentListEntity.getCommentBody());
+                        bbsCommentListEntity.setReplyToNickName(tempUser.getNickName());
                     }
                 }
             }

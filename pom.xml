@@ -5,19 +5,19 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.4.0</version>
+        <version>2.7.18</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.my.bbs</groupId>
-    <artifactId>My-BBS</artifactId>
+    <artifactId>SW-Blog</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>My-BBS</name>
-    <description>My BBS Project</description>
+    <name>SW-Blog</name>
+    <description>SW-Blog Project</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
     </properties>
 
     <dependencies>
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
             <artifactId>mybatis-spring-boot-starter</artifactId>
-            <version>2.1.3</version>
+            <version>2.3.2</version>
         </dependency>
 
         <!-- file upload part -->
@@ -52,13 +52,9 @@
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
+            <!-- Spring Boot 2.7 起不再托管旧坐标，需显式指定；驱动类名 com.mysql.cj.jdbc.Driver 不变 -->
+            <version>8.0.33</version>
             <scope>runtime</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.github.whvcse</groupId>
-            <artifactId>easy-captcha</artifactId>
-            <version>1.6.2</version>
         </dependency>
 
         <dependency>
@@ -70,39 +66,9 @@
 
     <build>
         <plugins>
-            <plugin>
-                <groupId>org.mybatis.generator</groupId>
-                <artifactId>mybatis-generator-maven-plugin</artifactId>
-                <version>1.3.5</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>mysql</groupId>
-                        <artifactId>mysql-connector-java</artifactId>
-                        <version>8.0.22</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.mybatis.generator</groupId>
-                        <artifactId>mybatis-generator-core</artifactId>
-                        <version>1.3.5</version>
-                    </dependency>
-                </dependencies>
-                <executions>
-                    <execution>
-                        <id>Generate MyBatis Artifacts</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <verbose>true</verbose>
-                    <!-- 是否覆盖 -->
-                    <overwrite>true</overwrite>
-                    <!-- MybatisGenerator的配置文件位置 -->
-                    <configurationFile>src/main/resources/mybatisGeneratorConfig.xml</configurationFile>
-                </configuration>
-            </plugin>
+            <!-- 适度翻新：原 mybatis-generator 插件绑定在 package 阶段，而仓库缺少
+                 mybatisGeneratorConfig.xml，会导致 mvn package 失败且会覆盖已有代码。
+                 该插件只用于代码生成，运行时不需要，故移除；如需生成代码再手动加回。 -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

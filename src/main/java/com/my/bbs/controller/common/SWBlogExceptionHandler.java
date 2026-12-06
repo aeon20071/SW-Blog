@@ -18,7 +18,7 @@ import javax.servlet.http.HttpServletRequest;
  * 全局异常处理
  */
 @RestControllerAdvice
-public class MyBBSExceptionHandler {
+public class SWBlogExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public Object handleException(Exception e, HttpServletRequest req) {
@@ -41,7 +41,7 @@ public class MyBBSExceptionHandler {
             modelAndView.addObject("url", req.getRequestURL());
             modelAndView.addObject("stackTrace", e.getStackTrace());
             modelAndView.addObject("author", "十三");
-            modelAndView.addObject("ltd", "My BBS");
+            modelAndView.addObject("ltd", "SW-Blog");
             modelAndView.setViewName("error");
             return modelAndView;
         }

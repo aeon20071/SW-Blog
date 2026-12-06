@@ -31,7 +31,7 @@ public interface BBSPostMapper {
 
     List<BBSPost> getHotTopicBBSPostList();
 
-    List<BBSPost> getMyBBSPostList(@Param("userId") Long userId,@Param("period") String period);
+    List<BBSPost> getSWBlogPostList(@Param("userId") Long userId,@Param("period") String period);
 
     List<BBSPost> getAllPost();
 

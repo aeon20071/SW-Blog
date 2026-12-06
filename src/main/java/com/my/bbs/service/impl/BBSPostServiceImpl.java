@@ -134,13 +134,13 @@ public class BBSPostServiceImpl implements BBSPostService {
     }
 
     @Override
-    public List<BBSPost> getMyBBSPostList(Long userId) {
-        return bbsPostMapper.getMyBBSPostList(userId, "all");
+    public List<BBSPost> getSWBlogPostList(Long userId) {
+        return bbsPostMapper.getSWBlogPostList(userId, "all");
     }
 
     @Override
     public List<BBSPost> getRecentPostListByUserId(Long userId) {
-        return bbsPostMapper.getMyBBSPostList(userId, "recent");
+        return bbsPostMapper.getSWBlogPostList(userId, "recent");
     }
 
     @Override

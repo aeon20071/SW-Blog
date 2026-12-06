@@ -5,6 +5,26 @@
 <body>
 <div th:replace="header::header-fragment"></div>
 
+<header class="md3-hero">
+    <div class="layui-container">
+        <div class="md3-hero-copy">
+            <p class="md3-hero-eyebrow">SW-BLOG · SOFTWARE ASSOCIATION</p>
+            <h1 class="md3-hero-title">软件协会<br>官方博客</h1>
+            <p class="md3-hero-sub">分享技术、记录活动，连接每一个热爱写代码的你。</p>
+            <div class="md3-hero-actions">
+                <a th:href="@{/addPostPage}" class="layui-btn md3-hero-cta">开始写作</a>
+                <a href="#post-list" class="md3-hero-text-btn">浏览文章 <span aria-hidden="true">&#8594;</span></a>
+            </div>
+        </div>
+        <div class="md3-hero-art" aria-hidden="true">
+            <span class="md3-hero-tile md3-hero-tile-1"></span>
+            <span class="md3-hero-tile md3-hero-tile-2"></span>
+            <span class="md3-hero-tile md3-hero-tile-3"></span>
+            <span class="md3-hero-tile md3-hero-tile-4"></span>
+        </div>
+    </div>
+</header>
+
 <div class="fly-panel fly-column">
     <div class="layui-container">
         <!-- 1.渲染页面顶部的帖子分类信息 -->
@@ -29,7 +49,7 @@
     </div>
 </div>
 
-<div class="layui-container">
+<div class="layui-container" id="post-list">
     <div class="layui-row layui-col-space15">
         <div class="layui-col-md8">
             <div class="fly-panel" style="margin-bottom: 0;">
@@ -137,52 +157,57 @@
         </div>
         <div class="layui-col-md4">
 
-            <div class="fly-panel">
-                <h3 class="fly-panel-title">协会公告</h3>
-                <ul class="fly-panel-main fly-list-static">
+            <!-- v1.9.0 三块侧栏统一为同一张 M3 surface card：相同标题高度、行高、边距与图标块 -->
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg></span>
+                    协会公告
+                    <span class="md3-side-count" th:text="|${#lists.size(allTitle)} 条|">6 条</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
                     <li th:each="title:${allTitle}" th:if="${titleStat.count<=6}">
-                        <a th:href="${title.getTurl()}" target="_blank"><span th:text="${title.getTitle()}"></span></a>
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="${title.getTurl()}" target="_blank" th:text="${title.getTitle()}">协会公告</a>
+                        <span class="md3-side-meta">&#8599;</span>
                     </li>
                 </ul>
             </div>
-            <!-- 4.渲染本周热议列表 -->
-            <dl class="fly-panel fly-list-one">
-                <dt class="fly-panel-title">本周热议</dt>
-                <th:block th:if="${#lists.isEmpty(hotTopicBBSPostList)}">
-                    <!-- 无数据时 -->
-                    <div class="fly-none">没有相关数据</div>
-                </th:block>
-                <th:block th:unless="${#lists.isEmpty(hotTopicBBSPostList)}">
-                    <th:block th:each="bbsEntity : ${hotTopicBBSPostList}">
-                        <dd>
-                            <a th:href="@{'/detail/'+${bbsEntity.postId}}" th:text="${bbsEntity.postTitle}">My-BBS开源啦</a>
-                            <span><i class="iconfont icon-pinglun1"></i> <th:block
-                                    th:text="${bbsEntity.postComments}"></th:block></span>
-                        </dd>
+
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
+                    本周热议
+                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicBBSPostList)} 篇|">6 篇</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <th:block th:if="${#lists.isEmpty(hotTopicBBSPostList)}">
+                        <li class="fly-none">没有相关数据</li>
                     </th:block>
-                </th:block>
-            </dl>
+                    <th:block th:unless="${#lists.isEmpty(hotTopicBBSPostList)}">
+                        <li th:each="bbsEntity : ${hotTopicBBSPostList}">
+                            <span class="md3-side-dot"></span>
+                            <a class="md3-side-link" th:href="@{'/detail/'+${bbsEntity.postId}}" th:text="${bbsEntity.postTitle}">软件协会招新补录通知</a>
+                            <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${bbsEntity.postComments}">0</span></span>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
 
-
-
-            <div class="fly-panel fly-link">
-                <h3 class="fly-panel-title">开发者站点</h3>
-                <dl class="fly-panel-main">
-                    <dd><a href="https://developer.apple.com/cn/" target="_blank"> · Developer · Build apps. Build your future.</a>
-                    <dd>
-                    <dd><a href="https://www.udacity.com/" target="_blank"> · 华为开发者联盟 · 与开发者共建万物互联的智能世界</a>
-                    <dd>
-                    <dd><a href="https://developer.samsung.com/" target="_blank"> · Samsung Developers · The world runs on you.</a>
-                    <dd>
-                    <dd><a href="https://github.com" target="_blank"> · GitHub · Build software better, together.</a>
-                    <dd>
-                    <dd><a href="https://developers.google.cn/" target="_blank"> · Google Developers · Share your story.</a>
-                    <dd>
-                    <dd><a href="https://developer.microsoft.com/zh-cn/" target="_blank"> · Microsoft Developer · Any platform. Your languages.</a>
-                    <dd>
-                    <dd><a href="" target="_blank"> · Sony Developer World · Welcome!</a>
-                    <dd>
-                </dl>
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg></span>
+                    协会常用资源
+                    <span class="md3-side-count">7 个</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com" target="_blank">GitHub · 代码托管与开源协作</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.mozilla.org/zh-CN/" target="_blank">MDN Web Docs · Web 开发权威文档</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://www.icourse163.org/" target="_blank">中国大学 MOOC · 优质课程资源</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://leetcode.cn/" target="_blank">力扣 LeetCode · 算法刷题与竞赛</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://dasai.lanqiao.cn/" target="_blank">蓝桥杯大赛 · 竞赛信息与报名</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.aliyun.com/" target="_blank">阿里云开发者社区 · 技术文章与实战</a><span class="md3-side-meta">&#8599;</span></li>
+                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">SW-Blog 开源仓库 · 协会博客源码</a><span class="md3-side-meta">&#8599;</span></li>
+                </ul>
             </div>
 
         </div>
@@ -190,7 +215,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 2022 &copy; <a href="https://github.com/ZHENFENG13/My-BBS" target="_blank">毕业设计</a></p>
+    <p>信息学院软件协会官方博客 2026 &copy; <a href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">毕业设计</a></p>
 </div>
 
 <script th:src="@{/layui/layui.js}"></script>

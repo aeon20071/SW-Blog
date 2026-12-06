@@ -1,61 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('管理员登录 · SW-Blog')"></head>
+<body class="admin-body">
+<div class="admin-login-shell">
+    <div class="admin-login-card">
+        <h1>后台管理登录</h1>
+        <p>信息学院软件协会官方博客 · SW-Blog 控制台</p>
 
-<head>
+        <div class="admin-login-msg" th:if="${msg != null and !#strings.isEmpty(msg)}" th:text="${msg}">提示</div>
 
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
-    <title>管理员登录</title>
-    <meta name="keywords" content="">
-    <meta name="description" content="">
-
-    <link rel="shortcut icon" href="favicon.ico">
-    <link th:href="@{/admin/css/bootstrap.min.css}" rel="stylesheet">
-    <link th:href="@{/admin/css/font-awesome.css}" rel="stylesheet">
-
-    <link th:href="@{/admin/css/animate.css}" rel="stylesheet">
-    <link th:href="@{/admin/css/style.css}" rel="stylesheet">
-    <!--[if lt IE 9]>
-    <meta http-equiv="refresh" content="0;ie.html" />
-    <![endif]-->
-    <script>if(window.top !== window.self){ window.top.location = window.location;}</script>
-</head>
-
-<body class="gray-bg">
-
-    <div class="middle-box text-center loginscreen  animated fadeInDown">
-        <div>
-            <div>
-
-                <h1 class="logo-name">X</h1>
-
+        <form method="post" th:action="@{/admin/login}">
+            <div class="admin-field">
+                <label for="aname">管理员账号</label>
+                <input type="text" id="aname" name="aname" placeholder="admin" required autocomplete="username">
             </div>
-            <h3>进入 软协博客管理后台</h3>
+            <div class="admin-field">
+                <label for="apwd">管理密码</label>
+                <input type="password" id="apwd" name="apwd" placeholder="请输入管理密码" required autocomplete="current-password">
+            </div>
+            <button class="admin-btn" type="submit">登录控制台</button>
+        </form>
 
-            <form class="m-t" role="form" th:action="@{/admin/login}">
-                <p th:text="${msg}"></p>
-                <div class="form-group">
-                    <input type="text" class="form-control" name="aname" placeholder="管理员ID" required="">
-                </div>
-                <div class="form-group">
-                    <input type="password" class="form-control" name="apwd"  placeholder="管理密码" required="">
-                </div>
-                <button type="submit" class="btn btn-primary block full-width m-b">登 录</button>
-                </p>
-
-            </form>
+        <div class="admin-login-foot">
+            <a th:href="@{/index}" style="color:var(--md-primary)">返回博客前台</a>
+            &nbsp;·&nbsp; 演示账号 admin / admin
         </div>
     </div>
-
-    <!-- 全局js -->
-    <script th:src="@{/admin/js/jquery.min.js}"></script>
-    <script th:src="@{/admin/js/bootstrap.min.js}"></script>
-
-    
-    
-
+</div>
 </body>
-
 </html>

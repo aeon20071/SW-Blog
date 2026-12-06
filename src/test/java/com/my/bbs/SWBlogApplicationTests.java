@@ -8,7 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import javax.sql.DataSource;
 
 @SpringBootTest
-class MyBBSApplicationTests {
+class SWBlogApplicationTests {
 
 	@Test
 	void contextLoads() {

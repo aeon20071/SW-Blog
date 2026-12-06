@@ -39,8 +39,8 @@ public class BBSPostCommentController {
         if (commentBody.trim().length() > 200) {
             return ResultGenerator.genFailResult("评论内容过长");
         }
-        String kaptchaCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY) + "";
-        if (!StringUtils.hasLength(kaptchaCode) || !verifyCode.equals(kaptchaCode)) {
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
         BBSUser bbsUser = (BBSUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);

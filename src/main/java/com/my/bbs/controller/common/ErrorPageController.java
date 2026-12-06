@@ -8,6 +8,7 @@
 package com.my.bbs.controller.common;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.servlet.error.ErrorAttributes;
 import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.http.HttpStatus;
@@ -62,7 +63,7 @@ public class ErrorPageController implements ErrorController {
         return new ResponseEntity<Map<String, Object>>(body, status);
     }
 
-    @Override
+    // Spring Boot 2.7 起 ErrorController 不再声明 getErrorPath()，保留方法但不加 @Override
     public String getErrorPath() {
         return ERROR_PATH;
     }
@@ -78,7 +79,11 @@ public class ErrorPageController implements ErrorController {
 
     protected Map<String, Object> getErrorAttributes(HttpServletRequest request, boolean includeStackTrace) {
         WebRequest webRequest = new ServletWebRequest(request);
-        return this.errorAttributes.getErrorAttributes(webRequest, includeStackTrace);
+        // Spring Boot 2.7 起 getErrorAttributes 接收 ErrorAttributeOptions，不再接收 boolean
+        ErrorAttributeOptions options = includeStackTrace
+                ? ErrorAttributeOptions.of(ErrorAttributeOptions.Include.STACK_TRACE)
+                : ErrorAttributeOptions.defaults();
+        return this.errorAttributes.getErrorAttributes(webRequest, options);
     }
 
     private HttpStatus getStatus(HttpServletRequest request) {

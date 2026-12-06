@@ -92,7 +92,7 @@
             limit #{start},#{limit}
         </if>
     </select>
-    <select id="getMyBBSPostList" resultMap="BaseResultMap">
+    <select id="getSWBlogPostList" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from tb_bbs_post

@@ -15,22 +15,20 @@
                 </ul>
                 <div class="layui-form layui-tab-content" id="LAY_ucm" style="padding: 20px 0;">
                     <div class="layui-tab-item layui-show">
-                        <form method="post" id="postForm" onsubmit="return false;" action="##">
+                        <form method="post" id="postForm" class="md3-form-no-label md3-editor-form" onsubmit="return false;" action="##">
                             <div class="layui-row layui-col-space15 layui-form-item">
                                 <div class="layui-col-md6">
-                                    <label for="postTitle" class="layui-form-label">标题</label>
                                     <div class="layui-input-block">
                                         <input type="text" id="postTitle" name="postTitle" required
 
-                                               autocomplete="off" class="layui-input">
+                                               placeholder="文章标题" autocomplete="off" class="layui-input">
                                     </div>
                                 </div>
                                 <div class="layui-col-md6">
-                                    <label class="layui-form-label">所在专栏</label>
                                     <div class="layui-input-block">
                                         <select name="class" lay-filter="column"
                                                 id="postCategoryId">
-                                            <option value="0"></option>
+                                            <option value="0">选择所在专栏</option>
                                             <th:block th:unless="${null == bbsPostCategories}">
                                                 <th:block th:each="c : ${bbsPostCategories}">
                                                     <option th:value="${c.categoryId}" th:text="${c.categoryName}">提问
@@ -43,25 +41,28 @@
                             </div>
                             <div class="layui-form-item layui-form-text">
                                 <div class="layui-input-block">
+                                    <!-- 高度交给编辑器内部管理；外层锁死 260px 会让工具栏溢出并压住验证码行 -->
                                     <div id="wangEditor" name="postContent" required
                                          placeholder="详细描述"
-                                         style="height: 260px;"></div>
+                                         style="height: auto;"></div>
+                                    <p class="md3-editor-hint">支持富文本排版，图片可直接拖入或点击工具栏上传。</p>
                                 </div>
                             </div>
-                            <div class="layui-form-item" style="margin-top: 56px;">
-                                <label for="verifyCode" class="layui-form-label">验证码</label>
+                            <div class="layui-form-item md3-form-row">
                                 <div class="layui-input-inline">
                                     <input type="text" id="verifyCode" name="verifyCode" required
-                                           placeholder="验证码" autocomplete="off" class="layui-input">
+                                           placeholder="4 位验证码（点图片可换）" autocomplete="off" class="layui-input sw-captcha-input" maxlength="4">
                                 </div>
-                                <div class="layui-form-mid">
-                                    <span style="color: #c00;"><img data-tooltip="看不清楚？换一张"
-                                                                    th:src="@{/common/captcha}"
-                                                                    onclick="this.src='/common/captcha?d='+new Date()*1"
-                                                                    alt="单击图片刷新！"></span>
+                                <div class="layui-form-mid sw-captcha-mid">
+                                    <span class="sw-captcha-box">
+                                        <img class="sw-captcha" th:src="@{/common/captcha}"
+                                             onclick="refreshCaptcha(this)"
+                                             title="看不清？点击换一张" alt="验证码">
+                                        
+                                    </span>
                                 </div>
                             </div>
-                            <div class="layui-form-item">
+                            <div class="layui-form-item md3-form-actions">
                                 <button class="layui-btn" lay-filter="*" lay-submit onclick="addBBSPost()">立即发布</button>
                             </div>
                         </form>
@@ -73,7 +74,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 2022 &copy; <a href="https://github.com/ZHENFENG13/My-BBS" target="_blank">毕业设计</a></p>
+    <p>信息学院软件协会官方博客 2026 &copy; <a href="https://github.com/aeon20071/SoftwareAssociation_Blog" target="_blank">毕业设计</a></p>
 </div>
 
 <script th:src="@{/js/public.js}"></script>
@@ -138,8 +139,8 @@
                 return;
             }
             var verifyCode = $("#verifyCode").val();
-            if (!validLength(verifyCode, 5)) {
-                layer.alert('请输入正确的验证码!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+            if (verifyCode.trim().length !== 4) {
+                layer.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
                 return;
             }
             var postCategoryId = $('#postCategoryId option:selected').val();

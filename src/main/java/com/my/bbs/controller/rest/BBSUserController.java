@@ -13,13 +13,16 @@ import com.my.bbs.util.MD5Util;
 import com.my.bbs.util.PatternUtil;
 import com.my.bbs.util.Result;
 import com.my.bbs.util.ResultGenerator;
+import com.my.bbs.util.RememberMeUtil;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.util.List;
 
@@ -39,7 +42,12 @@ public class BBSUserController {
     private BBSPostCommentService bbsPostCommentService;
 
     @GetMapping({"/login", "/login.html"})
-    public String loginPage() {
+    public String loginPage(HttpServletRequest request) {
+        // v1.8.0：已经登录（含「记住我」自动恢复）就不必再看到登录表单
+        if (request.getSession(false) != null
+                && request.getSession(false).getAttribute(Constants.USER_SESSION_KEY) != null) {
+            return "redirect:/index";
+        }
         return "user/login";
     }
 
@@ -82,10 +90,10 @@ public class BBSUserController {
         BBSUser currentUser = (BBSUser) request.getSession().getAttribute(Constants.USER_SESSION_KEY);
 
         //我发的贴
-        List<BBSPost> myBBSPostList = bbsPostService.getMyBBSPostList(currentUser.getUserId());
-        int myBBSPostCount = 0;
-        if (!CollectionUtils.isEmpty(myBBSPostList)) {
-            myBBSPostCount = myBBSPostList.size();
+        List<BBSPost> swBlogPostList = bbsPostService.getSWBlogPostList(currentUser.getUserId());
+        int swBlogPostCount = 0;
+        if (!CollectionUtils.isEmpty(swBlogPostList)) {
+            swBlogPostCount = swBlogPostList.size();
         }
 
         //我收藏的贴
@@ -95,8 +103,8 @@ public class BBSUserController {
             myCollectBBSPostCount = collectRecords.size();
         }
 
-        request.setAttribute("myBBSPostList", myBBSPostList);
-        request.setAttribute("myBBSPostCount", myBBSPostCount);
+        request.setAttribute("swBlogPostList", swBlogPostList);
+        request.setAttribute("swBlogPostCount", swBlogPostCount);
         request.setAttribute("collectRecords", collectRecords);
         request.setAttribute("myCollectBBSPostCount", myCollectBBSPostCount);
         request.setAttribute("bbsUser", currentUser);
@@ -163,7 +171,8 @@ public class BBSUserController {
 
     @PostMapping("/updatePassword")
     @ResponseBody
-    public Result passwordUpdate(HttpServletRequest request, @RequestParam("originalPassword") String originalPassword,
+    public Result passwordUpdate(HttpServletRequest request, HttpServletResponse response,
+                                 @RequestParam("originalPassword") String originalPassword,
                                  @RequestParam("newPassword") String newPassword) {
         if (!StringUtils.hasLength(originalPassword) || !StringUtils.hasLength(newPassword)) {
             return ResultGenerator.genFailResult("参数不能为空");
@@ -172,6 +181,8 @@ public class BBSUserController {
         if (bbsUserService.updatePassword(currentUser.getUserId(), originalPassword, newPassword)) {
             //修改成功后清空session中的数据，前端控制跳转至登录页
             request.getSession().removeAttribute(Constants.USER_SESSION_KEY);
+            // 改密后旧的自动登录令牌必须失效
+            clearRememberCookie(response);
             return ResultGenerator.genSuccessResult();
         } else {
             return ResultGenerator.genFailResult("修改失败");
@@ -179,9 +190,11 @@ public class BBSUserController {
     }
 
     @GetMapping("/logout")
-    public String logout(HttpSession httpSession) {
+    public String logout(HttpSession httpSession, HttpServletResponse response) {
         httpSession.removeAttribute(Constants.USER_SESSION_KEY);
-        return "user/login";
+        // 「记住我」必须随主动退出一起失效，否则下次访问又会自动登录回来
+        clearRememberCookie(response);
+        return "redirect:/login";
     }
 
     @PostMapping("/register")
@@ -203,8 +216,8 @@ public class BBSUserController {
         if (!StringUtils.hasLength(verifyCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_NULL.getResult());
         }
-        String kaptchaCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY) + "";
-        if (!StringUtils.hasLength(kaptchaCode) || !verifyCode.equals(kaptchaCode)) {
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
         String registerResult = bbsUserService.register(loginName, password, nickName);
@@ -223,7 +236,9 @@ public class BBSUserController {
     public Result login(@RequestParam("loginName") String loginName,
                         @RequestParam("verifyCode") String verifyCode,
                         @RequestParam("password") String password,
-                        HttpSession httpSession) {
+                        @RequestParam(value = "rememberMe", required = false) String rememberMe,
+                        HttpSession httpSession,
+                        HttpServletResponse response) {
         if (!StringUtils.hasLength(loginName)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_NAME_NULL.getResult());
         }
@@ -236,17 +251,44 @@ public class BBSUserController {
         if (!StringUtils.hasLength(verifyCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_NULL.getResult());
         }
-        String kaptchaCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY) + "";
-        if (!StringUtils.hasLength(kaptchaCode) || !verifyCode.equals(kaptchaCode)) {
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
         String loginResult = bbsUserService.login(loginName, MD5Util.MD5Encode(password, "UTF-8"), httpSession);
         //登录成功
         if (ServiceResultEnum.SUCCESS.getResult().equals(loginResult)) {
             httpSession.removeAttribute(Constants.VERIFY_CODE_KEY);//删除session中的验证码
+            // v1.8.0 登录记忆：勾选后签发 30 天有效、绑定密码摘要的签名令牌
+            if ("1".equals(rememberMe) || "on".equalsIgnoreCase(rememberMe)
+                    || "true".equalsIgnoreCase(rememberMe)) {
+                BBSUser user = (BBSUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
+                if (user != null) {
+                    writeRememberCookie(response, user);
+                }
+            } else {
+                clearRememberCookie(response);
+            }
             return ResultGenerator.genSuccessResult();
         }
         //登录失败
         return ResultGenerator.genFailResult(loginResult);
+    }
+
+    private void writeRememberCookie(HttpServletResponse response, BBSUser user) {
+        Cookie cookie = new Cookie(Constants.REMEMBER_ME_COOKIE,
+                RememberMeUtil.create(user.getUserId(), user.getPasswordMd5()));
+        cookie.setMaxAge(RememberMeUtil.COOKIE_MAX_AGE);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
+    }
+
+    private void clearRememberCookie(HttpServletResponse response) {
+        Cookie cookie = new Cookie(Constants.REMEMBER_ME_COOKIE, "");
+        cookie.setMaxAge(0);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        response.addCookie(cookie);
     }
 }
