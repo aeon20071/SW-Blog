@@ -47,7 +47,6 @@ html, body.admin-body {
     border-radius: 12px;
     background: var(--md-primary);
     color: var(--md-on-primary);
-    font: 700 20px/1 var(--md-font);
 }
 .admin-brand strong { display: block; font: var(--md-type-title); }
 .admin-brand small { display: block; font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }

@@ -362,7 +362,6 @@ pre {
     background: var(--md-primary);
     color: var(--md-on-primary);
     border-radius: var(--md-shape-md);
-    font: 500 20px/1 var(--md-font);
     box-shadow: var(--md-elev-1);
     transition: background-color var(--md-dur-medium) var(--md-ease-standard),
     transform var(--md-dur-medium) var(--md-ease-emphasized);

@@ -3,7 +3,14 @@
 <!-- v2.1.0 后台侧边导航：CSS Grid 内的普通文档流，不再用 H+ 的 fixed-sidebar / iframe -->
 <div class="admin-side" th:fragment="nav(active)">
     <div class="admin-brand">
-        <span class="admin-brand-mark">S</span>
+        <span class="admin-brand-mark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                <path d="M7.6 8.6 16.4 7.0 13.4 16.6 7.6 8.6Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+                <circle cx="7.6" cy="8.6" r="2.2" fill="currentColor"/>
+                <circle cx="16.4" cy="7.0" r="2.2" fill="currentColor"/>
+                <circle cx="13.4" cy="16.6" r="2.2" fill="currentColor"/>
+            </svg>
+        </span>
         <span>
             <strong>SW-Blog</strong>
             <small>软件协会 · 管理后台</small>

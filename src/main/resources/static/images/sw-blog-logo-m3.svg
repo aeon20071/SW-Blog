@@ -1,7 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56" role="img" aria-label="SW-Blog 软件协会官方博客 · aeon20071">
-  <!-- Material Design 3 baseline. Personal attribution watermark: aeon20071 -->
-  <rect x="1" y="2" width="44" height="44" rx="13" fill="#6750A4"/>
-  <text x="23" y="31" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="23" font-weight="500" fill="#FFFFFF">S</text>
-  <text x="54" y="23" font-family="Roboto, 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" letter-spacing="0.2" fill="#21005D">SW-Blog</text>
-  <text x="54" y="40" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#49454F">软件协会官方博客 · © 2026 aeon20071</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56" viewBox="0 0 260 56" role="img" aria-label="SW-Blog 软件协会官方博客 · aeon20071">
+  <defs>
+    <linearGradient id="swblog-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6750A4"/>
+      <stop offset="1" stop-color="#9A82DB"/>
+    </linearGradient>
+  </defs>
+  <!-- Material Design 3 tonal tile. Personal attribution watermark: aeon20071 -->
+  <rect x="1" y="6" width="44" height="44" rx="13" fill="url(#swblog-tile)"/>
+  <g transform="translate(12.8,18) scale(0.85)" fill="#FFFFFF" stroke="#FFFFFF">
+    <path d="M7.6 8.6 16.4 7.0 13.4 16.6 7.6 8.6Z" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+    <circle cx="7.6" cy="8.6" r="2.25"/>
+    <circle cx="16.4" cy="7.0" r="2.25"/>
+    <circle cx="13.4" cy="16.6" r="2.25"/>
+  </g>
+  <text x="54" y="24" font-family="Roboto, Arial, sans-serif" font-size="21" font-weight="500" letter-spacing="0.2" fill="#21005D">SW-Blog</text>
+  <text x="54" y="41" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#49454F">软件协会官方博客 · © 2026 aeon20071</text>
 </svg>

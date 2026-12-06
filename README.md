@@ -136,33 +136,119 @@ MySQL 8  ──  sw_blog_db
 
 ## 4. 预览 Preview
 
-以下为 SW-Blog 项目预览：
+以下为 SW-Blog 前台、会员中心与后台管理界面预览：
 
-The following is a preview of the SW-Blog project:
+The following previews cover the front-end, member center, and back-end console.
 
-### 4.1 首页 · 浅色模式 Home · Light
+### 4.1 前台门户 Front-end
+
+#### 首页 · 浅色模式 Home · Light
 
 首页由顶部导航、Hero 区、分类标签、文章流以及公告 / 热议侧栏组成。
 
 The homepage consists of the top navigation, hero section, category tabs, post stream, and announcement / hot-topic sidebars.
 
-<img width="919" alt="首页浅色模式" src="docs/screenshots/home-light.png">
+<img width="720" alt="首页浅色模式" src="docs/screenshots/home-light.png">
 
-### 4.2 首页 · 深色模式 Home · Dark
+#### 首页 · 深色模式 Home · Dark
 
 同一页面切换为深色主题，卡片与色彩按 M3 dark color roles 派生。
 
 The same page in dark theme; cards and colors are derived from the M3 dark color roles.
 
-<img width="919" alt="首页深色模式" src="docs/screenshots/home-dark.png">
+<img width="720" alt="首页深色模式" src="docs/screenshots/home-dark.png">
 
-### 4.3 外观面板 Appearance Panel
+#### 外观面板 Appearance Panel
 
 外观面板提供浅色 / 深色 / 跟随系统三种主题模式与 5 套动态配色。
 
 The appearance panel provides light / dark / system theme modes and five dynamic palettes.
 
-<img width="919" alt="外观面板" src="docs/screenshots/appearance-panel.png">
+<img width="720" alt="外观面板" src="docs/screenshots/appearance-panel.png">
+
+#### 文章详情 Article Detail
+
+详情页展示正文、作者与发布信息，互动条包含收藏、点赞、分享；评论区支持点赞与楼中楼回复。
+
+The detail page shows the post body, author and metadata, with a favorite / like / share action bar; comments support likes and threaded replies.
+
+<img width="720" alt="文章详情" src="docs/screenshots/detail.png">
+
+#### 登录 Login
+
+登录页包含邮箱、密码与图形验证码，可勾选 30 天记住我。
+
+The login form includes email, password and a captcha, with an optional 30-day remember-me.
+
+<img width="720" alt="登录页" src="docs/screenshots/login.png">
+
+#### 注册 Register
+
+注册页填写邮箱、昵称、密码、确认密码与验证码。
+
+The registration form collects email, nickname, password, confirm password and captcha.
+
+<img width="720" alt="注册页" src="docs/screenshots/register.png">
+
+### 4.2 会员中心 Member Center
+
+#### 用户主页 User Profile
+
+展示会员头像、资料标签、近期发帖与最近评论。
+
+The profile page shows the avatar, profile chips, recent posts and latest comments.
+
+<img width="720" alt="用户主页" src="docs/screenshots/user-home.png">
+
+#### 用户中心 My Center
+
+「我发的帖 / 我收藏的帖」分页管理，支持编辑与删除自己的帖子。
+
+The member center lists the member's posts and favorites, with edit and delete actions on their own posts.
+
+<img width="720" alt="用户中心" src="docs/screenshots/user-center.png">
+
+#### 基本设置 Profile Settings
+
+修改昵称、性别、城市与个性签名，可切换头像与密码页签。
+
+The settings page edits nickname, gender, city and bio, with tabs for avatar and password.
+
+<img width="720" alt="基本设置" src="docs/screenshots/user-setting.png">
+
+### 4.3 后台管理 Back-end
+
+#### 控制台 Admin Console
+
+站点概览统计、常用功能入口、待审文章、快速公告与互动概览。
+
+The console shows site statistics, quick actions, pending posts, a quick announcement box, and interaction overview.
+
+<img width="720" alt="后台控制台" src="docs/screenshots/admin-console.png">
+
+#### 文章审核 Post Review
+
+全站文章列表，按分类 / 作者 / 数据 / 状态筛选，支持通过、驳回与一键通过待审。
+
+The full post list supports filtering by category, author, metrics and status, with approve, reject and bulk-approve actions.
+
+<img width="720" alt="文章审核" src="docs/screenshots/admin-posts.png">
+
+#### 公告管理 Announcements
+
+维护首页公告列表，并可发布新公告（站内帖子地址或外部链接）。
+
+The announcement manager lists home-page notices and publishes new ones with an internal post link or external URL.
+
+<img width="720" alt="公告管理" src="docs/screenshots/admin-announcement.png">
+
+#### 会员管理 Members
+
+搜索会员，查看会员资料卡，执行禁言 / 解禁、删除与主页跳转。
+
+The member manager searches users, shows a profile card, and supports mute / unmute, delete and profile links.
+
+<img width="720" alt="会员管理" src="docs/screenshots/admin-members.png">
 
 ## 5. 快速开始 Getting Started
 
