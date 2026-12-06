@@ -2,22 +2,22 @@
  SW-Blog 初始化脚本 · 信息学院软件协会官方博客
  数据按「大学软件协会」定位重制：协会公告 / 技术分享 / 活动回顾 / 学习资源 / 问答讨论 / 项目展示 / 招新纳新
  时间统一用 DATE_SUB(NOW(), INTERVAL n HOUR) 生成，保证任意时间导入后「本周热议」「周榜」都有内容。
- 账号密码：后台 admin/admin；前台账号见 tb_bbs_user，密码统一 123456（MD5）。
+ 账号密码：后台 admin/admin；前台账号见 tb_sw_blog_user，密码统一 123456（MD5）。
 */
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
-CREATE DATABASE IF NOT EXISTS `my_bbs_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `my_bbs_db`;
+CREATE DATABASE IF NOT EXISTS `sw_blog_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `sw_blog_db`;
 
-DROP TABLE IF EXISTS `tb_bbs_admin`;
-CREATE TABLE `tb_bbs_admin` (
+DROP TABLE IF EXISTS `tb_sw_blog_admin`;
+CREATE TABLE `tb_sw_blog_admin` (
   `aname` varchar(255) NOT NULL,
   `apwd` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`aname`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
-DROP TABLE IF EXISTS `tb_bbs_post`;
-CREATE TABLE `tb_bbs_post` (
+DROP TABLE IF EXISTS `tb_sw_blog_post`;
+CREATE TABLE `tb_sw_blog_post` (
   `post_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '帖子主键id',
   `publish_user_id` bigint(20) NOT NULL COMMENT '发布者id',
   `post_title` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '帖子标题',
@@ -33,16 +33,16 @@ CREATE TABLE `tb_bbs_post` (
   PRIMARY KEY (`post_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
-DROP TABLE IF EXISTS `tb_bbs_title`;
-CREATE TABLE `tb_bbs_title` (
+DROP TABLE IF EXISTS `tb_sw_blog_title`;
+CREATE TABLE `tb_sw_blog_title` (
   `tid` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(50) DEFAULT NULL,
   `turl` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`tid`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
 
-DROP TABLE IF EXISTS `tb_bbs_user`;
-CREATE TABLE `tb_bbs_user` (
+DROP TABLE IF EXISTS `tb_sw_blog_user`;
+CREATE TABLE `tb_sw_blog_user` (
   `user_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '用户主键id',
   `login_name` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '登陆名称(默认为邮箱号码)',
   `password_md5` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT 'MD5加密后的密码',
@@ -89,8 +89,8 @@ CREATE TABLE `tb_post_comment` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
 /* ---------- v2.0.0 互动记录：帖子点赞 / 分享、评论点赞共用一张表 ---------- */
-DROP TABLE IF EXISTS `tb_bbs_reaction`;
-CREATE TABLE `tb_bbs_reaction` (
+DROP TABLE IF EXISTS `tb_sw_blog_reaction`;
+CREATE TABLE `tb_sw_blog_reaction` (
   `record_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键id',
   `target_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'post_like / post_share / comment_like',
   `target_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '帖子或评论id',
@@ -104,7 +104,7 @@ CREATE TABLE `tb_bbs_reaction` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 /* ---------- 管理员 ---------- */
-INSERT INTO `tb_bbs_admin` (`aname`,`apwd`) VALUES ('admin','admin');
+INSERT INTO `tb_sw_blog_admin` (`aname`,`apwd`) VALUES ('admin','admin');
 
 /* ---------- 分类 ---------- */
 INSERT INTO `tb_post_category` (`category_id`,`category_name`,`category_rank`,`is_deleted`,`create_time`) VALUES
@@ -118,7 +118,7 @@ INSERT INTO `tb_post_category` (`category_id`,`category_name`,`category_rank`,`i
 (8,'其它',1,0,DATE_SUB(NOW(), INTERVAL 1440 HOUR));
 
 /* ---------- 会员 ---------- */
-INSERT INTO `tb_bbs_user` (`user_id`,`login_name`,`password_md5`,`nick_name`,`head_img_url`,`gender`,`location`,`introduce`,`user_status`,`last_login_time`,`create_time`) VALUES
+INSERT INTO `tb_sw_blog_user` (`user_id`,`login_name`,`password_md5`,`nick_name`,`head_img_url`,`gender`,`location`,`introduce`,`user_status`,`last_login_time`,`create_time`) VALUES
 (1,'swa@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','软件协会','/images/avatar/default.png','未知','信院','信息学院软件协会官方账号',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
 (2,'teacher@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','李老师','/images/avatar/1.jpg','未知','信院','协会指导老师·软件工程',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
 (3,'president@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','会长阿泽','/images/avatar/2.jpg','男','信院','软件协会会长·后端方向',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
@@ -129,7 +129,7 @@ INSERT INTO `tb_bbs_user` (`user_id`,`login_name`,`password_md5`,`nick_name`,`he
 (8,'lu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新生小鹿','/images/avatar/00.jpg','未知','信院','2026级新生·请多指教',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR));
 
 /* ---------- 协会公告（首页右栏） ---------- */
-INSERT INTO `tb_bbs_title` (`tid`,`title`,`turl`) VALUES
+INSERT INTO `tb_sw_blog_title` (`tid`,`title`,`turl`) VALUES
 (1,'SW-Blog 官方博客上线公告','/detail/19'),
 (2,'2026 秋季招新补录通知','/detail/1'),
 (3,'第 12 届程序设计竞赛报名开启','/detail/2'),
@@ -138,7 +138,7 @@ INSERT INTO `tb_bbs_title` (`tid`,`title`,`turl`) VALUES
 (6,'关于组织参加 2027 年蓝桥杯的通知','/detail/5');
 
 /* ---------- 帖子 ---------- */
-INSERT INTO `tb_bbs_post` (`post_id`,`publish_user_id`,`post_title`,`post_content`,`post_category_id`,`post_category_name`,`post_status`,`post_views`,`post_comments`,`post_collects`,`last_update_time`,`create_time`) VALUES
+INSERT INTO `tb_sw_blog_post` (`post_id`,`publish_user_id`,`post_title`,`post_content`,`post_category_id`,`post_category_name`,`post_status`,`post_views`,`post_comments`,`post_collects`,`last_update_time`,`create_time`) VALUES
 (1,1,'2026 秋季软件协会招新补录通知','<p>各位同学：信息学院软件协会 2026 秋季招新补录正式启动，欢迎所有对软件开发感兴趣的同学加入。本次补录面向全校 2025、2026 级本科生，不限专业，零基础也可以报名。</p><h3>招新部门</h3><ul><li>技术部：Java / Web 前后端 / 移动开发</li><li>算法部：程序设计竞赛、刷题与集训</li><li>活动部：技术沙龙、讲座策划与宣传运营</li></ul><h3>报名方式与时间</h3><p>填写协会公众号报名表，并把一份简历或一段自我介绍发送至 <strong>swa@swa.edu.cn</strong>，邮件标题统一为「补录-姓名-学号」。报名截止 12 月 8 日 22:00，面试安排在 12 月中旬，具体场次将在协会公告栏同步发布。</p><blockquote>协会每周有固定技术沙龙与项目实践，新成员会配一名学长学姐带做第一个小项目，不用担心跟不上。</blockquote>',1,'协会公告',1,862,5,4,DATE_SUB(NOW(), INTERVAL 26 HOUR),DATE_SUB(NOW(), INTERVAL 26 HOUR)),
 (2,1,'第 12 届「程序设计竞赛」报名开启','<p>由信息学院软件协会承办的第 12 届程序设计竞赛开始报名啦！本届延续个人赛形式，题目覆盖基础算法、数据结构、动态规划与简单图论，适合有一定 C/C++ 或 Java 基础的同学练手。</p><h3>赛程安排</h3><ul><li>报名：即日起至 12 月 12 日</li><li>热身赛：12 月 14 日 晚 19:00（线上）</li><li>正式赛：12 月 20 日 下午 14:00，信息学院实验室 302</li></ul><p>报名请在本站「问答讨论」区留言或联系算法组负责人。赛后我们会发布完整题解，并择优推荐进入校集训队。</p><blockquote>往届赛题与题解已整理在「学习资源」板块，建议先做一遍热身赛再决定组队。</blockquote>',1,'协会公告',1,734,4,4,DATE_SUB(NOW(), INTERVAL 48 HOUR),DATE_SUB(NOW(), INTERVAL 48 HOUR)),
 (3,1,'技术沙龙预告：从 0 到 1 搭一个 Spring Boot 博客','<p>本周五晚的技术沙龙由技术部主讲，带大家用两个小时把一个博客系统从空目录跑到能发帖子。内容包括 Maven 依赖、Spring Boot 项目结构、Thymeleaf 模板渲染，以及 MySQL 建表与增删改查。</p><h3>活动信息</h3><ul><li>时间：周五 19:00 - 21:00</li><li>地点：信息学院楼 A305</li><li>自带笔记本，提前装好 JDK 17 与 IDEA</li></ul><p>现场会提供完整代码仓库与初始化 SQL，跟着敲就能跑通。没有 Java 基础的同学也欢迎旁听，我们会先花 20 分钟讲清 Web 请求是怎么走到数据库的。</p>',1,'协会公告',1,615,4,3,DATE_SUB(NOW(), INTERVAL 62 HOUR),DATE_SUB(NOW(), INTERVAL 62 HOUR)),

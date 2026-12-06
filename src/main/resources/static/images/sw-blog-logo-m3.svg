@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="196" height="44" viewBox="0 0 196 44" role="img" aria-label="SW-Blog 软件协会官方博客">
-  <!-- Material Design 3 baseline: primary / on-primary / on-primary-container / on-surface-variant -->
-  <rect x="1" y="2" width="40" height="40" rx="12" fill="#6750A4"/>
-  <text x="21" y="29" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="21" font-weight="500" fill="#FFFFFF">S</text>
-  <text x="50" y="22" font-family="Roboto, 'Microsoft YaHei', sans-serif" font-size="20" font-weight="500" letter-spacing="0.2" fill="#21005D">SW-Blog</text>
-  <text x="50" y="38" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#49454F">软件协会官方博客</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56" role="img" aria-label="SW-Blog 软件协会官方博客 · aeon20071">
+  <!-- Material Design 3 baseline. Personal attribution watermark: aeon20071 -->
+  <rect x="1" y="2" width="44" height="44" rx="13" fill="#6750A4"/>
+  <text x="23" y="31" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="23" font-weight="500" fill="#FFFFFF">S</text>
+  <text x="54" y="23" font-family="Roboto, 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" letter-spacing="0.2" fill="#21005D">SW-Blog</text>
+  <text x="54" y="40" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#49454F">软件协会官方博客 · © 2026 aeon20071</text>
 </svg>

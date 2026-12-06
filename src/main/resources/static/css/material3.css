@@ -1417,6 +1417,7 @@ body.md-error-page h1 { font: var(--md-type-headline); }
 body.md-error-page .lead { color: var(--md-on-surface-variant) !important; }
 body.md-error-page a, body.md-error-page a:hover { color: var(--md-primary) !important; }
 body.md-error-page p[style*="color: red"], body.md-error-page p[style*="var(--md-error)"] { color: var(--md-error) !important; }
+body.md-error-page .md-error-foot { text-align: center; font: var(--md-type-label-sm); color: var(--md-on-surface-variant) !important; }
 
 /* ==========================================================================
    13. Theme switcher — M3 bottom sheet + segmented button + colour swatches

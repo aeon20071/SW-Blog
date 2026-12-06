@@ -30,8 +30,8 @@
         <!-- 1.渲染页面顶部的帖子分类信息 -->
         <ul class="layui-clear">
             <li th:class="${null ==categoryId} ?'layui-hide-xs layui-this':''"><a href="/">首页</a></li>
-            <th:block th:unless="${null == bbsPostCategories}">
-                <th:block th:each="c : ${bbsPostCategories}">
+            <th:block th:unless="${null == swBlogPostCategories}">
+                <th:block th:each="c : ${swBlogPostCategories}">
                     <li th:class="${null !=categoryId and categoryId==c.categoryId} ?'layui-hide-xs layui-this':''">
                         <a th:href="@{${'/index?categoryId='+c.categoryId}}"
                            th:text="${c.categoryName}">分享</a>
@@ -78,28 +78,28 @@
                 </th:block>
                 <th:block th:unless="${#lists.isEmpty(pageResult.list)}">
                     <ul class="fly-list">
-                        <th:block th:each="bbsPostListEntity : ${pageResult.list}">
+                        <th:block th:each="swBlogPostListEntity : ${pageResult.list}">
                             <li>
-                                <a th:href="@{${'/userCenter/'+bbsPostListEntity.publishUserId}}" class="fly-avatar">
-                                    <img th:src="@{${bbsPostListEntity.headImgUrl}}"
-                                         th:alt="${bbsPostListEntity.nickName}">
+                                <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" class="fly-avatar">
+                                    <img th:src="@{${swBlogPostListEntity.headImgUrl}}"
+                                         th:alt="${swBlogPostListEntity.nickName}">
                                 </a>
                                 <h2>
                                     <a href="##" class="layui-badge"
-                                       th:text="${bbsPostListEntity.postCategoryName}">分享</a>
-                                    <a th:href="@{${'/detail/'+bbsPostListEntity.postId}}"
-                                       th:text="${bbsPostListEntity.postTitle}">软件协会官方博客已发布</a>
+                                       th:text="${swBlogPostListEntity.postCategoryName}">分享</a>
+                                    <a th:href="@{${'/detail/'+swBlogPostListEntity.postId}}"
+                                       th:text="${swBlogPostListEntity.postTitle}">软件协会官方博客已发布</a>
                                 </h2>
                                 <div class="fly-list-info">
-                                    <a th:href="@{${'/userCenter/'+bbsPostListEntity.publishUserId}}" link>
-                                        <cite th:text="${bbsPostListEntity.nickName}">软件协会会员</cite>
+                                    <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" link>
+                                        <cite th:text="${swBlogPostListEntity.nickName}">软件协会会员</cite>
                                     </a>
-                                    <span th:text="${#dates.format(bbsPostListEntity.createTime, 'yyyy-MM-dd HH:mm:ss')}">刚刚</span>
+                                    <span th:text="${#dates.format(swBlogPostListEntity.createTime, 'yyyy-MM-dd HH:mm:ss')}">刚刚</span>
                                     <span class="fly-list-kiss layui-hide-xs" title="赞"><i
                                             class="iconfont icon-zan"></i> <th:block
-                                            th:text="${bbsPostListEntity.postCollects}"></th:block></span>
+                                            th:text="${swBlogPostListEntity.postCollects}"></th:block></span>
                                     <span class="fly-list-nums"><i class="iconfont icon-pinglun1" title="评论"></i> <th:block
-                                            th:text="${bbsPostListEntity.postComments}"></th:block></span>
+                                            th:text="${swBlogPostListEntity.postComments}"></th:block></span>
                                 </div>
                                 <div class="fly-list-badge">
                                 </div>
@@ -177,17 +177,17 @@
                 <h3 class="fly-panel-title">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
                     本周热议
-                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicBBSPostList)} 篇|">6 篇</span>
+                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicSWBlogPostList)} 篇|">6 篇</span>
                 </h3>
                 <ul class="fly-panel-main md3-side-list">
-                    <th:block th:if="${#lists.isEmpty(hotTopicBBSPostList)}">
+                    <th:block th:if="${#lists.isEmpty(hotTopicSWBlogPostList)}">
                         <li class="fly-none">没有相关数据</li>
                     </th:block>
-                    <th:block th:unless="${#lists.isEmpty(hotTopicBBSPostList)}">
-                        <li th:each="bbsEntity : ${hotTopicBBSPostList}">
+                    <th:block th:unless="${#lists.isEmpty(hotTopicSWBlogPostList)}">
+                        <li th:each="swBlogEntity : ${hotTopicSWBlogPostList}">
                             <span class="md3-side-dot"></span>
-                            <a class="md3-side-link" th:href="@{'/detail/'+${bbsEntity.postId}}" th:text="${bbsEntity.postTitle}">软件协会招新补录通知</a>
-                            <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${bbsEntity.postComments}">0</span></span>
+                            <a class="md3-side-link" th:href="@{'/detail/'+${swBlogEntity.postId}}" th:text="${swBlogEntity.postTitle}">软件协会招新补录通知</a>
+                            <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${swBlogEntity.postComments}">0</span></span>
                         </li>
                     </th:block>
                 </ul>
@@ -215,7 +215,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">毕业设计</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 
 <script th:src="@{/layui/layui.js}"></script>

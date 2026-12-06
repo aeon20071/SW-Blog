@@ -17,11 +17,11 @@
                     <div class="layui-tab-item layui-show">
                         <form method="post" id="postForm" class="md3-form-no-label md3-editor-form" onsubmit="return false;" action="##">
                             <div class="layui-row layui-col-space15 layui-form-item">
-                                <input type="hidden" id="postId" th:value="${bbsPost.postId}">
+                                <input type="hidden" id="postId" th:value="${swBlogPost.postId}">
                                 <div class="layui-col-md6">
                                     <div class="layui-input-block">
                                         <input type="text" id="postTitle" name="postTitle" required
-                                               placeholder="文章标题" autocomplete="off" class="layui-input" th:value="${bbsPost.postTitle}">
+                                               placeholder="文章标题" autocomplete="off" class="layui-input" th:value="${swBlogPost.postTitle}">
                                     </div>
                                 </div>
                                 <div class="layui-col-md6">
@@ -29,10 +29,10 @@
                                         <select name="class" lay-filter="column"
                                                 id="postCategoryId">
                                             <option value="0">选择所在专栏</option>
-                                            <th:block th:unless="${null == bbsPostCategories}">
-                                                <th:block th:each="c : ${bbsPostCategories}">
+                                            <th:block th:unless="${null == swBlogPostCategories}">
+                                                <th:block th:each="c : ${swBlogPostCategories}">
                                                     <option th:value="${c.categoryId}" th:text="${c.categoryName}"
-                                                            th:selected="${null !=c.categoryId and bbsPost.postCategoryId==c.categoryId} ?true:false">提问
+                                                            th:selected="${null !=c.categoryId and swBlogPost.postCategoryId==c.categoryId} ?true:false">提问
                                                     </option>
                                                 </th:block>
                                             </th:block>
@@ -44,7 +44,7 @@
                                 <div class="layui-input-block">
                                     <div id="wangEditor" name="postContent" required
                                          placeholder="详细描述"
-                                         style="height: auto;" th:utext="${bbsPost.postContent}"></div>
+                                         style="height: auto;" th:utext="${swBlogPost.postContent}"></div>
                                     <p class="md3-editor-hint">支持富文本排版，图片可直接拖入或点击工具栏上传。</p>
                                 </div>
                             </div>
@@ -63,7 +63,7 @@
                                 </div>
                             </div>
                             <div class="layui-form-item md3-form-actions">
-                                <button class="layui-btn" lay-filter="*" lay-submit onclick="editBBSPost()">立即发布</button>
+                                <button class="layui-btn" lay-filter="*" lay-submit onclick="editSWBlogPost()">立即发布</button>
                             </div>
                         </form>
                     </div>
@@ -74,7 +74,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">软件协会</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 
 <script th:src="@{/js/public.js}"></script>
@@ -132,7 +132,7 @@
         }
         editorD.create();
 
-        window.editBBSPost = function () {
+        window.editSWBlogPost = function () {
             var postId = $("#postId").val();
             var postTitle = $("#postTitle").val();
             if (isNull(postTitle)) {

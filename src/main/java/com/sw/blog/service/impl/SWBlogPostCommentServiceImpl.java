@@ -1,0 +1,171 @@
+package com.sw.blog.service.impl;
+
+import com.sw.blog.dao.SWBlogPostCommentMapper;
+import com.sw.blog.dao.SWBlogPostMapper;
+import com.sw.blog.dao.SWBlogUserMapper;
+import com.sw.blog.entity.*;
+import com.sw.blog.service.SWBlogPostCommentService;
+import com.sw.blog.util.BeanUtil;
+import com.sw.blog.util.PageQueryUtil;
+import com.sw.blog.util.PageResult;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
+
+    @Autowired
+    private SWBlogPostCommentMapper swBlogPostCommentMapper;
+
+    @Autowired
+    private SWBlogPostMapper swBlogPostMapper;
+
+    @Autowired
+    private SWBlogUserMapper swBlogUserMapper;
+
+    @Override
+    @Transactional
+    public Boolean addPostComment(SWBlogPostComment postComment) {
+        SWBlogPost swBlogPost = swBlogPostMapper.selectByPrimaryKey(postComment.getPostId());
+        if (swBlogPost == null) {
+            return false;
+        }
+        SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(postComment.getCommentUserId());
+
+        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+            //账号已被封禁
+            return false;
+        }
+        swBlogPost.setPostComments(swBlogPost.getPostComments() + 1);
+
+        return swBlogPostCommentMapper.insertSelective(postComment) > 0 && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
+    }
+
+    @Override
+    @Transactional
+    public Boolean delPostComment(Long commentId, Long userId) {
+
+        SWBlogPostComment swBlogPostComment = swBlogPostCommentMapper.selectByPrimaryKey(commentId);
+        //评论不存在，不能删除
+        if (swBlogPostComment == null) {
+            return false;
+        }
+
+        SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
+
+        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+            //账号已被封禁
+            return false;
+        }
+
+        SWBlogPost swBlogPost = swBlogPostMapper.selectByPrimaryKey(swBlogPostComment.getPostId());
+
+        //评论所关联的帖子不存在，不能删除
+        if (swBlogPost == null) {
+            return false;
+        }
+
+        Long commentCount = swBlogPost.getPostComments() - 1;
+        if (commentCount >= 0) {
+            swBlogPost.setPostComments(commentCount);
+        }
+
+        if (userId.equals(swBlogPostComment.getCommentUserId()) || userId.equals(swBlogPost.getPublishUserId())) {
+            //这条评论所关联的user或者这条评论所关联帖子的user都可以删除该评论
+            //即评论者和发帖者都可以删帖
+            return swBlogPostCommentMapper.deleteByPrimaryKey(commentId) > 0 && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
+        }
+
+        return false;
+    }
+
+    @Override
+    public PageResult getCommentsByPostId(Long postId, int commentPage) {
+        Map params = new HashMap();
+        params.put("postId", postId);
+        params.put("page", commentPage);
+        params.put("limit", 6);//每页展示6条评论
+        PageQueryUtil pageUtil = new PageQueryUtil(params);
+        //查询评论数据
+        int total = swBlogPostCommentMapper.getTotalComments(pageUtil);
+        List<SWBlogPostComment> commentList = swBlogPostCommentMapper.findCommentList(pageUtil);
+        List<SWBlogCommentListEntity> swBlogCommentListEntities = new ArrayList<>();
+        //数据格式转换
+        if (!CollectionUtils.isEmpty(commentList)) {
+            swBlogCommentListEntities = BeanUtil.copyList(commentList, SWBlogCommentListEntity.class);
+            //当前评论者的userId
+            List<Long> userIds = swBlogCommentListEntities.stream().map(SWBlogCommentListEntity::getCommentUserId).collect(Collectors.toList());
+            //被回复评论的评论者userId
+            List<Long> parentUserIds = swBlogCommentListEntities.stream().map(SWBlogCommentListEntity::getParentCommentUserId).collect(Collectors.toList());
+            //分别查询user数据
+            List<SWBlogUser> swBlogUsers = swBlogUserMapper.selectByPrimaryKeys(userIds);
+            List<SWBlogUser> parentUsers = swBlogUserMapper.selectByPrimaryKeys(parentUserIds);
+            if (!CollectionUtils.isEmpty(swBlogUsers)) {
+                //封装user数据
+                Map<Long, SWBlogUser> swBlogUserMap = swBlogUsers.stream().collect(Collectors.toMap(SWBlogUser::getUserId, Function.identity(), (entity1, entity2) -> entity1));
+                for (SWBlogCommentListEntity swBlogCommentListEntity : swBlogCommentListEntities) {
+                    if (swBlogUserMap.containsKey(swBlogCommentListEntity.getCommentUserId())) {
+                        //设置头像字段和昵称字段
+                        SWBlogUser tempUser = swBlogUserMap.get(swBlogCommentListEntity.getCommentUserId());
+                        swBlogCommentListEntity.setHeadImgUrl(tempUser.getHeadImgUrl());
+                        swBlogCommentListEntity.setNickName(tempUser.getNickName());
+                    }
+                }
+            }
+            if (!CollectionUtils.isEmpty(parentUsers)) {
+                // v2.0.0：回复关系改为独立的「回复 @昵称」徽标展示，不再把前缀硬塞进正文，
+                // 避免正文被污染、编辑/删除后残留 @ 文本。
+                Map<Long, SWBlogUser> parentUserMap = parentUsers.stream().collect(Collectors.toMap(SWBlogUser::getUserId, Function.identity(), (entity1, entity2) -> entity1));
+                for (SWBlogCommentListEntity swBlogCommentListEntity : swBlogCommentListEntities) {
+                    if (parentUserMap.containsKey(swBlogCommentListEntity.getParentCommentUserId())) {
+                        SWBlogUser tempUser = parentUserMap.get(swBlogCommentListEntity.getParentCommentUserId());
+                        swBlogCommentListEntity.setReplyToNickName(tempUser.getNickName());
+                    }
+                }
+            }
+
+
+        }
+        PageResult pageResult = new PageResult(swBlogCommentListEntities, total, pageUtil.getLimit(), pageUtil.getPage());
+        return pageResult;
+    }
+
+    @Override
+    public List<RecentCommentListEntity> getRecentCommentListByUserId(Long userId) {
+        List<SWBlogPostComment> recentCommentList = swBlogPostCommentMapper.getRecentCommentListByUserId(userId);
+        List<RecentCommentListEntity> recentCommentListEntities = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(recentCommentList)) {
+            recentCommentListEntities = BeanUtil.copyList(recentCommentList, RecentCommentListEntity.class);
+            //帖子id
+            List<Long> postIds = recentCommentList.stream().map(SWBlogPostComment::getPostId).collect(Collectors.toList());
+            //查询帖子数据
+            List<SWBlogPost> swBlogPosts = swBlogPostMapper.selectByPrimaryKeys(postIds);
+            if (!CollectionUtils.isEmpty(swBlogPosts)) {
+                //封装帖子数据
+                Map<Long, SWBlogPost> swBlogPostMap = swBlogPosts.stream().collect(Collectors.toMap(SWBlogPost::getPostId, Function.identity(), (entity1, entity2) -> entity1));
+                for (RecentCommentListEntity recentCommentListEntity : recentCommentListEntities) {
+                    if (swBlogPostMap.containsKey(recentCommentListEntity.getPostId())) {
+                        //设置帖子标题
+                        SWBlogPost swBlogPost = swBlogPostMap.get(recentCommentListEntity.getPostId());
+                        recentCommentListEntity.setPostTitle(swBlogPost.getPostTitle());
+                    }
+                }
+            }
+        }
+        return recentCommentListEntities;
+    }
+
+    @Override
+    public int getNumComment() {
+        return swBlogPostCommentMapper.getNumComment();
+    }
+}

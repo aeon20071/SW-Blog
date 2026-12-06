@@ -9,7 +9,7 @@
     <div class="md3-user-grid">
         <nav class="md3-user-nav" aria-label="用户导航">
             <span class="md3-user-nav-title">我的空间</span>
-            <a th:href="@{${'/userCenter/'+bbsUser.userId}}">
+            <a th:href="@{${'/userCenter/'+swBlogUser.userId}}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.2 7.2 0 0 1 12 19.2Z"/></svg>
                 我的主页
             </a>
@@ -36,28 +36,28 @@
                     <div class="md3-field-grid">
                         <div class="md3-field is-wide">
                             <label for="loginName">邮箱</label>
-                            <input type="text" id="loginName" name="loginName" th:value="${bbsUser.loginName}" disabled>
+                            <input type="text" id="loginName" name="loginName" th:value="${swBlogUser.loginName}" disabled>
                             <span class="md3-field-hint">登录邮箱不可更改</span>
                         </div>
                         <div class="md3-field">
                             <label for="nickName">昵称</label>
-                            <input type="text" id="nickName" name="nickName" required th:value="${bbsUser.nickName}">
+                            <input type="text" id="nickName" name="nickName" required th:value="${swBlogUser.nickName}">
                             <span class="md3-field-hint">2-8 位中英文或数字</span>
                         </div>
                         <div class="md3-field">
                             <label for="userGender">性别</label>
                             <select name="userGender" id="userGender">
-                                <option value="1" th:selected="${bbsUser.gender=='男'}">男</option>
-                                <option value="2" th:selected="${bbsUser.gender=='女'}">女</option>
+                                <option value="1" th:selected="${swBlogUser.gender=='男'}">男</option>
+                                <option value="2" th:selected="${swBlogUser.gender=='女'}">女</option>
                             </select>
                         </div>
                         <div class="md3-field is-wide">
                             <label for="location">城市</label>
-                            <input type="text" id="location" name="location" th:value="${bbsUser.location}">
+                            <input type="text" id="location" name="location" th:value="${swBlogUser.location}">
                         </div>
                         <div class="md3-field is-wide">
                             <label for="introduce">个性签名</label>
-                            <textarea id="introduce" name="introduce" placeholder="随便写些什么刷下存在感" th:text="${bbsUser.introduce}"></textarea>
+                            <textarea id="introduce" name="introduce" placeholder="随便写些什么刷下存在感" th:text="${swBlogUser.introduce}"></textarea>
                         </div>
                     </div>
                     <div class="md3-form-actions-right">
@@ -68,7 +68,7 @@
 
             <section class="md3-user-pane" id="pane-avatar">
                 <div class="md3-avatar-row">
-                    <img id="userHeadImg" th:src="@{${bbsUser.headImgUrl}}" alt="当前头像">
+                    <img id="userHeadImg" th:src="@{${swBlogUser.headImgUrl}}" alt="当前头像">
                     <div style="flex:1 1 220px; min-width:0">
                         <p class="md3-field-hint" style="margin-top:0">建议尺寸 168×168，支持 jpg / png / gif，最大 1M。</p>
                         <button type="button" id="uploadHeadImg" class="layui-btn layui-btn-primary">上传新头像</button>
@@ -107,7 +107,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">软件协会</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 
 <script th:src="@{/layui/layui.js}"></script>

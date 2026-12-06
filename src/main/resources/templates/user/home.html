@@ -8,18 +8,18 @@
 <div class="md3-user-shell">
     <!-- M3 profile hero：头像 / 状态 / 加入时间 / 城市 全部作为 chip 排布，无绝对定位 -->
     <header class="md3-profile">
-        <img th:src="@{${bbsUser.headImgUrl}}" th:alt="${bbsUser.nickName}">
+        <img th:src="@{${swBlogUser.headImgUrl}}" th:alt="${swBlogUser.nickName}">
         <div style="flex:1 1 260px; min-width:0">
             <h1>
-                <span th:text="${bbsUser.nickName}">协会成员</span>
-                <span th:if="${bbsUser.gender=='男'}" aria-label="男">&#9794;</span>
-                <span th:if="${bbsUser.gender=='女'}" aria-label="女">&#9792;</span>
+                <span th:text="${swBlogUser.nickName}">协会成员</span>
+                <span th:if="${swBlogUser.gender=='男'}" aria-label="男">&#9794;</span>
+                <span th:if="${swBlogUser.gender=='女'}" aria-label="女">&#9792;</span>
             </h1>
-            <p th:text="${bbsUser.introduce}">我不怕千万人阻挡，只怕自己投降</p>
+            <p th:text="${swBlogUser.introduce}">我不怕千万人阻挡，只怕自己投降</p>
             <div class="md3-profile-chips">
-                <span th:text="${bbsUser.userStatus==0 ? '账号正常' : '账号已被禁言'}">账号正常</span>
-                <span th:text="${#dates.format(bbsUser.createTime, 'yyyy-MM-dd')+' 加入'}">2026-01-01 加入</span>
-                <span th:text="${bbsUser.location}">信院</span>
+                <span th:text="${swBlogUser.userStatus==0 ? '账号正常' : '账号已被禁言'}">账号正常</span>
+                <span th:text="${#dates.format(swBlogUser.createTime, 'yyyy-MM-dd')+' 加入'}">2026-01-01 加入</span>
+                <span th:text="${swBlogUser.location}">信院</span>
             </div>
         </div>
     </header>
@@ -27,15 +27,15 @@
     <div class="layui-row layui-col-space15" style="margin-top:20px">
         <div class="layui-col-md6" style="margin-bottom:20px">
             <section class="md3-user-card">
-                <h2 th:text="|${bbsUser.nickName} · 近期发布的帖子|">近期发布的帖子</h2>
+                <h2 th:text="|${swBlogUser.nickName} · 近期发布的帖子|">近期发布的帖子</h2>
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentPostList)}">
-                    <li th:each="bbsPost : ${recentPostList}">
-                        <a class="md3-user-item-title" th:href="@{${'/detail/'+bbsPost.postId}}"
-                           th:text="${bbsPost.postTitle}">SW-Blog开源啦</a>
+                    <li th:each="swBlogPost : ${recentPostList}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}"
+                           th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
                         <span class="md3-user-item-meta"
-                              th:text="${#dates.format(bbsPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
+                              th:text="${#dates.format(swBlogPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
                         <span class="md3-user-item-meta"
-                              th:text="|${bbsPost.postViews} 阅 / ${bbsPost.postComments} 答|">0 阅 / 0 答</span>
+                              th:text="|${swBlogPost.postViews} 阅 / ${swBlogPost.postComments} 答|">0 阅 / 0 答</span>
                     </li>
                 </ul>
                 <div class="md3-user-empty" th:if="${#lists.isEmpty(recentPostList)}">没有发布任何帖子</div>
@@ -43,7 +43,7 @@
         </div>
         <div class="layui-col-md6" style="margin-bottom:20px">
             <section class="md3-user-card">
-                <h2 th:text="|${bbsUser.nickName} · 最近的评论|">最近的评论</h2>
+                <h2 th:text="|${swBlogUser.nickName} · 最近的评论|">最近的评论</h2>
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentCommentList)}">
                     <li th:each="recentComment : ${recentCommentList}">
                         <div style="flex:1 1 100%; min-width:0">
@@ -63,7 +63,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">软件协会</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 </body>
 </html>

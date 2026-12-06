@@ -8,7 +8,7 @@
         <version>2.7.18</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.my.bbs</groupId>
+    <groupId>com.sw.blog</groupId>
     <artifactId>SW-Blog</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>SW-Blog</name>

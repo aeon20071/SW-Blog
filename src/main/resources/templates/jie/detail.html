@@ -9,8 +9,8 @@
     <div class="layui-container">
         <ul class="layui-clear">
             <li th:class="${null ==categoryId} ?'layui-hide-xs layui-this':''"><a href="/">首页</a></li>
-            <th:block th:unless="${null == bbsPostCategories}">
-                <th:block th:each="c : ${bbsPostCategories}">
+            <th:block th:unless="${null == swBlogPostCategories}">
+                <th:block th:each="c : ${swBlogPostCategories}">
                     <li th:class="${null !=categoryId and categoryId==c.categoryId} ?'layui-hide-xs layui-this':''">
                         <a th:href="@{${'/index?categoryId='+c.categoryId}}" th:text="${c.categoryName}">分享</a>
                     </li>
@@ -28,53 +28,53 @@
     <div class="layui-row layui-col-space15">
         <div class="layui-col-md8 content detail">
             <div class="fly-panel detail-box">
-                <h1 th:text="${bbsPost.postTitle}">软件协会官方博客已开通</h1>
+                <h1 th:text="${swBlogPost.postTitle}">软件协会官方博客已开通</h1>
                 <div class="fly-detail-info">
                     <div>
                         <a class="layui-btn layui-btn-xs jie-admin"
-                           th:href="@{'/editPostPage/'+${bbsPost.postId}}">编辑</a>
+                           th:href="@{'/editPostPage/'+${swBlogPost.postId}}">编辑</a>
                     </div>
                     <span class="fly-list-nums">
-                        <a href="#comments"><i class="iconfont" title="评论">&#xe60c;</i> <th:block th:text="${bbsPost.postComments}"></th:block></a>
-                        <i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${bbsPost.postViews}"></th:block>
+                        <a href="#comments"><i class="iconfont" title="评论">&#xe60c;</i> <th:block th:text="${swBlogPost.postComments}"></th:block></a>
+                        <i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${swBlogPost.postViews}"></th:block>
                     </span>
                 </div>
                 <div class="detail-about">
-                    <a class="fly-avatar" th:href="@{${'/userCenter/'+bbsUser.userId}}">
-                        <img th:src="@{${bbsUser.headImgUrl}}">
+                    <a class="fly-avatar" th:href="@{${'/userCenter/'+swBlogUser.userId}}">
+                        <img th:src="@{${swBlogUser.headImgUrl}}">
                     </a>
                     <div class="fly-detail-user">
-                        <a th:href="@{${'/userCenter/'+bbsUser.userId}}" class="fly-link">
-                            <cite th:text="${bbsUser.nickName}">软件协会会员</cite>
+                        <a th:href="@{${'/userCenter/'+swBlogUser.userId}}" class="fly-link">
+                            <cite th:text="${swBlogUser.nickName}">软件协会会员</cite>
                             <span>
-                                <th:block th:if="${bbsUser.userStatus==0}"> 状态正常</th:block>
-                                <th:block th:if="${bbsUser.userStatus==1}"> 已禁言</th:block>
+                                <th:block th:if="${swBlogUser.userStatus==0}"> 状态正常</th:block>
+                                <th:block th:if="${swBlogUser.userStatus==1}"> 已禁言</th:block>
                             </span>
                         </a>
                     </div>
                     <div class="detail-hits" id="LAY_jieAdmin">
-                        <span th:text="${#dates.format(bbsPost.createTime, 'yyyy-MM-dd')}">2021-08-01</span>
-                        <span th:text="${'最新修改时间：'+#dates.format(bbsPost.lastUpdateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
+                        <span th:text="${#dates.format(swBlogPost.createTime, 'yyyy-MM-dd')}">2021-08-01</span>
+                        <span th:text="${'最新修改时间：'+#dates.format(swBlogPost.lastUpdateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
                     </div>
                 </div>
-                <div class="detail-body photos" th:utext="${bbsPost.postContent}"></div>
+                <div class="detail-body photos" th:utext="${swBlogPost.postContent}"></div>
 
                 <!-- v2.0.0 帖子互动条：收藏 / 点赞 / 分享，状态按当前用户回显 -->
                 <div class="md3-action-bar">
                     <button type="button" class="md3-action-btn" id="collectBtn"
-                            th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${bbsPost.postId}">
+                            th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm0 15-5-2.18L7 18V5h10v13Z"/></svg>
                         <span id="collectLabel" th:text="${currentUserCollectFlag ? '已收藏' : '收藏'}">收藏</span>
-                        <span class="md3-action-count" id="collectCount" th:text="${bbsPost.postCollects}">0</span>
+                        <span class="md3-action-count" id="collectCount" th:text="${swBlogPost.postCollects}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="likeBtn"
-                            th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${bbsPost.postId}">
+                            th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
                         <span id="likeLabel" th:text="${currentUserLikeFlag ? '已点赞' : '点赞'}">点赞</span>
                         <span class="md3-action-count" id="likeCount" th:text="${postLikeCount}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="shareBtn"
-                            th:attr="data-post-id=${bbsPost.postId}">
+                            th:attr="data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .04.49L8.03 9.6a3 3 0 1 0 0 4.8l7.01 4.11a3.4 3.4 0 0 0-.04.49 2.99 2.99 0 1 0 3-3Z"/></svg>
                         <span>分享</span>
                         <span class="md3-action-count" id="shareCount" th:text="${postShareCount}">0</span>
@@ -83,7 +83,7 @@
             </div>
 
             <div class="fly-panel detail-box" id="comments">
-                <h2 class="md3-section-title">评论 <small th:text="${bbsPost.postComments + ' 条'}">条评论</small></h2>
+                <h2 class="md3-section-title">评论 <small th:text="${swBlogPost.postComments + ' 条'}">条评论</small></h2>
 
                 <ul class="jieda" id="jieda">
                     <th:block th:if="${#lists.isEmpty(commentsPage.list)}">
@@ -137,26 +137,26 @@
                     <div style="text-align: center">
                         <div class="laypage-main">
                             <th:block th:if="${commentsPage.currPage>1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}">&lt;&lt;</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}">&lt;&lt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage==1}">
                                 <a class="laypage-prev" href="##">&lt;&lt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage-2 >=1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-2}+'#comments'}" th:text="${commentsPage.currPage - 2}">1</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-2}+'#comments'}" th:text="${commentsPage.currPage - 2}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage-1 >=1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" th:text="${commentsPage.currPage - 1}">1</a>
+                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" th:text="${commentsPage.currPage - 1}">1</a>
                             </th:block>
                             <a href="##" class="laypage-curr" th:text="${commentsPage.currPage}">1</a>
                             <th:block th:if="${commentsPage.currPage+1<=commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" th:text="${commentsPage.currPage + 1}">1</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" th:text="${commentsPage.currPage + 1}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage+2<=commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+2}+'#comments'}" th:text="${commentsPage.currPage + 2}">1</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+2}+'#comments'}" th:text="${commentsPage.currPage + 2}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage<commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${bbsPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">&gt;&gt;</a>
+                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">&gt;&gt;</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage==commentsPage.totalPage}">
                                 <a class="laypage-next" href="##">&gt;&gt;</a>
@@ -167,7 +167,7 @@
 
                 <div class="layui-form layui-form-pane md3-form-no-label" id="replyTextarea">
                     <form method="post" id="replyForm" onsubmit="return false;" action="##">
-                        <input type="hidden" id="postId" name="postId" th:value="${bbsPost.postId}">
+                        <input type="hidden" id="postId" name="postId" th:value="${swBlogPost.postId}">
                         <input type="hidden" id="parentCommentUserId" name="parentCommentUserId" value="0">
                         <!-- v2.0.0 回复目标提示条 -->
                         <div class="md3-reply-chip" id="replyChip" style="display:none">
@@ -223,13 +223,13 @@
                 <h3 class="fly-panel-title">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
                     本周热议
-                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicBBSPostList)} 篇|">6 篇</span>
+                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicSWBlogPostList)} 篇|">6 篇</span>
                 </h3>
                 <ul class="fly-panel-main md3-side-list">
-                    <li th:each="bbsEntity : ${hotTopicBBSPostList}">
+                    <li th:each="swBlogEntity : ${hotTopicSWBlogPostList}">
                         <span class="md3-side-dot"></span>
-                        <a class="md3-side-link" th:href="@{'/detail/'+${bbsEntity.postId}}" th:text="${bbsEntity.postTitle}">热议帖子</a>
-                        <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${bbsEntity.postComments}">0</span></span>
+                        <a class="md3-side-link" th:href="@{'/detail/'+${swBlogEntity.postId}}" th:text="${swBlogEntity.postTitle}">热议帖子</a>
+                        <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${swBlogEntity.postComments}">0</span></span>
                     </li>
                 </ul>
             </div>
@@ -253,7 +253,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">毕业设计</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 
 <div class="md3-snackbar" id="md3Snackbar" role="status" aria-live="polite"></div>

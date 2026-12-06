@@ -1,0 +1,70 @@
+/**
+ * SW-Blog · 软件协会官方博客
+ * Copyright (c) 2026 aeon20071 all rights reserved.
+ * Author: aeon20071  |  https://github.com/aeon20071/SW-Blog
+ * 版权所有，侵权必究！
+ */
+package com.sw.blog.config;
+
+import com.sw.blog.common.Constants;
+import com.sw.blog.interceptor.SWBlogAdminInterceptor;
+import com.sw.blog.interceptor.SWBlogAutoLoginInterceptor;
+import com.sw.blog.interceptor.SWBlogLoginInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
+
+    @Autowired
+    private SWBlogLoginInterceptor swBlogLoginInterceptor;
+
+    @Autowired
+    private SWBlogAutoLoginInterceptor swBlogAutoLoginInterceptor;
+
+    @Autowired
+    private SWBlogAdminInterceptor swBlogAdminInterceptor;
+
+    public void addInterceptors(InterceptorRegistry registry) {
+        // 后台登录保护（登录页与登录请求本身放行）
+        registry.addInterceptor(swBlogAdminInterceptor)
+                .addPathPatterns("/admin/**")
+                .excludePathPatterns("/admin/login", "/admin/toAdmin", "/admin/tologin",
+                        "/admin/", "/admin", "/admin/admin",
+                        "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/admin/images/**");
+        // v1.8.0：先跑自动登录（读取「记住我」cookie 恢复 session），再做登录校验。
+        // 静态资源不需要登录态，直接跳过以免每个 css/js 都查一次库。
+        registry.addInterceptor(swBlogAutoLoginInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
+                        "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
+        // 登陆拦截
+        registry.addInterceptor(swBlogLoginInterceptor)
+                .excludePathPatterns("/register")
+                .excludePathPatterns("/login")
+                .addPathPatterns("/logout")
+                .addPathPatterns("/addPostPage")
+                .addPathPatterns("/addPost")
+                .addPathPatterns("/addCollect/**")
+                .addPathPatterns("/delCollect/**")
+                .addPathPatterns("/editPostPage/**")
+                .addPathPatterns("/editPost")
+                .addPathPatterns("/detail/**")
+                .addPathPatterns("/uploadFile")
+                .addPathPatterns("/uploadFiles")
+                .addPathPatterns("/updateUserInfo")
+                .addPathPatterns("/updateHeadImg")
+                .addPathPatterns("/updatePassword")
+                .addPathPatterns("/userCenter")
+                .addPathPatterns("/userCenter/**")
+                .addPathPatterns("/myCenter")
+                .addPathPatterns("/userSet");
+    }
+
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/upload/**").addResourceLocations("file:" + Constants.FILE_UPLOAD_DIC);
+    }
+}

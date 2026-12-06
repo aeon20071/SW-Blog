@@ -10,7 +10,7 @@
         <!-- M3 侧边导航：替代 Layui 树导航，元素全部在文档流内 -->
         <nav class="md3-user-nav" aria-label="用户导航">
             <span class="md3-user-nav-title">我的空间</span>
-            <a th:href="@{${'/userCenter/'+bbsUser.userId}}">
+            <a th:href="@{${'/userCenter/'+swBlogUser.userId}}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.2 7.2 0 0 1 12 19.2Z"/></svg>
                 我的主页
             </a>
@@ -30,21 +30,21 @@
                 <button type="button" class="is-active" data-pane="pane-posts"
                         th:text="|我发的帖（${swBlogPostCount}）|">我发的帖</button>
                 <button type="button" data-pane="pane-collects"
-                        th:text="|我收藏的帖（${myCollectBBSPostCount}）|">我收藏的帖</button>
+                        th:text="|我收藏的帖（${myCollectSWBlogPostCount}）|">我收藏的帖</button>
             </div>
 
             <div class="md3-user-pane is-active" id="pane-posts">
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(swBlogPostList)}">
-                    <li th:each="bbsPost : ${swBlogPostList}">
-                        <a class="md3-user-item-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank"
-                           th:text="${bbsPost.postTitle}">SW-Blog开源啦</a>
+                    <li th:each="swBlogPost : ${swBlogPostList}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank"
+                           th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
                         <span class="md3-user-item-meta"
-                              th:text="${#dates.format(bbsPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
+                              th:text="${#dates.format(swBlogPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
                         <span class="md3-user-item-meta"
-                              th:text="|${bbsPost.postViews} 阅 / ${bbsPost.postComments} 答|">0 阅 / 0 答</span>
-                        <a class="md3-mini-btn" th:href="@{${'/editPostPage/'+bbsPost.postId}}">编辑</a>
+                              th:text="|${swBlogPost.postViews} 阅 / ${swBlogPost.postComments} 答|">0 阅 / 0 答</span>
+                        <a class="md3-mini-btn" th:href="@{${'/editPostPage/'+swBlogPost.postId}}">编辑</a>
                         <button type="button" class="md3-mini-btn is-danger"
-                                th:attr="data-post-id=${bbsPost.postId}" onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
+                                th:attr="data-post-id=${swBlogPost.postId}" onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
                     </li>
                 </ul>
                 <div class="md3-user-empty" th:if="${#lists.isEmpty(swBlogPostList)}">还没有发布过帖子，去写一篇吧</div>
@@ -52,10 +52,10 @@
 
             <div class="md3-user-pane" id="pane-collects">
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(collectRecords)}">
-                    <li th:each="bbsPost : ${collectRecords}">
-                        <a class="md3-user-item-title" th:href="@{${'/detail/'+bbsPost.postId}}" target="_blank"
-                           th:text="${bbsPost.postTitle}">SW-Blog开源啦</a>
-                        <span class="md3-user-item-meta" th:text="|${bbsPost.postCollects} 人收藏|">0 人收藏</span>
+                    <li th:each="swBlogPost : ${collectRecords}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank"
+                           th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
+                        <span class="md3-user-item-meta" th:text="|${swBlogPost.postCollects} 人收藏|">0 人收藏</span>
                     </li>
                 </ul>
                 <div class="md3-user-empty" th:if="${#lists.isEmpty(collectRecords)}">还没有收藏的帖子</div>
@@ -65,7 +65,7 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会 2026 &copy; <a href="https://github.com/aeon20071/SW-Blog" target="_blank">软件协会</a></p>
+    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
 </div>
 
 <script th:src="@{/layui/layui.js}"></script>

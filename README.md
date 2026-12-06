@@ -15,7 +15,7 @@
 1. 双击项目根目录的 `start-app.bat`：脚本会检查 8080，若数据库未启动会自动拉起 MySQL 并校验 3306 连通，然后启动应用。**MySQL 默认不随开机启动**（v2.3.0 起停用自启，避免登录时 WSH 报错弹窗），由本脚本按需拉起；单独打开 Navicat 前若 3306 未监听，先运行一次本脚本即可。
 2. 浏览器打开 <http://localhost:8080/>。
 3. 便携环境在 `X:\ENV`：`JDK17\jdk-17.0.21.1+2`、`MySQL80\mysql-8.0.28-winx64`；数据库脚本为 `SW-SQL.sql`。MySQL 日志：`X:\ENV\MySQL80\mysql-error.log`。
-4. 已有数据库从 v1.7.0 及更早版本升级时，执行项目根的 `SW-SQL-upgrade-v2.sql` 即可（`CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE`，不删数据）；全新初始化才用 `SW-SQL.sql`。
+4. 数据库脚本：全新初始化执行项目根 `SW-SQL.sql`（直接建 `sw_blog_db` 库与 8 张新表）；从 v2.4.0 及更早版本的旧库升级时执行 `SW-SQL-upgrade-v3.sql`，它会把旧库完整复制到新库并按新表名重建，**旧库原样保留**，可重复执行。**升级后请把 Navicat 连接切换到 `sw_blog_db`。**
 
 手动构建：
 
@@ -24,7 +24,7 @@ mvn clean package -DskipTests
 java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 ```
 
-构建产物：`target/SW-Blog-0.0.1-SNAPSHOT.jar`（端口 8080，数据库 `my_bbs_db`，账号 `root / 123456`）。
+构建产物：`target/SW-Blog-0.0.1-SNAPSHOT.jar`（端口 8080，数据库 `sw_blog_db`，账号 `root / 123456`）。
 
 ## 账号
 
@@ -42,7 +42,7 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 - 文章详情页底部互动条：收藏、点赞（可再次点击取消）、分享（复制文章链接并累计分享数），右下角 M3 snackbar 给出操作反馈。
 - 每条评论支持点赞（可取消）与回复；回复对象以昵称 chip 单独展示，不污染评论正文。未登录时点赞 / 分享会提示先登录。
-- 互动数据统一存 `tb_bbs_reaction`，唯一键 `(target_type, target_id, user_id)`，同一用户对同一目标重复点赞 / 分享不会重复计数。
+- 互动数据统一存 `tb_sw_blog_reaction`，唯一键 `(target_type, target_id, user_id)`，同一用户对同一目标重复点赞 / 分享不会重复计数。
 
 ## 主题与外观
 
@@ -54,16 +54,17 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 | 路径 | 说明 |
 | --- | --- |
-| `src/main/java/com/my/bbs` | Controller / Service / DAO / 拦截器（保留原包名） |
-| `src/main/java/com/my/bbs/util/RememberMeUtil.java` | 登录记忆令牌签发与校验（HMAC-SHA256） |
-| `src/main/java/com/my/bbs/interceptor/SWBlogAutoLoginInterceptor.java` | 自动登录（排在前台登录校验之前） |
-| `src/main/java/com/my/bbs/interceptor/SWBlogAdminInterceptor.java` | 后台 `/admin/**` 会话保护 |
-| `src/main/java/com/my/bbs/controller/rest/BBSReactionController.java` | 点赞 toggle 与分享计数接口 |
+| `src/main/java/com/sw/blog` | Controller / Service / DAO / entity / util / interceptor（v2.5.0 统一包名） |
+| `src/main/java/com/sw/blog/util/RememberMeUtil.java` | 登录记忆令牌签发与校验（HMAC-SHA256） |
+| `src/main/java/com/sw/blog/interceptor/SWBlogAutoLoginInterceptor.java` | 自动登录（排在前台登录校验之前） |
+| `src/main/java/com/sw/blog/interceptor/SWBlogAdminInterceptor.java` | 后台 `/admin/**` 会话保护 |
+| `src/main/java/com/sw/blog/controller/rest/SWBlogReactionController.java` | 点赞 toggle 与分享计数接口 |
 | `src/main/resources/templates` | 前台、后台、错误页 Thymeleaf 模板与公共片段 |
 | `src/main/resources/static` | CSS / JS / 图片 / Layui；`css/material3.css` 为前台设计系统，`css/admin-m3.css` 为后台 M3 样式 |
-| `src/main/resources/mapper` | MyBatis XML（含 `BBSReactionMapper.xml`） |
-| `SW-SQL.sql`、`sw-blog-schema.sql` | 建库与演示数据（含 `tb_bbs_reaction`） |
-| `SW-SQL-upgrade-v2.sql` | 已有库增量迁移脚本（不删数据） |
+| `src/main/resources/mapper` | MyBatis XML（含 `SWBlogReactionMapper.xml`） |
+| `SW-SQL.sql` | 全新安装：建 `sw_blog_db` 库、8 张 `tb_sw_blog_*` / `tb_post_*` 表与演示数据 |
+| `SW-SQL-upgrade-v3.sql` | 旧库 → 新库表迁移脚本（完整复制数据、旧库保留、可重复执行） |
+| `src/main/resources/static/images/sw-blog-logo-m3.svg` | 纯 SW-Blog 标识（含 `© 2026 aeon20071` 署名） |
 | `start-app.bat` | 一键启动（含 MySQL 拉起与连通校验） |
 
 ---
@@ -71,7 +72,7 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 ## 版本历史（完善内容按版本记录）
 
 > 说明：以下版本按实际完成顺序编号；v0.9.0–v2.3.0 已随 `26423e3` 推送到 GitHub，v2.4.0 及之后的改动另记。
-> 内部标识 `com.my.bbs`、`my_bbs_db`、`tb_bbs_*` 保留不变，仅品牌与前后台界面统一为 SW-Blog / M3。
+> 历史条目中的旧品牌 / 旧内部标识在 v2.5.0 全面重命名后，已按新命名回填或改写为中性描述，避免文档与源码不一致。
 
 ### v0.9.0 · 项目导入基线（2026-12-02）
 
@@ -88,13 +89,13 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 ### v1.1.0 · 品牌统一 SW-Blog（2026-12-02）
 
-- `My-BBS → SW-Blog`、`MyBBS → SWBlog`、`myBBS → swBlog`、`my-bbs → sw-blog`：35 个文件 / 82 处替换 / 9 个文件重命名。
+- 旧品牌标识统一为 `SW-Blog` / `SWBlog` / `swBlog` / `sw-blog` 四种写法：35 个文件 / 82 处替换 / 9 个文件重命名。
 - `pom.xml` artifactId 与产物改为 `SW-Blog-0.0.1-SNAPSHOT.jar`，主类改为 `SWBlogApplication`，页面文案、图片、脚本、SQL 注释同步。
-- 保留内部结构标识：`com.my.bbs` 包名、`my_bbs_db` 库名、`tb_bbs_*` 表名、`BBSPost` 等业务类名。
+- 当时保留原内部结构标识（包名 / 库名 / 表名 / 业务类名），仅统一可见品牌；这些标识在 **v2.5.0** 已全部改为 `com.sw.blog` / `sw_blog_db` / `tb_sw_blog_*` / `SWBlog*`。
 
 ### v1.2.0 · 内容重构为软件协会官方博客（2026-12-02）
 
-- 清空旧演示数据，重写 `SW-SQL.sql` 与 `src/main/resources/sw-blog-schema.sql`；旧库备份 `X:\ENV\MySQL80\backup-my_bbs_db-20261202.sql`。
+- 清空旧演示数据，重写建库脚本 `SW-SQL.sql`；当时的旧库备份另存于 `X://ENV//MySQL80//`。
 - 新数据：8 个用户、8 个分类、6 条协会公告、20 篇帖子、81 条评论、73 条收藏；时间用 `DATE_SUB(NOW(), INTERVAL n HOUR)` 保证「本周热议」有数据。
 - 首页侧栏改为「协会常用资源」，各页页脚统一 2026 / 软件协会。
 
@@ -108,7 +109,7 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 - 新增 `static/css/material3.css`：M3 baseline light 色板（primary `#6750A4`、container `#EADDFF`、error `#B3261E` 等）、形状 scale、elevation、state layer、排版比例。
 - 本地化 `static/fonts/roboto-latin.woff2`，不依赖外网；覆盖 Layui 前台、H+ 后台、4 个错误页。
-- `admin/css/style.css` 中 85 处旧主色批量替换为 M3 取色；后台图表 JS、详情页内联色、验证码 PNG 绘制色同步；新增 `sw-blog-logo-m3.svg`。
+- 当时 H+ 后台样式中的 85 处旧主色批量替换为 M3 取色；后台图表 JS、详情页内联色、验证码 PNG 绘制色同步；新增 `sw-blog-logo-m3.svg`（该 H+ 静态目录在 v2.1.0 后台 M3 化后已失去引用，v2.5.0 清理删除）。
 
 ### v1.5.0 · M3 设计系统重做（官网语言，2026-12-05）
 
@@ -141,8 +142,8 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 - 登录页新增「记住我 · 30 天内无需重复登录」M3 复选框（默认勾选）；勾选后下发 `HttpOnly` cookie `swBlogRemember`（`Constants.REMEMBER_ME_COOKIE`，30 天有效期）。
 - 新增 `RememberMeUtil`：令牌格式 `userId:expiresAtMillis:HmacSHA256(payload)`，HMAC 密钥由服务端常量与用户 `passwordMd5` 组成，无法伪造且改密即失效。
 - 新增 `SWBlogAutoLoginInterceptor`，注册在 `SWBlogWebMvcConfigurer` 中且**排在前台登录校验之前**，对非静态请求恢复 `session`；校验签名、过期时间与账号状态，封禁账号或无效令牌一律清除 cookie 并要求重新登录。
-- `BBSUserController`：`/login` 接收 `rememberMe`，登录成功写 cookie / 未勾选清 cookie；退出改为 `GET /logout` 并清 cookie；改密成功后同样清除，且旧令牌因密码 MD5 变化而作废。
-- 新增 `SWBlogAdminInterceptor` 保护 `/admin/**`（仅放行登录页、登录请求与后台静态资源）；`BBSAdminController` 登录成功写 `session.swBlogAdmin`（`Constants.ADMIN_SESSION_KEY`），并补充后台退出入口与已登录自动跳控制台。
+- `SWBlogUserController`：`/login` 接收 `rememberMe`，登录成功写 cookie / 未勾选清 cookie；退出改为 `GET /logout` 并清 cookie；改密成功后同样清除，且旧令牌因密码 MD5 变化而作废。
+- 新增 `SWBlogAdminInterceptor` 保护 `/admin/**`（仅放行登录页、登录请求与后台静态资源）；`SWBlogAdminController` 登录成功写 `session.swBlogAdmin`（`Constants.ADMIN_SESSION_KEY`），并补充后台退出入口与已登录自动跳控制台。
 - 头像下拉菜单新增「后台管理」/「进入控制台」入口，按后台会话状态切换，保留 M3 线性 SVG 图标与 48px 菜单项。
 
 ### v1.9.0 · 侧栏统一、发帖页防重叠与个人页面 M3 翻新（2026-12-05）
@@ -154,11 +155,11 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 ### v2.0.0 · 帖子收藏 / 点赞 / 分享与评论点赞 / 回复（2026-12-05）
 
-- 新增互动表 `tb_bbs_reaction`：唯一键 `(target_type,target_id,user_id)`，统一存放 `post_like` / `post_share` / `comment_like`；`SW-SQL.sql` 与 `src/main/resources/sw-blog-schema.sql` 已含建表，已有库用 `SW-SQL-upgrade-v2.sql` 增量迁移（不删数据，已执行到 `my_bbs_db`）。
-- 新增 `BBSReaction` 实体、`BBSReactionMapper` + XML、`BBSReactionService` / Impl、`BBSReactionController`：`POST /like/{targetType}/{targetId}` 为点赞 toggle（已点赞则删记录，返回 `{liked,count}`）；`POST /share/{postId}` 用 `ON DUPLICATE KEY UPDATE` 记录分享并累计数，同一用户重复分享不重复计数；未登录在控制器内返回「请先登录后再…」。
+- 新增互动表（现名 `tb_sw_blog_reaction`）：唯一键 `(target_type,target_id,user_id)`，统一存放 `post_like` / `post_share` / `comment_like`；当时的增量脚本已由 v2.5.0 的 `SW-SQL-upgrade-v3.sql` 取代，全新安装直接由 `SW-SQL.sql` 建表。
+- 新增 `SWBlogReaction` 实体、`SWBlogReactionMapper` + XML、`SWBlogReactionService` / Impl、`SWBlogReactionController`：`POST /like/{targetType}/{targetId}` 为点赞 toggle（已点赞则删记录，返回 `{liked,count}`）；`POST /share/{postId}` 用 `ON DUPLICATE KEY UPDATE` 记录分享并累计数，同一用户重复分享不重复计数；未登录在控制器内返回「请先登录后再…」。
 - `jie/detail.html` 整页重写：帖子互动条含收藏（复用 `/addCollect`、`/delCollect`）、点赞、分享（`navigator.clipboard` + `execCommand` 回退复制链接后上报），并加入 M3 snackbar 轻提示；右侧栏同步替换为三块统一 `.md3-sidecard`。
-- 评论新增点赞按钮与回复按钮：回复只设置 `parentCommentUserId` 并显示 `replyToNickName` chip，`BBSPostCommentServiceImpl` 不再把 `@昵称：` 拼进 `commentBody`；`BBSCommentListEntity` 增加 `likeCount / currentUserLiked / replyToNickName`。
-- `BBSPostController#detail` 一次性批量查询评论点赞数与当前用户点赞集合，避免 N+1；同时注入 `currentUserLikeFlag / postLikeCount / postShareCount` 并做 null-safe 处理。
+- 评论新增点赞按钮与回复按钮：回复只设置 `parentCommentUserId` 并显示 `replyToNickName` chip，`SWBlogPostCommentServiceImpl` 不再把 `@昵称：` 拼进 `commentBody`；`SWBlogCommentListEntity` 增加 `likeCount / currentUserLiked / replyToNickName`。
+- `SWBlogPostController#detail` 一次性批量查询评论点赞数与当前用户点赞集合，避免 N+1；同时注入 `currentUserLikeFlag / postLikeCount / postShareCount` 并做 null-safe 处理。
 - `material3.css` 追加互动条、评论按钮、回复 chip、snackbar 等 M3 组件样式。
 
 ### v2.1.0 · 后台 M3 控制台与常用功能（2026-12-05）
@@ -192,10 +193,44 @@ java -jar target/SW-Blog-0.0.1-SNAPSHOT.jar
 
 ---
 
+### v2.5.0 · 项目清理、统一 SW-Blog 命名与个人信息水印（2026-12-06）
+
+**1. 清理无用与过时文件（约 58 MB）**
+
+- 删除 `src/main/resources/static/admin/` 下 **222 个** H+ / Bootstrap 旧后台静态资源：v2.1.0 后台已改为 M3 Grid，模板中零引用，属于纯遗留。
+- 删除 `static-files/` 下 7 个旧版截图与旧品牌 logo（含旧品牌字样与原作者推广水印，README 从未引用）。
+- 删除 `app.log`（93 KB 运行日志）、`target/` 构建产物（49 MB）、与 `SW-SQL.sql` 逐字节相同的 `src/main/resources/sw-blog-schema.sql` 副本、以及 2 张未被引用的原作者推广图（`my-book01.png`、`my-gzh-qrcode.jpg`）。
+- 删除语义失效的 `SW-SQL-upgrade-v2.sql`（改名后指向新库却只做增量补表），由 `SW-SQL-upgrade-v3.sql` 取代。
+- 保留 `LICENSE`（GPL v3）与第三方 JS / CSS 库的原版权头——它们属于上游作者与 FSF，不是本项目水印，按协议不得修改。
+
+**2. 全面统一命名（源码 / 配置 / 文件名 / 数据库）**
+
+- Java 包名由旧三段式 → **`com.sw.blog`**，同步迁移 `src/main/java` 与 `src/test/java` 下两处旧包目录；`@MapperScan`、MyBatis XML 的 `namespace` / `parameterType` / `resultType`、`logging.level.*`、`pom.xml` 的 `groupId` 全部同步。
+- **40 个文件名**去掉旧前缀改为 `SWBlog*`（Controller / Service / DAO / entity / 6 个 Mapper XML），类名、接口名、方法名（`getSWBlogPostById` 等）、变量名与 Thymeleaf model key 一次性有序替换，Java 与模板严格对应。
+- 数据库标识：旧库名 → **`sw_blog_db`**；5 张带旧标识的表（admin / post / reaction / title / user）统一为 **`tb_sw_blog_*`**；原本不含旧标识的 `tb_post_category` / `tb_post_collect_record` / `tb_post_comment` 名称不变。
+- 新增 `SW-SQL-upgrade-v3.sql`：`CREATE TABLE ... LIKE` + `INSERT ... SELECT` 把旧库 8 张表完整复制到新库并按新表名重建，**旧库原样保留作回滚备份**，脚本可重复执行；Navicat 需改连 `sw_blog_db`。
+- 全项目文本文件、文件名与 jar 内 class 名均已无任何旧品牌标识残留。
+
+**3. 个人信息水印**
+
+- 13 个 Java 文件头的原作者版权声明与「严肃声明」注释统一替换为 `Copyright (c) 2026 aeon20071` + 作者 / 仓库链接；异常页 `author` 变量同步改为 `aeon20071`。
+- 9 个前台页脚、后台侧栏 / 登录页、4 个错误页统一显示 `© 2026 aeon20071`；新增 `.md-error-foot` 样式保证水印不与其他元素重叠。
+- 重做 `static/images/sw-blog-logo-m3.svg` 为纯 SW-Blog 标识并加入 `© 2026 aeon20071` 署名；删除带旧品牌字样的 `sw-blog-logo.png`。
+
+**4. 验证**
+
+- 数据库迁移：新库 8 张表、225 行数据逐表与旧库一致（20 帖 / 8 用户 / 81 评论 / 73 收藏 / 28 互动 / 6 公告 / 8 分类 / 1 管理员），旧库 8 张表保留；备份在 `X://ENV//backup-db-swblog-20261206//`。
+- `mvn clean package -DskipTests` BUILD SUCCESS；`Started SWBlogApplication in 3.023 seconds`，日志 0 ERROR。
+- 端到端 `v2_step2.py`：**23/23 通过**（登录记忆、自动登录、退出清 cookie、帖子 / 评论点赞 toggle、分享计数、8 个前台页面、后台登录保护与 4 个后台页面）。
+- 专项校验：页面无旧品牌字样且带个人信息水印；删除 222 个旧资源后所有引用到的 CSS / JS / 图片仍 200；jar 内无旧前缀 class 名；`application.properties` 指向 `sw_blog_db`。
+
+---
 ## 备注
 
 - 页面打不开且 8080 在监听时，优先检查 3306 / mysqld：数据库没起会让请求挂住超时，而非应用报错。
 - MySQL 开机自启已于 v2.3.0 停用：启动文件夹的 `SW-Blog MySQL.vbs` 保留但改为空操作，原件备份在 `X:\ENV\backup-startup-20261206\`。需要恢复自启时，把 `SW-Blog MySQL.vbs.bak` 复制回启动文件夹覆盖即可。
 - 回退 M3 皮肤：移除各模板中的 `/css/material3.css` 引用即可，业务接口与数据库不受影响。
-- 从旧版本升级且不想重建库时，只执行 `SW-SQL-upgrade-v2.sql`；该脚本只补 `tb_bbs_reaction` 表与演示互动数据，不会覆盖帖子、用户或评论。
+- 数据库名与表名自 v2.5.0 起为 `sw_blog_db` / `tb_sw_blog_*`；迁移前的旧库仅作备份保留，Navicat 连接请指向新库，否则看到的是未更新的旧数据。
+- 个人信息水印统一为 `aeon20071`（`© 2026`）：位于 Java 文件头、各页页脚、错误页、后台侧栏与 SVG logo。`LICENSE` 与第三方库版权头按协议保留原样。
+- 从 v2.4.0 及更早版本升级时执行 `SW-SQL-upgrade-v3.sql`：把旧库完整复制到 `sw_blog_db` 并按新表名重建，旧库保留作备份；执行后 Navicat 需改连新库。全新初始化直接用 `SW-SQL.sql`。
 - 验收脚本 `v2_step2.py`（端到端）与 `v2_layout_check.py`（CDP 几何）在 `X:\ENV\pdf-modify-work\`，属于本地验收工具，不在项目源码内。
