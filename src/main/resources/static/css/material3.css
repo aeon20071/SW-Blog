@@ -1173,11 +1173,8 @@ input::placeholder, textarea::placeholder { color: var(--md-on-surface-variant);
 .laypage-main .laypage-icon {
     min-width: 40px;
     padding: 0 !important;
-}
-.laypage-main .laypage-icon svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+    font-size: 18px;
+    letter-spacing: 1px;
 }
 .laypage-main .laypage-num {
     min-width: 40px;
