@@ -515,34 +515,25 @@ pre {
 }
 .md3-hero-text-btn:hover { background: var(--md-state-hover); }
 .md3-hero-art {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 96px 96px;
-    gap: 12px;
-    transform: rotate(-7deg);
-}
-.md3-hero-tile {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--md-shape-2xl);
-    transition: transform var(--md-dur-long) var(--md-ease-emphasized);
 }
-.md3-hero-tile svg { width: 74%; height: 74%; }
-/* 左上：S 主色紫 */
-.md3-hero-tile-1 { color: var(--md-primary); }
-/* 右上：W 右折笔 第三色玫粉，保留原半圆角 */
-.md3-hero-tile-2 {
-    color: var(--md-tertiary);
-    border-radius: var(--md-shape-full) var(--md-shape-2xl) var(--md-shape-2xl) var(--md-shape-2xl);
+.md3-hero-logo {
+    width: min(300px, 100%);
+    height: auto;
+    filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.18));
+    animation: md3-hero-float 5s ease-in-out infinite;
 }
-/* 右下：W 中折笔 第二色灰紫 */
-.md3-hero-tile-3 { color: var(--md-secondary); }
-/* 左下：W 左折笔 主色紫 */
-.md3-hero-tile-4 { color: var(--md-primary); }
-.md3-hero:hover .md3-hero-tile-1 { transform: translateY(-6px); }
-.md3-hero:hover .md3-hero-tile-3 { transform: translateY(4px); }
+.md3-hero-logo-s { fill: var(--md-primary); }
+.md3-hero-logo-w { fill: var(--md-tertiary); }
+@keyframes md3-hero-float {
+    0%, 100% { transform: translateY(0) rotate(-7deg); }
+    50%      { transform: translateY(-14px) rotate(-7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .md3-hero-logo { animation: none; }
+}
 
 @media (max-width: 900px) {
     .md3-hero { padding: 36px 0 24px; }
