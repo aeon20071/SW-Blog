@@ -117,7 +117,7 @@
                         <div class="laypage-main">
                             <th:block th:if="${pageResult.currPage>1}">
                                 <a class="laypage-prev"
-                                   th:href="@{/index(period=${keyword},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">
+                                   th:href="@{/index(period=${period},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">
                                     &lt;&lt;</a>
                             </th:block>
                             <th:block th:if="${pageResult.currPage==1}">
@@ -125,26 +125,11 @@
                                    href="##">
                                     &lt;&lt;</a>
                             </th:block>
-                            <th:block th:if="${pageResult.currPage-2 >=1}">
-                                <a class="laypage-prev"
-                                   th:href="@{/index(period=${period},page=${pageResult.currPage-2},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                                   th:text="${pageResult.currPage - 2}">1</a>
-                            </th:block>
-                            <th:block th:if="${pageResult.currPage-1 >=1}">
-                                <a class="laypage-prev"
-                                   th:href="@{/index(period=${period},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                                   th:text="${pageResult.currPage - 1}">1</a>
-                            </th:block>
-                            <a href="##" class="laypage-curr" th:text="${pageResult.currPage}">1</a>
-                            <th:block th:if="${pageResult.currPage+1<=pageResult.totalPage}">
-                                <a class="laypage-next"
-                                   th:href="@{/index(period=${period},page=${pageResult.currPage+1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                                   th:text="${pageResult.currPage + 1}">1</a>
-                            </th:block>
-                            <th:block th:if="${pageResult.currPage+2<=pageResult.totalPage}">
-                                <a class="laypage-next"
-                                   th:href="@{/index(period=${period},page=${pageResult.currPage+2},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                                   th:text="${pageResult.currPage + 2}">1</a>
+                            <th:block th:each="p : ${#numbers.sequence(1, pageResult.totalPage)}">
+                                <a th:if="${p != pageResult.currPage}" class="laypage-prev"
+                                   th:href="@{/index(period=${period},page=${p},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                                   th:text="${p}">1</a>
+                                <a th:if="${p == pageResult.currPage}" href="##" class="laypage-curr" th:text="${p}">1</a>
                             </th:block>
                             <th:block th:if="${pageResult.currPage<pageResult.totalPage}">
                                 <a class="laypage-next"

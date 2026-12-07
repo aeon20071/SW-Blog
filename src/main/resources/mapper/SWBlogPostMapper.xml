@@ -127,11 +127,11 @@
         </if>
         <choose>
             <!-- 周榜 -->
-            <when test="period!=null and orderBy=='hot7'">
+            <when test="period!=null and period=='hot7'">
                 and create_time &gt; DATE_SUB(now(), INTERVAL 7 DAY)
             </when>
             <!-- 月榜 -->
-            <when test="period!=null and orderBy=='hot30'">
+            <when test="period!=null and period=='hot30'">
                 and create_time &gt; DATE_SUB(now(), INTERVAL 30 DAY)
             </when>
             <!-- 全部数据 -->

@@ -142,18 +142,11 @@
                             <th:block th:if="${commentsPage.currPage==1}">
                                 <a class="laypage-prev" href="##">&lt;&lt;</a>
                             </th:block>
-                            <th:block th:if="${commentsPage.currPage-2 >=1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-2}+'#comments'}" th:text="${commentsPage.currPage - 2}">1</a>
-                            </th:block>
-                            <th:block th:if="${commentsPage.currPage-1 >=1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" th:text="${commentsPage.currPage - 1}">1</a>
-                            </th:block>
-                            <a href="##" class="laypage-curr" th:text="${commentsPage.currPage}">1</a>
-                            <th:block th:if="${commentsPage.currPage+1<=commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" th:text="${commentsPage.currPage + 1}">1</a>
-                            </th:block>
-                            <th:block th:if="${commentsPage.currPage+2<=commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+2}+'#comments'}" th:text="${commentsPage.currPage + 2}">1</a>
+                            <th:block th:each="p : ${#numbers.sequence(1, commentsPage.totalPage)}">
+                                <a th:if="${p != commentsPage.currPage}" class="laypage-prev"
+                                   th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${p}+'#comments'}"
+                                   th:text="${p}">1</a>
+                                <a th:if="${p == commentsPage.currPage}" href="##" class="laypage-curr" th:text="${p}">1</a>
                             </th:block>
                             <th:block th:if="${commentsPage.currPage<commentsPage.totalPage}">
                                 <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">&gt;&gt;</a>
