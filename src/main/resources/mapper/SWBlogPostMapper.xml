@@ -34,6 +34,14 @@
         from tb_sw_blog_post
         where post_id = #{postId,jdbcType=BIGINT} and post_status=1
     </select>
+    <select id="selectByIdAnyStatus" parameterType="java.lang.Long" resultMap="ResultMapWithBLOBs">
+        select
+        <include refid="Base_Column_List"/>
+        ,
+        <include refid="Blob_Column_List"/>
+        from tb_sw_blog_post
+        where post_id = #{postId,jdbcType=BIGINT}
+    </select>
     <select id="selectByPrimaryKeys" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>

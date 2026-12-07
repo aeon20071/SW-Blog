@@ -27,6 +27,7 @@ This is a Java web blog for a university software association, adapted from an o
 - **文章列表**：默认 / 周榜 / 月榜三种排序视图，支持按最新 / 热议排序，并按协会分类（协会公告、技术分享、活动回顾、学习资源、问答讨论、项目展示、招新纳新、其它）筛选。
 - **文章详情**：展示阅读量、作者、发布时间与正文；支持收藏、点赞（再次点击取消）、分享（复制文章链接并累计分享数），操作反馈由 M3 snackbar 给出。
 - **评论体系**：评论支持点赞（可取消）与回复；回复对象以昵称 chip 单独展示，不污染评论正文；未登录时点赞 / 分享 / 评论会提示先登录。
+- **站内通知**：文章审核通过、帖子被评论、评论被回复时通知对应会员；顶栏铃铛带未读红点，M3 下拉面板展示通知来源、摘要与所属文章，点击跳转对应帖子 / 评论锚点，支持单条已读与一键全部已读。
 - **用户体系**：邮箱注册 / 登录、图形验证码、30 天「记住我」、个人主页、用户中心（我的帖子 / 我的收藏）、资料与头像修改、密码修改。
 - **侧边栏**：协会公告、本周热议、常用资源三类卡片，样式与间距统一。
 - **错误页**：400 / 404 / 5xx 统一错误页，跟随站点主题。
@@ -90,7 +91,7 @@ MySQL 8  ──  sw_blog_db
 
 ### 3.3 数据库设计 Database Design
 
-数据库 `sw_blog_db`，共 8 张表：
+数据库 `sw_blog_db`，共 9 张表：
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
@@ -101,6 +102,7 @@ MySQL 8  ──  sw_blog_db
 | `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`is_deleted` |
 | `tb_post_collect_record` | 收藏记录 | `record_id`、`post_id`、`user_id` |
 | `tb_sw_blog_reaction` | 点赞 / 分享 / 评论点赞统一记录表 | `record_id`、`target_type`（`post_like` / `post_share` / `comment_like`）、`target_id`、`user_id`；唯一键 `(target_type, target_id, user_id)` |
+| `tb_sw_blog_notification` | 站内通知 | `notification_id`、`receiver_id`、`sender_id`（0 为系统）、`type`（`post_approved` / `post_reply` / `comment_reply`）、`post_id`、`comment_id`、`content`、`read_status` |
 | `tb_sw_blog_title` | 首页协会公告 | `tid`、`title`、`turl` |
 
 设计要点：
@@ -165,6 +167,14 @@ The same page in dark theme; cards and colors are derived from the M3 dark color
 The appearance panel provides light / dark / system theme modes and five dynamic palettes.
 
 <img width="720" alt="外观面板" src="docs/screenshots/appearance-panel.png">
+
+#### 站内通知 Notifications
+
+顶栏铃铛带未读红点，下拉面板按时间展示审核通过、帖子被评论、评论被回复三类通知，点击跳转到对应帖子 / 评论，并支持一键全部已读。
+
+The bell in the top bar shows an unread dot; the dropdown lists approval, post-reply and comment-reply notifications, links to the related post / comment, and supports marking all as read.
+
+<img width="720" alt="站内通知面板" src="docs/screenshots/notice-panel.png">
 
 #### 文章详情 Article Detail
 
@@ -450,6 +460,13 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 搜索入口放大镜 SVG 改为 `fill: currentColor`，继承分类栏文字颜色（悬停切为主色），浅色 / 深色模式自动适配，不再固定为黑色。
 - 扩充演示社区数据：新增 12 名不同身份会员、25 篇覆盖技术分享、问答讨论、学习资源、项目展示、活动回顾、协会公告等分类的帖子，配套 84 条楼层评论与盖楼回复、58 条收藏、75 条点赞；发帖人与回复口吻按学生、学长学姐、指导老师、协会负责人等不同角色拟写，帖子上的评论 / 收藏计数与表内实际行数一致。
 - 新增会员、帖子、评论、收藏与点赞记录已并入 `SW-SQL.sql`，全新部署可直接复现；同步刷新首页浅色 / 深色与详情页预览截图。
+
+### v2.8.0 · 站内通知（审核通过 / 帖子被评论 / 评论被回复）（2026-12-07）
+
+- 新增 `tb_sw_blog_notification` 通知表与对应实体、Mapper、Service、REST 接口：未读数、通知列表、单条已读、一键全部已读；接口纳入会员登录拦截。
+- 触发链路：后台审核通过（待审 → 通过）给作者发系统通知；一级评论通知帖主；楼中楼回复通知被回复者；自己操作不通知自己，接收人缺失时忽略。
+- 顶栏在头像与外观按钮之间新增铃铛图标，有未读时显示红点；弹出面板沿用外观 M3 sheet 风格，展示发送人头像 / 昵称、通知摘要、所属文章与时间，未读条目带底色与圆点；点击条目跳转对应帖子或评论锚点并标记已读，支持一键全部已读。
+- 通知类型 `post_approved` / `post_reply` / `comment_reply`；评论插入回填自增评论 id，通知关联评论锚点；演示通知数据并入 `SW-SQL.sql`。
 
 ## 8. 许可证 License
 

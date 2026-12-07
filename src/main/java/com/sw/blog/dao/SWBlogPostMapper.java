@@ -17,6 +17,9 @@ public interface SWBlogPostMapper {
 
     SWBlogPost selectByPrimaryKey(Long postId);
 
+    /** 不限审核状态取帖子（审核流转前判断旧状态用） */
+    SWBlogPost selectByIdAnyStatus(Long postId);
+
     List<SWBlogPost> selectByPrimaryKeys(@Param("postIds")List<Long> postIds);
 
     int updateByPrimaryKeySelective(SWBlogPost record);

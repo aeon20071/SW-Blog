@@ -61,7 +61,8 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
                 .addPathPatterns("/userCenter")
                 .addPathPatterns("/userCenter/**")
                 .addPathPatterns("/myCenter")
-                .addPathPatterns("/userSet");
+                .addPathPatterns("/userSet")
+                .addPathPatterns("/notification/**");
     }
 
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

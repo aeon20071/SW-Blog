@@ -4,6 +4,7 @@ import com.sw.blog.dao.SWBlogPostCategoryMapper;
 import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
+import com.sw.blog.service.SWBlogNotificationService;
 import com.sw.blog.service.SWBlogPostService;
 import com.sw.blog.util.BeanUtil;
 import com.sw.blog.util.PageQueryUtil;
@@ -27,6 +28,9 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     private SWBlogPostMapper swBlogPostMapper;
     @Autowired
     private SWBlogUserMapper swBlogUserMapper;
+
+    @Autowired
+    private SWBlogNotificationService notificationService;
 
     @Override
     public int savePost(SWBlogPost swBlogPost) {
@@ -149,8 +153,22 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     }
 
     @Override
-    public int changePostState(int state,Long post_id) {
-        return swBlogPostMapper.changePostState(state,post_id);
+    public int changePostState(int state, Long post_id) {
+        SWBlogPost old = swBlogPostMapper.selectByIdAnyStatus(post_id);
+        int rows = swBlogPostMapper.changePostState(state, post_id);
+        // 待审(0) → 通过(1)：给作者发「审核通过」通知，系统触发 senderId=0
+        if (old != null && rows > 0 && old.getPostStatus() != null
+                && old.getPostStatus().intValue() == 0 && state == 1) {
+            SWBlogNotification notification = new SWBlogNotification();
+            notification.setReceiverId(old.getPublishUserId());
+            notification.setSenderId(0L);
+            notification.setType(SWBlogNotificationService.TYPE_POST_APPROVED);
+            notification.setPostId(old.getPostId());
+            String title = old.getPostTitle() == null ? "" : old.getPostTitle();
+            notification.setContent("你的文章《" + (title.length() > 30 ? title.substring(0, 30) + "…" : title) + "》已审核通过");
+            notificationService.notify(notification);
+        }
+        return rows;
     }
 
     @Override

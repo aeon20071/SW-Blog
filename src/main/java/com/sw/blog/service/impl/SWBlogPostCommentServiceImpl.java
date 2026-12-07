@@ -4,6 +4,7 @@ import com.sw.blog.dao.SWBlogPostCommentMapper;
 import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
+import com.sw.blog.service.SWBlogNotificationService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.util.BeanUtil;
 import com.sw.blog.util.PageQueryUtil;
@@ -32,6 +33,9 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
     @Autowired
     private SWBlogUserMapper swBlogUserMapper;
 
+    @Autowired
+    private SWBlogNotificationService notificationService;
+
     @Override
     @Transactional
     public Boolean addPostComment(SWBlogPostComment postComment) {
@@ -47,7 +51,48 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
         }
         swBlogPost.setPostComments(swBlogPost.getPostComments() + 1);
 
-        return swBlogPostCommentMapper.insertSelective(postComment) > 0 && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
+        boolean ok = swBlogPostCommentMapper.insertSelective(postComment) > 0
+                && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
+        if (ok) {
+            sendCommentNotification(swBlogPost, swBlogUser, postComment);
+        }
+        return ok;
+    }
+
+    /**
+     * 一级评论通知帖主；楼中楼回复通知被回复者；自己操作不通知自己。
+     */
+    private void sendCommentNotification(SWBlogPost post, SWBlogUser commenter, SWBlogPostComment comment) {
+        String summary = comment.getCommentBody() == null ? "" : comment.getCommentBody().trim();
+        if (summary.length() > 30) {
+            summary = summary.substring(0, 30) + "…";
+        }
+        Long parentUserId = comment.getParentCommentUserId();
+        if (parentUserId != null && parentUserId > 0) {
+            SWBlogUser parentUser = swBlogUserMapper.selectByPrimaryKey(parentUserId);
+            if (parentUser != null && !parentUserId.equals(comment.getCommentUserId())) {
+                SWBlogNotification notification = new SWBlogNotification();
+                notification.setReceiverId(parentUserId);
+                notification.setSenderId(comment.getCommentUserId());
+                notification.setType(SWBlogNotificationService.TYPE_COMMENT_REPLY);
+                notification.setPostId(post.getPostId());
+                notification.setCommentId(comment.getCommentId());
+                notification.setContent("回复了你的评论：" + summary);
+                notificationService.notify(notification);
+            }
+            return;
+        }
+        Long postOwnerId = post.getPublishUserId();
+        if (postOwnerId != null && !postOwnerId.equals(comment.getCommentUserId())) {
+            SWBlogNotification notification = new SWBlogNotification();
+            notification.setReceiverId(postOwnerId);
+            notification.setSenderId(comment.getCommentUserId());
+            notification.setType(SWBlogNotificationService.TYPE_POST_REPLY);
+            notification.setPostId(post.getPostId());
+            notification.setCommentId(comment.getCommentId());
+            notification.setContent("评论了你的帖子：" + summary);
+            notificationService.notify(notification);
+        }
     }
 
     @Override

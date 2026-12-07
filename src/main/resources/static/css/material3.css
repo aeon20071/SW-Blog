@@ -2319,3 +2319,125 @@ html.md3-theme-changing, html.md3-theme-changing * {
     .md3-comment-actions { padding-left: 0 !important; }
     .md3-action-bar { justify-content: flex-start; }
 }
+
+/* ==========================================================================
+   15. 站内通知（v2.8.0）：顶栏铃铛 + M3 下拉面板
+   ========================================================================== */
+.md3-notice-nav-item {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1 !important;
+    list-style: none;
+}
+
+.md3-notice-trigger { position: relative; }
+
+.md3-notice-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-error);
+    color: #fff;
+    font: 600 10px/16px var(--md-font);
+    text-align: center;
+    box-sizing: border-box;
+    border: 2px solid var(--md-surface-container-low);
+}
+
+.md3-notice-panel {
+    width: 360px;
+    max-width: calc(100vw - 2 * var(--md-gutter));
+    padding: 16px 12px;
+}
+
+.md3-notice-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.md3-notice-readall {
+    border: 0;
+    background: transparent;
+    color: var(--md-primary);
+    font: var(--md-type-label-sm);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: var(--md-shape-full);
+}
+.md3-notice-readall:hover { background: var(--md-state-hover); }
+
+.md3-notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.md3-notice-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: var(--md-shape-md);
+    text-decoration: none !important;
+    color: var(--md-on-surface);
+}
+.md3-notice-item:hover { background: var(--md-state-hover); }
+.md3-notice-item.is-unread { background: var(--md-secondary-container); }
+
+.md3-notice-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--md-shape-full);
+    object-fit: cover;
+    flex: 0 0 auto;
+}
+
+.md3-notice-main { flex: 1; min-width: 0; }
+
+.md3-notice-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: baseline;
+}
+.md3-notice-name { font: var(--md-type-label); color: var(--md-on-surface); }
+.md3-notice-time {
+    font: var(--md-type-label-sm);
+    color: var(--md-on-surface-variant);
+    white-space: nowrap;
+}
+.md3-notice-content {
+    font: var(--md-type-body);
+    color: var(--md-on-surface-variant);
+    margin-top: 2px;
+    word-break: break-word;
+}
+.md3-notice-post {
+    font: var(--md-type-label-sm);
+    color: var(--md-primary);
+    margin-top: 4px;
+    word-break: break-word;
+}
+
+.md3-notice-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-primary);
+    flex: 0 0 auto;
+    margin-top: 6px;
+}
+
+.md3-notice-empty {
+    padding: 32px 12px;
+    text-align: center;
+    color: var(--md-on-surface-variant);
+    font: var(--md-type-label-sm);
+}

@@ -62,7 +62,7 @@
       #{commentBody,jdbcType=VARCHAR}, #{parentCommentUserId,jdbcType=BIGINT}, #{commentCreateTime,jdbcType=TIMESTAMP}, 
       #{isDeleted,jdbcType=TINYINT})
   </insert>
-  <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogPostComment">
+  <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogPostComment" useGeneratedKeys="true" keyProperty="commentId">
     insert into tb_post_comment
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="commentId != null">

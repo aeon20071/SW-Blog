@@ -101,6 +101,22 @@ CREATE TABLE `tb_sw_blog_reaction` (
   KEY `idx_reaction_target` (`target_type`,`target_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+/* ---------- v2.8.0 站内通知：审核通过 / 帖子被评论 / 评论被回复 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_notification`;
+CREATE TABLE `tb_sw_blog_notification` (
+  `notification_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键id',
+  `receiver_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '接收人id',
+  `sender_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '触发人id，0 为系统',
+  `type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'post_approved / post_reply / comment_reply',
+  `post_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联帖子id',
+  `comment_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联评论id',
+  `content` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '通知文案',
+  `read_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0-未读 1-已读',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '通知时间',
+  PRIMARY KEY (`notification_id`),
+  KEY `idx_notice_receiver` (`receiver_id`,`read_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 /* ---------- 管理员 ---------- */
@@ -576,3 +592,10 @@ INSERT INTO `tb_sw_blog_reaction` (`record_id`,`target_type`,`target_id`,`user_i
 (103,'post_like',45,17,DATE_SUB(NOW(), INTERVAL 270 HOUR)),
 (104,'post_like',45,9,DATE_SUB(NOW(), INTERVAL 270 HOUR)),
 (105,'post_like',45,11,DATE_SUB(NOW(), INTERVAL 270 HOUR));
+
+/* ---------- v2.8.0 站内通知演示数据 ---------- */
+INSERT INTO `tb_sw_blog_notification`
+  (`notification_id`,`receiver_id`,`sender_id`,`type`,`post_id`,`comment_id`,`content`,`read_status`,`create_time`) VALUES
+  (1,1,0,'post_approved',1,0,'你的文章《2026 秋季软件协会招新补录通知》已审核通过',0,DATE_SUB(NOW(), INTERVAL 30 HOUR)),
+  (2,1,15,'post_reply',21,84,'评论了你的帖子：loading 状态一般写多久合适？',0,DATE_SUB(NOW(), INTERVAL 9 HOUR)),
+  (3,1,7,'comment_reply',21,82,'回复了你的评论：我们项目也遇到过，点一下冒两条',0,DATE_SUB(NOW(), INTERVAL 4 HOUR));

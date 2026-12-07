@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogNotificationMapper">
+
+  <resultMap id="BaseResultMap" type="com.sw.blog.entity.SWBlogNotification">
+    <id column="notification_id" jdbcType="BIGINT" property="notificationId" />
+    <result column="receiver_id" jdbcType="BIGINT" property="receiverId" />
+    <result column="sender_id" jdbcType="BIGINT" property="senderId" />
+    <result column="type" jdbcType="VARCHAR" property="type" />
+    <result column="post_id" jdbcType="BIGINT" property="postId" />
+    <result column="comment_id" jdbcType="BIGINT" property="commentId" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="read_status" jdbcType="TINYINT" property="readStatus" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="sender_nick_name" jdbcType="VARCHAR" property="senderNickName" />
+    <result column="sender_head_img_url" jdbcType="VARCHAR" property="senderHeadImgUrl" />
+    <result column="post_title" jdbcType="VARCHAR" property="postTitle" />
+  </resultMap>
+
+  <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogNotification" useGeneratedKeys="true" keyProperty="notificationId">
+    insert into tb_sw_blog_notification
+      (receiver_id, sender_id, type, post_id, comment_id, content, read_status, create_time)
+    values
+      (#{receiverId}, #{senderId}, #{type}, #{postId}, #{commentId}, #{content}, 0, now())
+  </insert>
+
+  <select id="countUnread" resultType="java.lang.Long">
+    select count(1) from tb_sw_blog_notification
+    where receiver_id = #{receiverId} and read_status = 0
+  </select>
+
+  <select id="listForReceiver" resultMap="BaseResultMap">
+    select n.notification_id, n.receiver_id, n.sender_id, n.type, n.post_id, n.comment_id,
+           n.content, n.read_status, n.create_time,
+           u.nick_name as sender_nick_name,
+           u.head_img_url as sender_head_img_url,
+           p.post_title as post_title
+    from tb_sw_blog_notification n
+    left join tb_sw_blog_user u on n.sender_id = u.user_id
+    left join tb_sw_blog_post p on n.post_id = p.post_id
+    where n.receiver_id = #{receiverId}
+    order by n.create_time desc, n.notification_id desc
+    limit #{limit}
+  </select>
+
+  <update id="markAllRead">
+    update tb_sw_blog_notification
+    set read_status = 1
+    where receiver_id = #{receiverId} and read_status = 0
+  </update>
+
+  <update id="markRead">
+    update tb_sw_blog_notification
+    set read_status = 1
+    where notification_id = #{notificationId} and receiver_id = #{receiverId}
+  </update>
+</mapper>
