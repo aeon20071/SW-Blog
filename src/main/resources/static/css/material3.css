@@ -522,25 +522,25 @@ pre {
     transform: rotate(-7deg);
 }
 .md3-hero-tile {
-    display: block;
-    border-radius: var(--md-shape-2xl);
-    box-shadow: var(--md-elev-1);
-    transition: transform var(--md-dur-long) var(--md-ease-emphasized),
-    background-color var(--md-dur-medium) var(--md-ease-standard);
-}
-.md3-hero-tile-1 {
-    background: var(--md-primary-container);
-    grid-row: span 2;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 22px;
-    color: var(--md-on-primary-container);
+    border-radius: var(--md-shape-2xl);
+    transition: transform var(--md-dur-long) var(--md-ease-emphasized);
 }
-.md3-hero-tile-1 svg { width: 100%; height: auto; max-width: 132px; }
-.md3-hero-tile-2 { background: var(--md-tertiary-container); border-radius: var(--md-shape-full) var(--md-shape-2xl) var(--md-shape-2xl) var(--md-shape-2xl); }
-.md3-hero-tile-3 { background: var(--md-secondary-container); }
-.md3-hero-tile-4 { display: none; }
+.md3-hero-tile svg { width: 74%; height: 74%; }
+/* 左上：S 主色紫 */
+.md3-hero-tile-1 { color: var(--md-primary); }
+/* 右上：W 右折笔 第三色玫粉，保留原半圆角 */
+.md3-hero-tile-2 {
+    color: var(--md-tertiary);
+    border-radius: var(--md-shape-full) var(--md-shape-2xl) var(--md-shape-2xl) var(--md-shape-2xl);
+}
+/* 右下：W 中折笔 第二色灰紫 */
+.md3-hero-tile-3 { color: var(--md-secondary); }
+/* 左下：W 左折笔 主色紫 */
+.md3-hero-tile-4 { color: var(--md-primary); }
 .md3-hero:hover .md3-hero-tile-1 { transform: translateY(-6px); }
 .md3-hero:hover .md3-hero-tile-3 { transform: translateY(4px); }
 
