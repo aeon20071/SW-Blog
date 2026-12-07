@@ -436,6 +436,13 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 端到端 **23/23 通过**（登录记忆、自动登录、退出清 cookie、帖子 / 评论点赞 toggle、分享计数、8 个前台页面、后台登录保护与 4 个后台页面）。
 - 专项校验：页面无旧品牌字样且带个人信息水印；删除旧资源后所有引用到的 CSS / JS / 图片仍 200；jar 内无旧前缀 class 名；`application.properties` 指向 `sw_blog_db`。
 
+### v2.6.0 · SW 字母组合标识矢量化与主题适配（2026-12-07）
+
+- 以官方 SW 字母组合标志为准，将前台页头、后台侧栏标识位替换为同一套矢量轮廓（SVG `<path>`），不再使用上一版三节点网络图形。
+- 标识分两套用色：页面内（页头 / 后台侧栏）使用 `currentColor`，继承 M3 主题主色 `--md-primary` / `--md-on-primary`，随浅色 / 深色与各调色板自动切换；独立锁定图 `sw-blog-logo-m3.svg` 与 favicon `sw-blog-icon.png` 保留标志原始固定配色（紫 `#6038A1`、蓝 `#2F7FD1`），不随主题变化。
+- favicon 由原始高清标志按紫 / 蓝分组重绘为 256×256 透明底 PNG；独立锁定图改为「SW 图形 + SW-Blog / 软件协会官方博客」横版排版，保留 `© 2026 aeon20071` 署名。
+- 仅取左侧 SW 图形，不复制附件中附带的 `ASSOCIATION` 英文字标，页面字标仍由现有 `SW-Blog` 文字承担。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。
