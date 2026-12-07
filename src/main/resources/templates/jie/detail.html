@@ -136,24 +136,46 @@
                 <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
                     <div style="text-align: center">
                         <div class="laypage-main">
-                            <th:block th:if="${commentsPage.currPage>1}">
-                                <a class="laypage-prev" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}">&lt;&lt;</a>
+                            <!-- 首页 -->
+                            <a th:if="${commentsPage.currPage>1}" class="laypage-icon"
+                               th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=1#comments'}" aria-label="首页">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.41 16.59 17.17 18 11.17 12l6-6 1.24 1.41L13.5 12l4.91 4.59zM11.41 16.59 10.17 18 4.17 12l6-6 1.24 1.41L6.5 12l4.91 4.59z"/></svg>
+                            </a>
+                            <span th:if="${commentsPage.currPage==1}" class="laypage-icon is-disabled" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M18.41 16.59 17.17 18 11.17 12l6-6 1.24 1.41L13.5 12l4.91 4.59zM11.41 16.59 10.17 18 4.17 12l6-6 1.24 1.41L6.5 12l4.91 4.59z"/></svg>
+                            </span>
+                            <!-- 上一页 -->
+                            <a th:if="${commentsPage.currPage>1}" class="laypage-icon"
+                               th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" aria-label="上一页">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            </a>
+                            <span th:if="${commentsPage.currPage==1}" class="laypage-icon is-disabled" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            </span>
+                            <!-- 页码（含省略号） -->
+                            <th:block th:each="item : ${commentsPage.pageItems}">
+                                <span th:if="${item.ellipsis}" class="laypage-ellipsis" aria-hidden="true">…</span>
+                                <a th:if="${!item.ellipsis and item.page != commentsPage.currPage}" class="laypage-num"
+                                   th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${item.page}+'#comments'}"
+                                   th:text="${item.page}">1</a>
+                                <a th:if="${!item.ellipsis and item.page == commentsPage.currPage}" href="##" class="laypage-curr" th:text="${item.page}">1</a>
                             </th:block>
-                            <th:block th:if="${commentsPage.currPage==1}">
-                                <a class="laypage-prev" href="##">&lt;&lt;</a>
-                            </th:block>
-                            <th:block th:each="p : ${#numbers.sequence(1, commentsPage.totalPage)}">
-                                <a th:if="${p != commentsPage.currPage}" class="laypage-prev"
-                                   th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${p}+'#comments'}"
-                                   th:text="${p}">1</a>
-                                <a th:if="${p == commentsPage.currPage}" href="##" class="laypage-curr" th:text="${p}">1</a>
-                            </th:block>
-                            <th:block th:if="${commentsPage.currPage<commentsPage.totalPage}">
-                                <a class="laypage-next" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}">&gt;&gt;</a>
-                            </th:block>
-                            <th:block th:if="${commentsPage.currPage==commentsPage.totalPage}">
-                                <a class="laypage-next" href="##">&gt;&gt;</a>
-                            </th:block>
+                            <!-- 下一页 -->
+                            <a th:if="${commentsPage.currPage<commentsPage.totalPage}" class="laypage-icon"
+                               th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" aria-label="下一页">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 7.41 12 6l6 6-6 6-1.41-1.41L13.17 12z"/></svg>
+                            </a>
+                            <span th:if="${commentsPage.currPage==commentsPage.totalPage}" class="laypage-icon is-disabled" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M10.59 7.41 12 6l6 6-6 6-1.41-1.41L13.17 12z"/></svg>
+                            </span>
+                            <!-- 尾页 -->
+                            <a th:if="${commentsPage.currPage<commentsPage.totalPage}" class="laypage-icon"
+                               th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.totalPage}+'#comments'}" aria-label="尾页">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.59 7.41 6.83 6l6 6-6 6-1.24-1.41L10.5 12l-4.91-4.59zM12.59 7.41 13.83 6l6 6-6 6-1.24-1.41L11.5 12l1.09-4.59z"/></svg>
+                            </a>
+                            <span th:if="${commentsPage.currPage==commentsPage.totalPage}" class="laypage-icon is-disabled" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M5.59 7.41 6.83 6l6 6-6 6-1.24-1.41L10.5 12l-4.91-4.59zM12.59 7.41 13.83 6l6 6-6 6-1.24-1.41L11.5 12l1.09-4.59z"/></svg>
+                            </span>
                         </div>
                     </div>
                 </th:block>

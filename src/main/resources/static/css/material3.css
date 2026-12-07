@@ -1170,6 +1170,37 @@ input::placeholder, textarea::placeholder { color: var(--md-on-surface-variant);
     background: var(--md-secondary-container) !important;
     color: var(--md-on-secondary-container) !important;
 }
+.laypage-main .laypage-icon {
+    min-width: 40px;
+    padding: 0 !important;
+}
+.laypage-main .laypage-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+.laypage-main .laypage-num {
+    min-width: 40px;
+    padding: 0 !important;
+}
+.laypage-main .laypage-ellipsis {
+    min-width: 24px;
+    padding: 0 4px !important;
+    cursor: default;
+    opacity: 0.45;
+}
+.laypage-main .laypage-ellipsis:hover {
+    background: transparent !important;
+    color: var(--md-on-surface-variant) !important;
+}
+.laypage-main .is-disabled {
+    color: var(--md-outline) !important;
+    pointer-events: none;
+}
+.laypage-main a:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+}
 .pagination > li > a, .pagination > li > span {
     color: var(--md-primary) !important;
     background: transparent !important;
