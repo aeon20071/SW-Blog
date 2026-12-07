@@ -15,6 +15,7 @@ import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
 import com.sw.blog.util.RememberMeUtil;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -42,11 +43,21 @@ public class SWBlogUserController {
     private SWBlogPostCommentService swBlogPostCommentService;
 
     @GetMapping({"/login", "/login.html"})
-    public String loginPage(HttpServletRequest request) {
+    public String loginPage(HttpServletRequest request,
+                            @RequestParam(value = "redirect", required = false) String redirect,
+                            Model model) {
         // v1.8.0：已经登录（含「记住我」自动恢复）就不必再看到登录表单
         if (request.getSession(false) != null
                 && request.getSession(false).getAttribute(Constants.USER_SESSION_KEY) != null) {
+            // v2.9.0：带后台回跳参数时优先回后台（权限由后台拦截器判定）
+            if (redirect != null && redirect.startsWith("/admin")) {
+                return "redirect:" + redirect;
+            }
             return "redirect:/index";
+        }
+        // 仅允许站内后台路径回跳，防止开放重定向
+        if (redirect != null && redirect.startsWith("/admin")) {
+            model.addAttribute("loginRedirect", redirect);
         }
         return "user/login";
     }

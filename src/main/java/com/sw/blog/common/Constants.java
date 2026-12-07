@@ -16,9 +16,6 @@ public class Constants {
 
     public final static String VERIFY_CODE_KEY = "userVerifyCode";//验证码key
 
-    /** 后台管理员会话（v1.8.0 头像菜单「后台管理」入口用到） */
-    public final static String ADMIN_SESSION_KEY = "swBlogAdmin";
-
     /** 登录记忆 cookie 名（v1.8.0） */
     public final static String REMEMBER_ME_COOKIE = "swBlogRemember";
 }

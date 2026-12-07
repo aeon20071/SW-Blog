@@ -6,7 +6,6 @@
  */
 package com.sw.blog.service;
 
-import com.sw.blog.entity.Admin;
 import com.sw.blog.entity.SWBlogUser;
 
 import javax.servlet.http.HttpSession;
@@ -67,9 +66,6 @@ public interface SWBlogUserService {
      * @return
      */
     Boolean updatePassword(Long userId, String originalPassword, String newPassword);
-
-
-    Admin getAdmin(String aname);
 
     List<SWBlogUser> getAllUser();
 

@@ -1,6 +1,5 @@
 package com.sw.blog.dao;
 
-import com.sw.blog.entity.Admin;
 import com.sw.blog.entity.SWBlogUser;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -26,8 +25,6 @@ public interface SWBlogUserMapper {
     int updateByPrimaryKeySelective(SWBlogUser record);
 
     int updateByPrimaryKey(SWBlogUser record);
-
-    Admin getAdmin(@Param("aname") String aname);
 
     List<SWBlogUser> getAllUser();
 

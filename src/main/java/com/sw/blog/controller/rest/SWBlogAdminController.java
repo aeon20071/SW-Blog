@@ -2,7 +2,6 @@ package com.sw.blog.controller.rest;
 
 
 import com.sw.blog.common.Constants;
-import com.sw.blog.entity.Admin;
 import com.sw.blog.entity.SWBlogPost;
 import com.sw.blog.entity.SWBlogTitle;
 import com.sw.blog.entity.SWBlogUser;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,14 +36,30 @@ public class SWBlogAdminController {
     @Autowired
     SWBlogReactionService swBlogReactionService;
 
+    /**
+     * v2.9.0 统一账号体系：后台不再有独立登录页。
+     * 管理员用前台同一账号登录后直达控制台；普通会员看到 403；未登录先去统一登录页。
+     */
     @RequestMapping({"/toAdmin", "/", "admin", "tologin"})
     public String toAdmin(HttpServletRequest request) {
-        // 已登录后台就直接进控制台，避免重复登录
-        if (request.getSession(false) != null
-                && request.getSession(false).getAttribute(Constants.ADMIN_SESSION_KEY) != null) {
+        HttpSession session = request.getSession(false);
+        SWBlogUser user = session == null
+                ? null : (SWBlogUser) session.getAttribute(Constants.USER_SESSION_KEY);
+        if (user == null) {
+            return "redirect:/login?redirect=/admin/toindex";
+        }
+        SWBlogUser latest = swBlogUserService.getUserById(user.getUserId());
+        if (latest != null && latest.isAdmin()
+                && latest.getUserStatus() != null && latest.getUserStatus() == 0) {
             return "redirect:/admin/toindex";
         }
-        return "admin/login";
+        return "error/error_403";
+    }
+
+    /** 兼容旧地址：独立后台登录已并入前台统一登录 */
+    @RequestMapping("/login")
+    public String legacyLogin() {
+        return "redirect:/admin/toAdmin";
     }
 
     @RequestMapping("/toindex")
@@ -68,35 +84,15 @@ public class SWBlogAdminController {
         model.addAttribute("allPost", pendingPosts);
         model.addAttribute("recentPosts", recentPosts);
         model.addAttribute("allTitle", allTitle);
-        model.addAttribute("adminName", request.getSession().getAttribute(Constants.ADMIN_SESSION_KEY));
+        SWBlogUser currentAdmin = (SWBlogUser) request.getSession().getAttribute(Constants.USER_SESSION_KEY);
+        model.addAttribute("adminName", currentAdmin == null ? "" : currentAdmin.getNickName());
         return "admin/index_v1";
     }
 
-    @RequestMapping("/login")
-    public String login(Admin admin, Model model, HttpServletRequest request) {
-        String aname = admin.getAname();
-        String apwd = admin.getApwd();
-        if (aname != null && !aname.equals("")) {
-            Admin admin1 = swBlogUserService.getAdmin(aname);
-            if (admin1 != null) {
-                if (admin1.getApwd().equals(apwd)) {
-                    request.getSession().setAttribute(Constants.ADMIN_SESSION_KEY, aname);
-                    return "redirect:/admin/toindex";
-                }
-                model.addAttribute("msg", "密码错误");
-                return "admin/login";
-            }
-        }
-        model.addAttribute("msg", "账号有误");
-        return "admin/login";
-    }
-
+    /** 后台退出即全站退出：统一账号只有一个会话 */
     @RequestMapping("/logout")
-    public String adminLogout(HttpServletRequest request) {
-        if (request.getSession(false) != null) {
-            request.getSession(false).removeAttribute(Constants.ADMIN_SESSION_KEY);
-        }
-        return "redirect:/admin/toAdmin";
+    public String adminLogout() {
+        return "redirect:/logout";
     }
 
     /** v2.1.0 常用功能：一键通过全部待审文章 */

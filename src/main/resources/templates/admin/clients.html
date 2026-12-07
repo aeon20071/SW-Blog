@@ -28,8 +28,8 @@
                 <section class="admin-card">
                     <h2>会员列表</h2>
                     <p class="admin-card-sub">点击昵称可查看右侧资料卡</p>
-                    <table class="admin-table">
-                        <thead><tr><th>会员</th><th>邮箱</th><th>城市</th><th>注册时间</th><th>状态</th></tr></thead>
+                    <table class="admin-table is-compact">
+                        <thead><tr><th>会员</th><th>邮箱</th><th>角色</th><th>城市</th><th>注册时间</th><th>状态</th></tr></thead>
                         <tbody>
                         <tr th:each="user : ${allUser}">
                             <td>
@@ -41,6 +41,10 @@
                                 </div>
                             </td>
                             <td th:text="${user.getLoginName()}">mail@example.com</td>
+                            <td>
+                                <span class="admin-badge is-accent" th:if="${user.isAdmin()}">管理员</span>
+                                <span class="admin-badge" th:unless="${user.isAdmin()}">会员</span>
+                            </td>
                             <td th:text="${user.getLocation()}">信院</td>
                             <td th:text="${#dates.format(user.getCreateTime(), 'yyyy-MM-dd')}">2026-01-01</td>
                             <td>
@@ -49,7 +53,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(allUser)}">
-                            <td colspan="5" class="admin-empty">没有匹配的会员</td>
+                            <td colspan="6" class="admin-empty">没有匹配的会员</td>
                         </tr>
                         </tbody>
                     </table>
@@ -70,11 +74,14 @@
                         <div><span>性别</span><span th:text="${checkuser.getGender()}">未知</span></div>
                         <div><span>城市</span><span th:text="${checkuser.getLocation()}">信院</span></div>
                         <div><span>注册日期</span><span th:text="${#dates.format(checkuser.getCreateTime(), 'yyyy-MM-dd')}">2026-01-01</span></div>
+                        <div><span>账号角色</span>
+                            <span th:text="${checkuser.isAdmin() ? '管理员' : '普通会员'}">普通会员</span>
+                        </div>
                         <div><span>当前状态</span>
                             <span th:text="${checkuser.getUserStatus()==0 ? '正常' : '禁言'}">正常</span>
                         </div>
                     </div>
-                    <div class="admin-row-actions">
+                    <div class="admin-row-actions" th:unless="${checkuser.isAdmin()}">
                         <a class="admin-btn is-tonal"
                            th:href="@{'/admin/changeUserState/'+${checkuser.getUserId()}}"
                            th:text="${checkuser.getUserStatus()==0 ? '禁言该会员' : '解除禁言'}">禁言</a>
@@ -83,6 +90,11 @@
                            onclick="return confirm('删除会员不可恢复，确定继续吗？')">删除会员</a>
                         <a class="admin-btn is-outline"
                            th:href="@{'/userCenter/'+${checkuser.getUserId()}}">查看主页</a>
+                    </div>
+                    <div class="admin-row-actions" th:if="${checkuser.isAdmin()}">
+                        <a class="admin-btn is-outline"
+                           th:href="@{'/userCenter/'+${checkuser.getUserId()}}">查看主页</a>
+                        <span class="admin-card-sub" style="align-self:center;margin:0">管理员账号不可禁言或删除</span>
                     </div>
                 </section>
                 <section class="admin-card" th:unless="${checkuser != null}">

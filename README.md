@@ -37,8 +37,8 @@ This is a Java web blog for a university software association, adapted from an o
 - **站点概览**：注册会员、文章总数、评论总数、待审核文章四张统计卡片。
 - **文章审核**：文章通过 / 驳回、一键通过全部待审文章。
 - **公告管理**：首页公告的发布与删除。
-- **会员管理**：会员搜索、禁言 / 解禁、删除会员。
-- **会话保护**：`/admin/**` 由独立后台拦截器校验管理员会话，未登录跳转后台登录页。
+- **会员管理**：会员搜索、禁言 / 解禁、删除会员；管理员账号受保护，不可禁言或删除。
+- **统一账号与权限**：前后台共用同一账号体系，`user_role=1` 的管理员登录后从头像菜单直达后台；普通会员访问 `/admin/**` 返回 403，未登录跳转统一登录页。
 
 ### 2.3 外观与主题 Appearance
 
@@ -57,8 +57,8 @@ This is a Java web blog for a university software association, adapted from an o
    │  HTTP / 表单 / fetch
    ▼
 拦截器链 Interceptor Chain
-   ├─ SWBlogAdminInterceptor        后台会话保护（/admin/**）
    ├─ SWBlogAutoLoginInterceptor    「记住我」cookie 恢复 session
+   ├─ SWBlogAdminInterceptor        后台角色校验（/admin/**，仅管理员）
    └─ SWBlogLoginInterceptor        前台登录态校验
    ▼
 Controller  ── 页面路由 / REST 接口 / 统一 Result 返回
@@ -91,12 +91,11 @@ MySQL 8  ──  sw_blog_db
 
 ### 3.3 数据库设计 Database Design
 
-数据库 `sw_blog_db`，共 9 张表：
+数据库 `sw_blog_db`，共 8 张表：
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
-| `tb_sw_blog_admin` | 后台管理员 | `aname`（主键）、`apwd` |
-| `tb_sw_blog_user` | 前台会员 | `user_id`、`login_name`、`password_md5`、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`、`last_login_time` |
+| `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台管理员） | `user_id`、`login_name`、`password_md5`、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`、`user_role`（0 会员 / 1 管理员）、`last_login_time` |
 | `tb_sw_blog_post` | 帖子 | `post_id`、`publish_user_id`、`post_title`、`post_content`、`post_category_id`、`post_category_name`（冗余）、`post_status`（0 待审 / 1 通过 / 2 驳回）、`post_views`、`post_comments`、`post_collects` |
 | `tb_post_category` | 文章分类 | `category_id`、`category_name`、`category_rank`、`is_deleted` |
 | `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`is_deleted` |
@@ -119,9 +118,11 @@ MySQL 8  ──  sw_blog_db
 - 令牌格式为 `userId:expiresAtMillis:HmacSHA256(payload)`，HMAC 密钥由服务端常量与用户密码 MD5 共同组成；修改密码后旧令牌立即失效。
 - `SWBlogAutoLoginInterceptor` 注册在前台登录校验之前：session 失效但 cookie 有效时，按 userId 查库、校验签名与有效期并恢复 session；令牌过期、伪造或账号封禁时清除 cookie。
 
-**后台鉴权**
+**后台鉴权（v2.9.0 统一账号）**
 
-- `SWBlogAdminInterceptor` 拦截 `/admin/**`，仅放行后台登录页、登录请求与后台静态资源；登录成功写入 `session.swBlogAdmin`。
+- 前后台共用 `session.swBlogUser`，无独立管理员会话。`SWBlogAdminInterceptor` 注册在自动登录之后、拦截 `/admin/**`：未登录跳 `/login?redirect=/admin/toindex`；已登录则按库中最新 `user_role` 与 `user_status` 校验，非管理员或已禁言返回 403 错误页。
+- 后台入口 `/admin/toAdmin` 做同样分流；旧 `/admin/login` 地址重定向到入口。后台「退出」即全站退出（`/logout`，同时清除记住我 cookie）。
+- 注册账号一律 `user_role=0`；管理员角色仅能通过数据库授予。禁言 / 删除接口对管理员账号直接拒绝。
 
 **互动计数**
 
@@ -263,7 +264,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 8 张表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时改用 `SW-SQL-upgrade-v3.sql`。
+2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 8 张表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时先执行 `SW-SQL-upgrade-v3.sql`（表名迁移），再执行 `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、授予管理员、删除独立管理员表）。
 3. 构建并运行：
 
    ```bash
@@ -279,8 +280,10 @@ The member manager searches users, shows a profile card, and supports mute / unm
 
 | 角色 | 账号 | 密码 |
 | --- | --- | --- |
-| 后台管理员 | `admin` | `admin` |
-| 前台演示会员 | 见 `tb_sw_blog_user`（如 `swa@swa.edu.cn`） | `123456` |
+| 管理员（可登录后台） | `swa@swa.edu.cn` | `123456` |
+| 普通会员 | 见 `tb_sw_blog_user`（如 `teacher@swa.edu.cn`） | `123456` |
+
+前后台统一从 `/login` 登录；管理员登录后头像菜单出现「后台管理」入口。
 
 ### 常见问题 Notes
 
@@ -298,6 +301,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `src/main/resources/mapper` | MyBatis Mapper XML |
 | `SW-SQL.sql` | 全新安装：建库、建表与演示数据 |
 | `SW-SQL-upgrade-v3.sql` | 旧库到新表结构的迁移脚本（完整复制数据、旧库保留、可重复执行） |
+| `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、授予管理员、删除独立管理员表（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -467,6 +471,15 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 触发链路：后台审核通过（待审 → 通过）给作者发系统通知；一级评论通知帖主；楼中楼回复通知被回复者；自己操作不通知自己，接收人缺失时忽略。
 - 顶栏在头像与外观按钮之间新增铃铛图标，有未读时显示红点；弹出面板沿用外观 M3 sheet 风格，展示发送人头像 / 昵称、通知摘要、所属文章与时间，未读条目带底色与圆点；点击条目跳转对应帖子或评论锚点并标记已读，支持一键全部已读。
 - 通知类型 `post_approved` / `post_reply` / `comment_reply`；评论插入回填自增评论 id，通知关联评论锚点；演示通知数据并入 `SW-SQL.sql`。
+
+### v2.9.0 · 统一账号体系与角色权限（2026-12-07）
+
+- 前后台账号合并：删除独立管理员表 `tb_sw_blog_admin` 与后台登录页，`tb_sw_blog_user` 新增 `user_role`（0=普通会员 1=管理员），全站只用前台 `/login`（邮箱 + 验证码 + 记住我）一个登录入口。
+- 权限分配：管理员（演示账号 `swa@swa.edu.cn` / `123456`）登录后头像菜单出现「后台管理」直达控制台；普通会员不显示入口，访问 `/admin/**` 返回新增的 403 错误页；未登录跳统一登录页并在登录成功后回跳后台（仅允许 `/admin` 站内路径，防开放重定向）。
+- `SWBlogAdminInterceptor` 调整为注册在自动登录之后，按库中最新角色与状态校验（防会话旧角色越权、禁言即时生效），并回写最新用户资料；「记住我」的管理员重开浏览器可直达后台。
+- 管理员账号保护：注册一律普通会员，角色仅能由数据库授予；禁言 / 删除接口对管理员直接拒绝，会员管理页对管理员隐藏相应按钮并新增「角色」列与角色徽章。
+- 后台「退出」即全站退出（清 session 与记住我 cookie）；旧 `/admin/login` 地址保留重定向兼容。
+- 新增 `SW-SQL-upgrade-v4.sql` 幂等升级脚本（加列、授权、迁移旧管理员邮箱账号、删表）；`SW-SQL.sql` 同步更新为 8 张表。
 
 ## 8. 许可证 License
 

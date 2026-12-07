@@ -11,12 +11,13 @@
     <result column="location" jdbcType="VARCHAR" property="location" />
     <result column="introduce" jdbcType="VARCHAR" property="introduce" />
     <result column="user_status" jdbcType="TINYINT" property="userStatus" />
+    <result column="user_role" jdbcType="TINYINT" property="userRole" />
     <result column="last_login_time" jdbcType="TIMESTAMP" property="lastLoginTime" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
   </resultMap>
   <sql id="Base_Column_List">
     user_id, login_name, password_md5, nick_name, head_img_url, gender, location, introduce, 
-    user_status, last_login_time, create_time
+    user_status, user_role, last_login_time, create_time
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
     select 
@@ -53,11 +54,11 @@
   <insert id="insert" parameterType="com.sw.blog.entity.SWBlogUser">
     insert into tb_sw_blog_user (user_id, login_name, password_md5, 
       nick_name, head_img_url, gender, 
-      location, introduce, user_status, 
+      location, introduce, user_status, user_role, 
       last_login_time, create_time)
     values (#{userId,jdbcType=BIGINT}, #{loginName,jdbcType=VARCHAR}, #{passwordMd5,jdbcType=VARCHAR}, 
       #{nickName,jdbcType=VARCHAR}, #{headImgUrl,jdbcType=VARCHAR}, #{gender,jdbcType=VARCHAR}, 
-      #{location,jdbcType=VARCHAR}, #{introduce,jdbcType=VARCHAR}, #{userStatus,jdbcType=TINYINT}, 
+      #{location,jdbcType=VARCHAR}, #{introduce,jdbcType=VARCHAR}, #{userStatus,jdbcType=TINYINT}, #{userRole,jdbcType=TINYINT}, 
       #{lastLoginTime,jdbcType=TIMESTAMP}, #{createTime,jdbcType=TIMESTAMP})
   </insert>
   <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogUser">
@@ -89,6 +90,9 @@
       </if>
       <if test="userStatus != null">
         user_status,
+      </if>
+      <if test="userRole != null">
+        user_role,
       </if>
       <if test="lastLoginTime != null">
         last_login_time,
@@ -125,6 +129,9 @@
       <if test="userStatus != null">
         #{userStatus,jdbcType=TINYINT},
       </if>
+      <if test="userRole != null">
+        #{userRole,jdbcType=TINYINT},
+      </if>
       <if test="lastLoginTime != null">
         #{lastLoginTime,jdbcType=TIMESTAMP},
       </if>
@@ -160,6 +167,9 @@
       <if test="userStatus != null">
         user_status = #{userStatus,jdbcType=TINYINT},
       </if>
+      <if test="userRole != null">
+        user_role = #{userRole,jdbcType=TINYINT},
+      </if>
       <if test="lastLoginTime != null">
         last_login_time = #{lastLoginTime,jdbcType=TIMESTAMP},
       </if>
@@ -179,14 +189,11 @@
       location = #{location,jdbcType=VARCHAR},
       introduce = #{introduce,jdbcType=VARCHAR},
       user_status = #{userStatus,jdbcType=TINYINT},
+      user_role = #{userRole,jdbcType=TINYINT},
       last_login_time = #{lastLoginTime,jdbcType=TIMESTAMP},
       create_time = #{createTime,jdbcType=TIMESTAMP}
     where user_id = #{userId,jdbcType=BIGINT}
   </update>
-  <select id="getAdmin" resultType="com.sw.blog.entity.Admin">
-    select * from tb_sw_blog_admin
-    where  aname=#{aname}
-  </select>
 
   <select id="getAllUser" resultMap="BaseResultMap">
     select * from tb_sw_blog_user

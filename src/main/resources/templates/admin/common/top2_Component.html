@@ -10,9 +10,9 @@
         <div class="admin-subtitle" th:text="${subtitle}">站点概览</div>
     </div>
     <div class="admin-top-actions">
-        <span class="admin-hint" th:text="${session.swBlogAdmin != null ? '管理员 · ' + session.swBlogAdmin : 'SW-Blog'}">管理员</span>
+        <span class="admin-hint" th:text="${session.swBlogUser != null ? '管理员 · ' + session.swBlogUser.nickName : 'SW-Blog'}">管理员</span>
         <a class="admin-btn is-outline is-small" th:href="@{/index}">前台</a>
-        <a class="admin-btn is-tonal is-small" th:href="@{/admin/logout}">退出</a>
+        <a class="admin-btn is-tonal is-small" th:href="@{/logout}">退出</a>
     </div>
 </div>
 </html>

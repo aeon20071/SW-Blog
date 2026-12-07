@@ -24,6 +24,9 @@ public class SWBlogUser {
 
     private Byte userStatus;
 
+    /** 角色：0=普通会员，1=管理员（可登录后台） */
+    private Byte userRole;
+
     private Date lastLoginTime;
 
     private Date createTime;
@@ -100,6 +103,19 @@ public class SWBlogUser {
         this.userStatus = userStatus;
     }
 
+    public Byte getUserRole() {
+        return userRole;
+    }
+
+    public void setUserRole(Byte userRole) {
+        this.userRole = userRole;
+    }
+
+    /** 是否管理员（可进入后台） */
+    public boolean isAdmin() {
+        return userRole != null && userRole.intValue() == 1;
+    }
+
     public Date getLastLoginTime() {
         return lastLoginTime;
     }
@@ -131,6 +147,7 @@ public class SWBlogUser {
         sb.append(", location=").append(location);
         sb.append(", introduce=").append(introduce);
         sb.append(", userStatus=").append(userStatus);
+        sb.append(", userRole=").append(userRole);
         sb.append(", lastLoginTime=").append(lastLoginTime);
         sb.append(", createTime=").append(createTime);
         sb.append("]");

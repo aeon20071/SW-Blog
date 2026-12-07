@@ -47,6 +47,8 @@ public class ErrorPageController implements ErrorController {
         HttpStatus status = getStatus(request);
         if (HttpStatus.BAD_REQUEST == status) {
             return new ModelAndView("error/error_400");
+        } else if (HttpStatus.FORBIDDEN == status) {
+            return new ModelAndView("error/error_403");
         } else if (HttpStatus.NOT_FOUND == status) {
             return new ModelAndView("error/error_404");
         } else {

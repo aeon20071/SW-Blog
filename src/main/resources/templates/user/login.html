@@ -73,10 +73,15 @@
 
 <script th:src="@{/js/public.js}"></script>
 <script th:src="@{/layui/layui.js}"></script>
-<script type="text/javascript">
+<script type="text/javascript" th:inline="javascript">
     layui.use(['layer', 'jquery'], function () {
         var layer = layui.layer;
         var $ = layui.$;
+        // v2.9.0 统一账号：从后台入口跳来时，登录成功后回跳后台（仅允许 /admin 站内路径）
+        var loginRedirect = [[${loginRedirect != null ? loginRedirect : '/index'}]];
+        if (typeof loginRedirect !== 'string' || loginRedirect.indexOf('/admin') !== 0) {
+            loginRedirect = '/index';
+        }
         window.login = function () {
             var loginName = $("#loginName").val();
             if (!validEmail(loginName)) {
@@ -101,7 +106,7 @@
                 data: params,
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        window.location.href = '/index';
+                        window.location.href = loginRedirect;
                     } else {
                         layer.msg(result.message);
                     }

@@ -292,6 +292,10 @@ html, body.admin-body {
 .admin-table th { font: var(--md-type-label); color: var(--md-on-surface-variant); }
 .admin-table tr:last-child td { border-bottom: 0; }
 .admin-table .admin-cell-title { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 会员管理：6 列紧凑表，角色/城市/日期/状态不折行，邮箱可截断 */
+.admin-table.is-compact th, .admin-table.is-compact td { padding: 12px 8px; }
+.admin-table.is-compact td:nth-child(n+3) { white-space: nowrap; }
+.admin-table.is-compact td:nth-child(2) { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-table .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-empty {
     padding: 36px 16px;
@@ -339,9 +343,11 @@ html, body.admin-body {
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
     font: var(--md-type-label-sm);
+    white-space: nowrap;
 }
 .admin-badge.is-warning { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
 .admin-badge.is-error { background: var(--md-error-container); color: var(--md-on-error-container); }
+.admin-badge.is-accent { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
 .admin-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .admin-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; }
@@ -378,28 +384,6 @@ html, body.admin-body {
     font: var(--md-type-body);
 }
 .admin-detail-list span { color: var(--md-on-surface-variant); }
-
-.admin-login-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.admin-login-card {
-    width: min(440px, 100%);
-    padding: 36px;
-    border-radius: var(--md-shape-xl);
-    background: var(--md-surface-container-low);
-    box-shadow: var(--md-elev-2);
-}
-.admin-login-card h1 { margin: 0 0 6px; font: var(--md-type-headline); }
-.admin-login-card p { margin: 0 0 28px; color: var(--md-on-surface-variant); font: var(--md-type-body); }
-.admin-login-card .admin-field { margin-bottom: 16px; }
-.admin-login-card .admin-btn { width: 100%; min-height: 48px; }
-.admin-login-msg {
-    margin: 0 0 16px;
-    padding: 12px 14px;
-    border-radius: var(--md-shape-md);
-    background: var(--md-error-container);
-    color: var(--md-on-error-container);
-    font: var(--md-type-label);
-}
-.admin-login-foot { margin-top: 20px; text-align: center; font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
 
 @media (max-width: 1100px) {
     body.admin-body { overflow: auto; }

@@ -29,18 +29,18 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
     private SWBlogAdminInterceptor swBlogAdminInterceptor;
 
     public void addInterceptors(InterceptorRegistry registry) {
-        // 后台登录保护（登录页与登录请求本身放行）
-        registry.addInterceptor(swBlogAdminInterceptor)
-                .addPathPatterns("/admin/**")
-                .excludePathPatterns("/admin/login", "/admin/toAdmin", "/admin/tologin",
-                        "/admin/", "/admin", "/admin/admin",
-                        "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/admin/images/**");
-        // v1.8.0：先跑自动登录（读取「记住我」cookie 恢复 session），再做登录校验。
+        // v2.9.0：先跑自动登录（读取「记住我」cookie 恢复 session），后台/前台校验都依赖它。
         // 静态资源不需要登录态，直接跳过以免每个 css/js 都查一次库。
         registry.addInterceptor(swBlogAutoLoginInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
                         "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
+        // 后台权限保护：统一账号体系，仅管理员角色可进入（入口路由自身放行，由控制器分流）
+        registry.addInterceptor(swBlogAdminInterceptor)
+                .addPathPatterns("/admin/**")
+                .excludePathPatterns("/admin/toAdmin", "/admin/tologin",
+                        "/admin/", "/admin", "/admin/admin",
+                        "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/admin/images/**");
         // 登陆拦截
         registry.addInterceptor(swBlogLoginInterceptor)
                 .excludePathPatterns("/register")

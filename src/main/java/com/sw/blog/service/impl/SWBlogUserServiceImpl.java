@@ -9,7 +9,6 @@ package com.sw.blog.service.impl;
 import com.sw.blog.common.Constants;
 import com.sw.blog.common.ServiceResultEnum;
 import com.sw.blog.dao.SWBlogUserMapper;
-import com.sw.blog.entity.Admin;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.SWBlogUserService;
 import com.sw.blog.util.MD5Util;
@@ -32,10 +31,11 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
         if (swBlogUserMapper.selectByLoginName(loginName) != null) {
             return ServiceResultEnum.SAME_LOGIN_NAME_EXIST.getResult();
         }
-        //注册用户
+        //注册用户（一律为普通会员，管理员角色只能由数据库授予）
         SWBlogUser registerUser = new SWBlogUser();
         registerUser.setLoginName(loginName);
         registerUser.setNickName(nickName);
+        registerUser.setUserRole((byte) 0);
         //默认头像
         registerUser.setHeadImgUrl("/images/avatar/default.png");
         //默认介绍
@@ -122,11 +122,6 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     }
 
     @Override
-    public Admin getAdmin(String aname) {
-        return swBlogUserMapper.getAdmin(aname);
-    }
-
-    @Override
     public List<SWBlogUser> getAllUser() {
         return swBlogUserMapper.getAllUser();
     }
@@ -134,6 +129,10 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Override
     public int changeUserState(Long userId) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
+        // 管理员账号不允许被禁言，避免后台管理权限被误操作锁死
+        if (swBlogUser == null || swBlogUser.isAdmin()) {
+            return 0;
+        }
         Byte userStatus = swBlogUser.getUserStatus();
         int i = userStatus.intValue();
         int pojo;
@@ -148,6 +147,11 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
 
     @Override
     public int delUser(Long userId) {
+        SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
+        // 管理员账号不允许被删除
+        if (swBlogUser == null || swBlogUser.isAdmin()) {
+            return 0;
+        }
         return swBlogUserMapper.delUser(userId);
     }
 
