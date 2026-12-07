@@ -11,7 +11,7 @@
                 </g>
             </svg>
         </span>
-        <span>
+        <span class="admin-brand-text">
             <strong>SW-Blog</strong>
             <small>软件协会 · 管理后台</small>
         </span>
@@ -21,7 +21,7 @@
     <nav class="admin-nav" aria-label="后台导航">
         <a th:href="@{/admin/toindex}" th:classappend="${active=='index'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-5h8v13h-8V8Z"/></svg>
-            控制台
+            <span class="admin-nav-label">控制台</span>
         </a>
     </nav>
 
@@ -29,15 +29,15 @@
     <nav class="admin-nav">
         <a th:href="@{/admin/toBlogs}" th:classappend="${active=='blog'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4V4Zm0 5h16v3H4V9Zm0 5h10v3H4v-3Zm13 0h3v3h-3v-3Z"/></svg>
-            文章审核
+            <span class="admin-nav-label">文章审核</span>
         </a>
         <a th:href="@{/admin/toBlogsSet}" th:classappend="${active=='blogset'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg>
-            公告管理
+            <span class="admin-nav-label">公告管理</span>
         </a>
         <a th:href="@{/addPostPage}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
-            发布文章
+            <span class="admin-nav-label">发布文章</span>
         </a>
     </nav>
 
@@ -45,11 +45,11 @@
     <nav class="admin-nav">
         <a th:href="@{/admin/toUserAdmin}" th:classappend="${active=='clients'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg>
-            会员管理
+            <span class="admin-nav-label">会员管理</span>
         </a>
         <a th:href="@{/index}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z"/></svg>
-            返回前台
+            <span class="admin-nav-label">返回前台</span>
         </a>
     </nav>
 

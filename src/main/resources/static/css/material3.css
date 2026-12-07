@@ -213,7 +213,7 @@ body {
 }
 
 /* 前台统一为 64px top app bar 留白；后台/错误页有自己的布局 */
-body:not(.gray-bg):not(.fixed-sidebar):not(.md-error-page) {
+body:not(.gray-bg):not(.fixed-sidebar):not(.md-error-page):not(.admin-body) {
     margin-top: var(--md-appbar-h) !important;
     background-color: var(--md-page-bg) !important;
 }

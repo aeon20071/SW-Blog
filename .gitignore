@@ -26,3 +26,5 @@
 
 ### Local runtime logs ###
 app.log
+app*.log
+app*.err

@@ -2,7 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <!-- v2.1.0 top app bar。保留 .navbar-static-top，material3.js 会把主题按钮挂到这里 -->
 <div class="navbar-static-top admin-topbar" th:fragment="top(title, subtitle)">
-    <div>
+    <button class="admin-side-toggle" id="adminSideToggle" type="button" aria-label="折叠侧边栏" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+    <div class="admin-top-title">
         <div class="admin-title" th:text="${title}">控制台</div>
         <div class="admin-subtitle" th:text="${subtitle}">站点概览</div>
     </div>
