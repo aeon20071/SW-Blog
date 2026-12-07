@@ -47,7 +47,9 @@
         </ul>
 
         <div class="fly-column-right layui-hide-xs">
-            <span class="fly-search"><i class="layui-icon"></i></span>
+            <span class="fly-search" role="button" aria-label="搜索" title="搜索">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+            </span>
             <a th:href="@{/addPostPage}" class="layui-btn layui-btn-normal layui-btn-radius">发布文章</a>
         </div>
     </div>
@@ -237,7 +239,7 @@
                 type: 1
                 , title: false
                 , closeBtn: false
-                //,shade: [0.1, '#fff']
+                , shade: [0.32, 'var(--md-scrim)']
                 , shadeClose: true
                 , maxWidth: 10000
                 , skin: 'fly-layer-search'

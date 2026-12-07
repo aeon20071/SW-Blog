@@ -46,7 +46,7 @@ public class IndexController {
         //封装参数
         Map params = new HashMap();
         params.put("page", page);
-        params.put("limit", 10);//默认每页10条
+        params.put("limit", 12);//默认每页12条
         //帖子类别
         if (categoryId != null && categoryId > 0) {
             request.setAttribute("categoryId", categoryId);

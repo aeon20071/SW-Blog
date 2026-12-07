@@ -443,6 +443,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - favicon 由原始高清标志按紫 / 蓝分组重绘为 256×256 透明底 PNG；独立锁定图改为「SW 图形 + SW-Blog / 软件协会官方博客」横版排版，保留 `© 2026 aeon20071` 署名。
 - 仅取左侧 SW 图形，不复制附件中附带的 `ASSOCIATION` 英文字标，页面字标仍由现有 `SW-Blog` 文字承担。
 - 首页 Hero 区右侧为一枚连贯完整的 SW 矢量标识：S 取主题主色 `--md-primary`、W 取第三色 `--md-tertiary`，整体保留 `-7°` 倾斜并做上下浮动动画（`prefers-reduced-motion` 下自动关闭），随浅色 / 深色主题自动换色。
+- 详情页评论卡片与回复表单宽度对齐正文卡片；首页文章列表每页由 10 条调整为 12 条；搜索入口改为 MD3 轮廓图标，搜索弹窗遮罩采用半透明 scrim + 高斯模糊。
 
 ## 8. 许可证 License
 

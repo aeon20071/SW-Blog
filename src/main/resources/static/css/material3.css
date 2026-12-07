@@ -1226,8 +1226,23 @@ input::placeholder, textarea::placeholder { color: var(--md-on-surface-variant);
     border-radius: var(--md-shape-lg) !important;
 }
 .layui-layer-hui .layui-layer-content { color: var(--md-inverse-on-surface) !important; }
-.fly-layer-search .layui-layer-content { background: var(--md-card-bg) !important; border-radius: var(--md-shape-xl) !important; }
-.fly-layer-search input { color: var(--md-on-surface) !important; background: none !important; border: 0 !important; }
+.fly-layer-search { box-shadow: var(--md-elev-3) !important; }
+.fly-layer-search .layui-layer-content { background: var(--md-card-bg) !important; border-radius: var(--md-shape-xl) !important; overflow: hidden !important; }
+.fly-layer-search input {
+    color: var(--md-on-surface) !important;
+    background: none !important;
+    border: 0 !important;
+    width: min(500px, 86vw) !important;
+    height: 56px !important;
+    line-height: 56px !important;
+    padding: 0 24px !important;
+    font: var(--md-type-body) !important;
+}
+/* MD3 模态遮罩：背景高斯模糊 + 半透明 scrim */
+.layui-layer-shade {
+    backdrop-filter: blur(12px) saturate(1.2);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
 .layui-edit-face ul { border-radius: var(--md-shape-lg) !important; border-color: var(--md-outline-variant) !important; box-shadow: var(--md-elev-2) !important; }
 
 .sw-captcha-mid, .sw-captcha-box { height: 48px !important; display: inline-flex; align-items: center; }
@@ -1821,7 +1836,7 @@ html.md3-theme-changing, html.md3-theme-changing * {
 .detail-box > .detail-body { margin: var(--md-gutter) !important; min-height: 0 !important; }
 
 /* 16.8 评论区 / 回复区：主次分层，消除头像与时间重叠 */
-#comments.detail-box { background: var(--md-surface-container-low) !important; box-shadow: none !important; }
+#comments.detail-box { background: var(--md-surface-container-low) !important; box-shadow: none !important; padding: 0 !important; }
 .md3-section-title {
     display: flex;
     align-items: baseline;
@@ -1832,7 +1847,7 @@ html.md3-theme-changing, html.md3-theme-changing * {
     color: var(--md-on-surface) !important;
 }
 .md3-section-title small { font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
-.jieda { margin: var(--md-gutter) !important; }
+.jieda { margin: var(--md-gutter) 0 0 !important; }
 .jieda li {
     position: relative !important;
     padding: 16px !important;
@@ -1856,7 +1871,7 @@ html.md3-theme-changing, html.md3-theme-changing * {
 .jieda-reply .jieda-admin { position: static !important; right: auto !important; top: auto !important; }
 .jieda-reply span { padding-right: 0 !important; }
 #replyTextarea {
-    margin: 0 var(--md-gutter) var(--md-gutter) !important;
+    margin: 0 0 var(--md-gutter) !important;
     padding: var(--md-gutter) !important;
     border-radius: var(--md-shape-lg) !important;
     background: var(--md-surface-container) !important;
