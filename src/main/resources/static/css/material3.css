@@ -625,6 +625,7 @@ pre {
     transition: background-color var(--md-dur-short) var(--md-ease-standard);
 }
 .fly-search:hover { background: var(--md-state-hover) !important; color: var(--md-primary) !important; }
+.fly-search svg { fill: currentColor !important; }
 
 .fly-filter a {
     display: inline-flex;
