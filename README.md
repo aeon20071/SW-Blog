@@ -442,6 +442,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 标识分两套用色：页面内（页头 / 后台侧栏）使用 `currentColor`，继承 M3 主题主色 `--md-primary` / `--md-on-primary`，随浅色 / 深色与各调色板自动切换；独立锁定图 `sw-blog-logo-m3.svg` 与 favicon `sw-blog-icon.png` 保留标志原始固定配色（紫 `#6038A1`、蓝 `#2F7FD1`），不随主题变化。
 - favicon 由原始高清标志按紫 / 蓝分组重绘为 256×256 透明底 PNG；独立锁定图改为「SW 图形 + SW-Blog / 软件协会官方博客」横版排版，保留 `© 2026 aeon20071` 署名。
 - 仅取左侧 SW 图形，不复制附件中附带的 `ASSOCIATION` 英文字标，页面字标仍由现有 `SW-Blog` 文字承担。
+- 首页 Hero 区左侧主装饰块改为 SW 标识面板：保留原 `primary-container` 容器配色、圆角阴影与悬停上浮动画，标识前景取 `on-primary-container` 随主题切换；右上、右下两块抽象装饰形状保持不变。
 
 ## 8. 许可证 License
 
