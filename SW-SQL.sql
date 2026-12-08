@@ -54,6 +54,8 @@ CREATE TABLE `tb_sw_blog_user` (
   `introduce` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '个人简介',
   `user_status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '用户状态 0=正常 1=禁言 2=封禁',
   `user_role` tinyint(1) NOT NULL DEFAULT '0' COMMENT '账号角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长',
+  `user_points` int(11) NOT NULL DEFAULT 0 COMMENT '社区积分（发帖/评论/点赞/登录累计）',
+  `email_notify` tinyint(1) NOT NULL DEFAULT 0 COMMENT '站内通知是否同时发邮件 0否 1是',
   `deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '软删除标记 0=正常 1=已删除（保留关联数据）',
   `last_login_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最新登录时间',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
@@ -118,9 +120,12 @@ CREATE TABLE `tb_sw_blog_notification` (
   `comment_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联评论id',
   `content` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '通知文案',
   `read_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0-未读 1-已读',
+  `archived` tinyint(1) NOT NULL DEFAULT 0 COMMENT '归档标记 0正常 1已归档（不计未读）',
+  `email_sent` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否已邮件兜底 0否 1是',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '通知时间',
   PRIMARY KEY (`notification_id`),
-  KEY `idx_notice_receiver` (`receiver_id`,`read_status`)
+  KEY `idx_notice_receiver` (`receiver_id`,`read_status`),
+  KEY `idx_notice_archive` (`receiver_id`,`archived`,`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
 /* ---------- v3.0.0 操作审计：审核 / 会员管理 / 角色变更留痕 ---------- */
@@ -212,6 +217,52 @@ CREATE TABLE `tb_sw_blog_post_view` (
   PRIMARY KEY (`view_id`),
   KEY `idx_view_post` (`post_id`,`create_time`),
   KEY `idx_view_visitor` (`visitor_key`,`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.4.0 P2 关注 / 粉丝 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_follow`;
+CREATE TABLE `tb_sw_blog_follow` (
+  `follow_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `follower_id` bigint(20) NOT NULL COMMENT '关注人id',
+  `following_id` bigint(20) NOT NULL COMMENT '被关注人id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关注时间',
+  PRIMARY KEY (`follow_id`),
+  UNIQUE KEY `uk_follow_pair` (`follower_id`,`following_id`),
+  KEY `idx_following` (`following_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.4.0 P2 勋章体系 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_badge`;
+CREATE TABLE `tb_sw_blog_badge` (
+  `badge_id` int(11) NOT NULL AUTO_INCREMENT COMMENT '勋章主键',
+  `badge_code` varchar(40) NOT NULL COMMENT '勋章编码（自动授予规则标识）',
+  `badge_name` varchar(32) NOT NULL COMMENT '勋章名称',
+  `badge_desc` varchar(128) NOT NULL DEFAULT '' COMMENT '勋章说明',
+  `badge_icon` varchar(16) NOT NULL DEFAULT '★' COMMENT '展示图标（字符）',
+  `badge_color` varchar(16) NOT NULL DEFAULT '#6038A1' COMMENT '主题色',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`badge_id`),
+  UNIQUE KEY `uk_badge_code` (`badge_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `tb_sw_blog_user_badge`;
+CREATE TABLE `tb_sw_blog_user_badge` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` bigint(20) NOT NULL COMMENT '用户id',
+  `badge_id` int(11) NOT NULL COMMENT '勋章id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '获得时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_badge` (`user_id`,`badge_id`),
+  KEY `idx_user_badge_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.4.0 迁移标记 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_schema_meta`;
+CREATE TABLE `tb_sw_blog_schema_meta` (
+  `meta_key` varchar(64) NOT NULL COMMENT '迁移标记键',
+  `meta_value` varchar(64) NOT NULL DEFAULT '' COMMENT '标记值',
+  `updated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`meta_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -334,7 +385,26 @@ INSERT INTO `tb_sw_blog_site_config` (`config_key`,`config_value`,`config_desc`)
   ('footer_text','信息学院软件协会官方博客','页脚文案'),
   ('icp_no','','ICP备案号'),
   ('comment_audit','0','评论是否先审后发 0否 1是'),
-  ('sensitive_words','广告,兼职,刷单,加群,博彩,赌博,代考,代写','敏感词，英文逗号分隔');
+  ('sensitive_words','广告,兼职,刷单,加群,博彩,赌博,代考,代写','敏感词，英文逗号分隔'),
+  ('mail_enabled','0','站内通知是否同时发邮件 0否 1是（需配置下方 SMTP 参数）'),
+  ('mail_host','','SMTP 服务器地址，如 smtp.qq.com'),
+  ('mail_port','465','SMTP 端口，SSL 常用 465，STARTTLS 常用 587'),
+  ('mail_username','','SMTP 登录账号'),
+  ('mail_password','','SMTP 授权码（不在页面明文回显）'),
+  ('mail_from','','发件人邮箱，留空则使用 mail_username'),
+  ('mail_ssl','1','是否使用 SSL/TLS 1是 0否');
+
+/* ---------- v3.4.0 勋章定义 ---------- */
+INSERT INTO `tb_sw_blog_badge` (`badge_code`,`badge_name`,`badge_desc`,`badge_icon`,`badge_color`) VALUES
+  ('first_post','初试锋芒','发布第一篇通过审核的文章','✎','#6038A1'),
+  ('post_10','笔耕不辍','累计发布 10 篇文章','✦','#2F7FD1'),
+  ('comment_10','热心互动','累计发表 10 条评论','✧','#00897B'),
+  ('points_100','冉冉新星','社区积分达到 100','★','#E65100'),
+  ('points_500','社区中坚','社区积分达到 500','✪','#C62828'),
+  ('followers_10','人气伙伴','获得 10 位关注者','♥','#AD1457'),
+  ('old_timer','元老成员','加入协会博客满 180 天','◆','#4527A0');
+
+INSERT INTO `tb_sw_blog_schema_meta` (`meta_key`,`meta_value`) VALUES ('p2_v8_migrated','v3.4.0');
 
 /* ---------- 评论（post_comments 与实际条数一致） ---------- */
 INSERT INTO `tb_post_comment` (`comment_id`,`post_id`,`comment_user_id`,`comment_body`,`parent_comment_user_id`,`comment_create_time`,`is_deleted`) VALUES

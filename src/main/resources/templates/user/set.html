@@ -29,6 +29,7 @@
                 <button type="button" class="is-active" data-pane="pane-info">我的资料</button>
                 <button type="button" data-pane="pane-avatar">头像</button>
                 <button type="button" data-pane="pane-pass">密码</button>
+                <button type="button" data-pane="pane-notify">通知</button>
             </div>
 
             <section class="md3-user-pane is-active" id="pane-info">
@@ -101,6 +102,20 @@
                         <button class="layui-btn" type="button" onclick="updatePassword()">确认修改</button>
                     </div>
                 </form>
+            </section>
+
+            <section class="md3-user-pane" id="pane-notify">
+                <div class="md3-field is-wide">
+                    <label for="emailNotify">邮件通知兜底</label>
+                    <select id="emailNotify">
+                        <option value="0" th:selected="${not swBlogUser.emailNotifyEnabled}">关闭（仅站内通知）</option>
+                        <option value="1" th:selected="${swBlogUser.emailNotifyEnabled}">开启（站内通知同时发邮件）</option>
+                    </select>
+                    <span class="md3-field-hint">需站长在站点配置中开启邮件功能并配置 SMTP 后生效。通知邮箱为你的登录邮箱。</span>
+                </div>
+                <div class="md3-form-actions-right" style="margin-top:16px">
+                    <button class="layui-btn" type="button" onclick="updateEmailNotify()">保存通知设置</button>
+                </div>
             </section>
         </main>
     </div>
@@ -191,6 +206,18 @@
                 type: 'POST', url: '/updateHeadImg', data: {userHeadImg: userHeadImg},
                 success: function (result) {
                     if (result.resultCode == 200) { layer.alert('保存成功!', {title: '信息', icon: 1}); }
+                    else { layer.msg(result.message); }
+                },
+                error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+            });
+        };
+
+        window.updateEmailNotify = function () {
+            $.ajax({
+                type: 'POST', url: '/updateEmailNotify',
+                data: {emailNotify: $('#emailNotify').val()},
+                success: function (result) {
+                    if (result.resultCode == 200) { layer.msg('通知设置已保存'); }
                     else { layer.msg(result.message); }
                 },
                 error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }

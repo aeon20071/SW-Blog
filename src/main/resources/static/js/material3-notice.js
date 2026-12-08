@@ -53,6 +53,21 @@
     readAllBtn.type = 'button';
     readAllBtn.hidden = true;
     toolbar.appendChild(readAllBtn);
+    // v3.4.0：收件箱 / 归档切换与清空归档
+    var tabBar = make('div', 'md3-notice-tabs');
+    var inboxTab = make('button', 'md3-notice-tab is-active', '收件箱');
+    inboxTab.type = 'button';
+    inboxTab.dataset.archived = '0';
+    var archiveTab = make('button', 'md3-notice-tab', '归档');
+    archiveTab.type = 'button';
+    archiveTab.dataset.archived = '1';
+    tabBar.appendChild(inboxTab);
+    tabBar.appendChild(archiveTab);
+    toolbar.appendChild(tabBar);
+    var clearBtn = make('button', 'md3-notice-clear', '清空归档');
+    clearBtn.type = 'button';
+    clearBtn.hidden = true;
+    toolbar.appendChild(clearBtn);
     panel.appendChild(toolbar);
 
     var listEl = make('div', 'md3-notice-list');
@@ -62,6 +77,12 @@
     document.body.appendChild(panel);
 
     var loaded = false;
+    var archived = 0;   // 当前查看：0 收件箱 1 归档
+    var currentPage = 1;
+    var moreBtn = make('button', 'md3-notice-more', '加载更多');
+    moreBtn.type = 'button';
+    moreBtn.hidden = true;
+    listEl.parentNode.insertBefore(moreBtn, emptyEl.nextSibling);
 
     /* ------------------------------ 数据请求 ------------------------------ */
     function api(url, method) {
@@ -94,10 +115,10 @@
         });
     }
 
-    function render(items) {
-        listEl.innerHTML = '';
+    function render(items, append) {
+        if (!append) { listEl.innerHTML = ''; }
         if (!items || !items.length) {
-            emptyEl.style.display = '';
+            if (!append) { emptyEl.style.display = ''; }
             readAllBtn.hidden = true;
             return;
         }
@@ -128,15 +149,32 @@
             row.appendChild(avatar);
             row.appendChild(main);
             if (unread) { row.appendChild(make('span', 'md3-notice-dot')); }
+            // v3.4.0 归档 / 删除操作按钮
+            var ops = make('span', 'md3-notice-ops');
+            var archBtn = make('button', 'md3-notice-op', archived === 1 ? '取回' : '归档');
+            archBtn.type = 'button';
+            archBtn.dataset.op = archived === 1 ? 'unarchive' : 'archive';
+            archBtn.dataset.id = item.id;
+            var delBtn = make('button', 'md3-notice-op is-danger', '删除');
+            delBtn.type = 'button';
+            delBtn.dataset.op = 'delete';
+            delBtn.dataset.id = item.id;
+            ops.appendChild(archBtn);
+            ops.appendChild(delBtn);
+            row.appendChild(ops);
             listEl.appendChild(row);
         });
-        readAllBtn.hidden = !hasUnread;
+        readAllBtn.hidden = !hasUnread || archived === 1;
     }
 
-    function loadList() {
-        api('/notification/list').then(function (r) {
-            if (r && r.resultCode === 200) {
-                render(r.data);
+    function loadList(page, append) {
+        page = page || 1;
+        api('/notification/page?page=' + page + '&archived=' + archived).then(function (r) {
+            if (r && r.resultCode === 200 && r.data) {
+                render(r.data.list, append);
+                currentPage = r.data.page;
+                moreBtn.hidden = !r.data.hasMore;
+                clearBtn.hidden = archived !== 1 || !r.data.total;
                 loaded = true;
             }
         }).catch(function () {
@@ -150,7 +188,7 @@
         panel.dataset.open = open ? 'true' : 'false';
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open && !loaded) { loadList(); }
+        if (open) { loadList(1, false); }
     }
 
     btn.addEventListener('click', function () {
@@ -167,7 +205,40 @@
         }).catch(function () {});
     });
 
+    // v3.4.0 归档 / 删除按钮
     listEl.addEventListener('click', function (e) {
+        var opBtn = e.target.closest ? e.target.closest('.md3-notice-op') : null;
+        if (!opBtn) { return; }
+        e.preventDefault();
+        e.stopPropagation();
+        var op = opBtn.dataset.op;
+        var id = opBtn.dataset.id;
+        var url = op === 'delete' ? '/notification/delete/' + id
+                : (op === 'unarchive' ? '/notification/unarchive/' + id : '/notification/archive/' + id);
+        api(url, 'POST').then(function () {
+            refreshCount();
+            loadList(1, false);
+        }).catch(function () {});
+    }, true);
+
+    [inboxTab, archiveTab].forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            archived = Number(tab.dataset.archived);
+            inboxTab.classList.toggle('is-active', archived === 0);
+            archiveTab.classList.toggle('is-active', archived === 1);
+            loadList(1, false);
+        });
+    });
+    moreBtn.addEventListener('click', function () { loadList(currentPage + 1, true); });
+    clearBtn.addEventListener('click', function () {
+        if (!window.confirm('确定清空所有已归档通知吗？此操作不可恢复。')) { return; }
+        api('/notification/clearArchived', 'POST').then(function () {
+            refreshCount(); loadList(1, false);
+        }).catch(function () {});
+    });
+
+    listEl.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.md3-notice-op')) { return; }
         var item = e.target.closest ? e.target.closest('.md3-notice-item') : null;
         if (!item) { return; }
         e.preventDefault();

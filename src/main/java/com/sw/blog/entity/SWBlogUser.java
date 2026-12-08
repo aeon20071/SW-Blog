@@ -1,5 +1,6 @@
 package com.sw.blog.entity;
 
+import com.sw.blog.common.SWBlogLevel;
 import com.sw.blog.common.SWBlogPermission;
 import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.common.SWBlogRolePermissions;
@@ -30,6 +31,12 @@ public class SWBlogUser {
 
     /** 角色（v3.0.0）：0=会员 1=认证作者 2=编辑 3=管理员 4=站长 */
     private Byte userRole;
+
+    /** 社区积分（v3.4.0）：发帖/评论/点赞/登录累计 */
+    private Integer userPoints;
+
+    /** 站内通知是否同时发邮件（v3.4.0）：0=否 1=是 */
+    private Byte emailNotify;
 
     /** 软删除标记（v3.1.0）：0=正常 1=已删除，保留关联数据 */
     private Byte deleted;
@@ -116,6 +123,42 @@ public class SWBlogUser {
 
     public void setUserRole(Byte userRole) {
         this.userRole = userRole;
+    }
+
+    public Integer getUserPoints() {
+        return userPoints;
+    }
+
+    public void setUserPoints(Integer userPoints) {
+        this.userPoints = userPoints;
+    }
+
+    public Byte getEmailNotify() {
+        return emailNotify;
+    }
+
+    public void setEmailNotify(Byte emailNotify) {
+        this.emailNotify = emailNotify;
+    }
+
+    /** 社区等级：按积分换算，1-6 级，与权限角色相互独立。 */
+    public int getLevel() {
+        return SWBlogLevel.fromPoints(userPoints);
+    }
+
+    /** 当前等级的名称。 */
+    public String getLevelLabel() {
+        return SWBlogLevel.labelOf(getLevel());
+    }
+
+    /** 升级到下一级还差多少积分；已满级返回 0。 */
+    public int getPointsToNextLevel() {
+        return SWBlogLevel.pointsToNext(userPoints);
+    }
+
+    /** 是否开启邮件通知兜底。 */
+    public boolean isEmailNotifyEnabled() {
+        return emailNotify != null && emailNotify.intValue() == 1;
     }
 
     public Byte getDeleted() {
@@ -205,6 +248,8 @@ public class SWBlogUser {
         sb.append(", introduce=").append(introduce);
         sb.append(", userStatus=").append(userStatus);
         sb.append(", userRole=").append(userRole);
+        sb.append(", userPoints=").append(userPoints);
+        sb.append(", emailNotify=").append(emailNotify);
         sb.append(", deleted=").append(deleted);
         sb.append(", lastLoginTime=").append(lastLoginTime);
         sb.append(", createTime=").append(createTime);

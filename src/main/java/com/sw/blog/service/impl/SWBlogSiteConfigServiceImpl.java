@@ -36,6 +36,14 @@ public class SWBlogSiteConfigServiceImpl implements SWBlogSiteConfigService {
         DEFAULTS.put("icp_no", "");
         DEFAULTS.put("comment_audit", "0");
         DEFAULTS.put("sensitive_words", "广告,兼职,刷单,加群,博彩,赌博,代考,代写");
+        // v3.4.0 邮件兜底：默认关闭，站长为 SMTP 配置后才生效
+        DEFAULTS.put("mail_enabled", "0");
+        DEFAULTS.put("mail_host", "");
+        DEFAULTS.put("mail_port", "465");
+        DEFAULTS.put("mail_username", "");
+        DEFAULTS.put("mail_password", "");
+        DEFAULTS.put("mail_from", "");
+        DEFAULTS.put("mail_ssl", "1");
     }
 
     @PostConstruct

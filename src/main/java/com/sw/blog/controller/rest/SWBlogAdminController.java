@@ -313,6 +313,52 @@ public class SWBlogAdminController {
         return "redirect:/admin/toSiteSettings";
     }
 
+    /** v3.4.0 数据备份与恢复（仅站长） */
+    @Autowired
+    com.sw.blog.service.SWBlogBackupService backupService;
+
+    @RequestMapping("/toBackup")
+    public String toBackup(Model model) {
+        model.addAttribute("tables", backupService.listTables());
+        return "admin/backup";
+    }
+
+    /** 下载 SQL 备份文件 */
+    @RequestMapping("/backup/export")
+    public void exportBackup(javax.servlet.http.HttpServletResponse response,
+                             HttpServletRequest request) throws java.io.IOException {
+        String sql = backupService.exportSql();
+        String filename = "sw-blog-backup-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date()) + ".sql";
+        response.setContentType("text/plain; charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
+        response.getWriter().write(sql);
+        auditLogService.record(request.getSession(), ipOf(request), "backup_export", "backup", 0L,
+                "导出 SQL 备份 " + filename);
+    }
+
+    /** 从上传的 SQL 脚本恢复 */
+    @PostMapping("/restore")
+    public String restore(@RequestParam("sqlFile") org.springframework.web.multipart.MultipartFile sqlFile,
+                          HttpServletRequest request) {
+        if (sqlFile == null || sqlFile.isEmpty()) {
+            return "redirect:/admin/toBackup?error=empty";
+        }
+        if (sqlFile.getSize() > 10L * 1024 * 1024) {
+            return "redirect:/admin/toBackup?error=tooLarge";
+        }
+        try {
+            String sql = new String(sqlFile.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            int executed = backupService.restore(sql);
+            auditLogService.record(request.getSession(), ipOf(request), "restore", "backup", 0L,
+                    "执行 SQL 恢复脚本，共 " + executed + " 条语句");
+            return "redirect:/admin/toBackup?ok=" + executed;
+        } catch (Exception e) {
+            auditLogService.record(request.getSession(), ipOf(request), "restore_fail", "backup", 0L,
+                    "SQL 恢复失败: " + e.getMessage());
+            return "redirect:/admin/toBackup?error=fail";
+        }
+    }
+
     private String ipOf(HttpServletRequest request) {
         String ip = request.getHeader("X-Forwarded-For");
         if (ip == null || ip.isEmpty()) {

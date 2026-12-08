@@ -57,6 +57,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- v3.4.0 P2：站内通知的邮件兜底（默认关闭，需站长配置 SMTP） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- v3.1.0 安全修复：富文本正文白名单清洗（防存储型 XSS） -->
         <dependency>
             <groupId>org.jsoup</groupId>

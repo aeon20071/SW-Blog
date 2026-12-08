@@ -20,8 +20,24 @@
                 <span th:text="${swBlogUser.userStatus==0 ? '账号正常' : '账号已被禁言'}">账号正常</span>
                 <span th:text="${#dates.format(swBlogUser.createTime, 'yyyy-MM-dd')+' 加入'}">2026-01-01 加入</span>
                 <span th:text="${swBlogUser.location}">信院</span>
+                <span th:text="|Lv.${swBlogUser.level} ${swBlogUser.levelLabel}|">Lv.1 见习会员</span>
+                <span th:text="|${swBlogUser.userPoints ?: 0} 积分|">0 积分</span>
+                <span><span th:text="${followingCount}">0</span> 关注 · <span id="followerCount" th:text="${followerCount}">0</span> 粉丝</span>
+            </div>
+            <div class="md3-profile-badges" th:if="${not #lists.isEmpty(userBadges)}">
+                <span class="md3-badge" th:each="badge : ${userBadges}"
+                      th:style="|border-color:${badge.badgeColor};color:${badge.badgeColor}|"
+                      th:title="${badge.badgeDesc}">
+                    <b th:text="${badge.badgeIcon}">★</b>
+                    <span th:text="${badge.badgeName}">勋章</span>
+                </span>
             </div>
         </div>
+        <button type="button" class="md3-filled-button" id="followBtn"
+                th:if="${not isSelf and viewerPoints >= 0}"
+                th:attr="data-userid=${swBlogUser.userId},data-following=${isFollowing}"
+                th:text="${isFollowing} ? '已关注' : '+ 关注'"
+                style="align-self:flex-start">+ 关注</button>
     </header>
 
     <div class="layui-row layui-col-space15" style="margin-top:20px">

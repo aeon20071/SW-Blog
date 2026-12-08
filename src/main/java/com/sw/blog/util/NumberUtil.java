@@ -4,9 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * @author 13
- * @qq交流群 719099151
- * @email 2449207463@qq.com
+ * @author aeon20071
  * @link https://github.com/aeon20071/SW-Blog
  */
 public class NumberUtil {

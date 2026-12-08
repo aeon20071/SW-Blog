@@ -5,6 +5,7 @@ import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
 import com.sw.blog.service.SWBlogNotificationService;
+import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogPostService;
 import com.sw.blog.util.BeanUtil;
 import com.sw.blog.util.PageQueryUtil;
@@ -32,6 +33,9 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     @Autowired
     private SWBlogNotificationService notificationService;
 
+    @Autowired
+    private SWBlogPointsService pointsService;
+
     @Override
     public int savePost(SWBlogPost swBlogPost) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(swBlogPost.getPublishUserId());
@@ -45,7 +49,13 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
             //分类数据错误
             return 0;
         }
-        return swBlogPostMapper.insertSelective(swBlogPost);
+        int inserted = swBlogPostMapper.insertSelective(swBlogPost);
+        // v3.4.0 通过审核的正式文章才计积分（草稿/定时不计，避免重复加分）
+        if (inserted > 0 && swBlogPost.getPostStatus() != null && swBlogPost.getPostStatus() == 1) {
+            pointsService.addPoints(swBlogPost.getPublishUserId(), SWBlogPointsService.POINTS_POST);
+            pointsService.checkAndGrantBadges(swBlogPost.getPublishUserId());
+        }
+        return inserted;
     }
 
     @Override
@@ -164,6 +174,8 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
             String title = old.getPostTitle() == null ? "" : old.getPostTitle();
             notification.setContent("你的文章《" + (title.length() > 30 ? title.substring(0, 30) + "…" : title) + "》已审核通过");
             notificationService.notify(notification);
+            // v3.4.0 待审文章通过时才计发帖积分
+            pointsService.addPoints(old.getPublishUserId(), SWBlogPointsService.POINTS_POST);
         }
         return rows;
     }

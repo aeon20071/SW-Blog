@@ -13,6 +13,7 @@ import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.SWBlogAuditLogService;
+import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogUserService;
 import com.sw.blog.util.PasswordUtil;
 import com.sw.blog.util.SystemUtil;
@@ -34,6 +35,9 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Autowired
     private SWBlogAuditLogService auditLogService;
 
+    @Autowired
+    private SWBlogPointsService pointsService;
+
     @Override
     public String register(String loginName, String password, String nickName) {
         if (swBlogUserMapper.selectByLoginName(loginName) != null) {
@@ -51,6 +55,8 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
         registerUser.setGender("未知");
         registerUser.setPasswordMd5(PasswordUtil.hash(password));
         if (swBlogUserMapper.insertSelective(registerUser) > 0) {
+            // v3.4.0 注册送初始积分，并即时补发基础勋章
+            pointsService.addPoints(registerUser.getUserId(), SWBlogPointsService.POINTS_REGISTER);
             return ServiceResultEnum.SUCCESS.getResult();
         }
         return ServiceResultEnum.DB_ERROR.getResult();
@@ -74,6 +80,17 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
             swBlogUserMapper.updateByPrimaryKeySelective(user);
         }
         if (httpSession != null) {
+            // v3.4.0 每日首次登录 +1 积分（同一天重复登录不累加）
+            java.util.Calendar today = java.util.Calendar.getInstance();
+            today.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            today.set(java.util.Calendar.MINUTE, 0);
+            today.set(java.util.Calendar.SECOND, 0);
+            today.set(java.util.Calendar.MILLISECOND, 0);
+            if (user.getLastLoginTime() == null || user.getLastLoginTime().before(today.getTime())) {
+                pointsService.addPoints(user.getUserId(), SWBlogPointsService.POINTS_LOGIN);
+                user.setUserPoints(user.getUserPoints() == null ? SWBlogPointsService.POINTS_LOGIN
+                        : user.getUserPoints() + SWBlogPointsService.POINTS_LOGIN);
+            }
             httpSession.setAttribute(Constants.USER_SESSION_KEY, user);
             user.setLastLoginTime(new Date());
             swBlogUserMapper.updateByPrimaryKeySelective(user);
@@ -100,6 +117,23 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     }
 
     @Override
+    public Boolean updateEmailNotify(SWBlogUser user, HttpSession httpSession) {
+        if (user == null || user.getUserId() == null) {
+            return false;
+        }
+        SWBlogUser fromDb = swBlogUserMapper.selectByPrimaryKey(user.getUserId());
+        if (fromDb == null || fromDb.isBanned() || fromDb.isSoftDeleted()) {
+            return false;
+        }
+        fromDb.setEmailNotify(user.getEmailNotify() != null && user.getEmailNotify() == 1 ? (byte) 1 : (byte) 0);
+        if (swBlogUserMapper.updateByPrimaryKeySelective(fromDb) > 0) {
+            httpSession.setAttribute(Constants.USER_SESSION_KEY, fromDb);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public Boolean updateUserHeadImg(SWBlogUser swBlogUser, HttpSession httpSession) {
         SWBlogUser userFromDB = swBlogUserMapper.selectByPrimaryKey(swBlogUser.getUserId());
         if (userFromDB != null && userFromDB.getUserStatus().intValue() == 0) {
@@ -115,6 +149,14 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Override
     public SWBlogUser getUserById(Long userId) {
         return swBlogUserMapper.selectByPrimaryKey(userId);
+    }
+
+    @Override
+    public List<SWBlogUser> getUsersByIds(List<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return swBlogUserMapper.selectByPrimaryKeys(userIds);
     }
 
     @Override

@@ -20,9 +20,7 @@ import javax.servlet.http.HttpServletResponse;
 /**
  * SW-Blog系统身份验证拦截器
  *
- * @author 13
- * @qq交流群 719099151
- * @email 2449207463@qq.com
+ * @author aeon20071
  * @link https://github.com/aeon20071/SW-Blog
  */
 @Component

@@ -23,7 +23,13 @@ public interface SWBlogUserService {
 
     Boolean updateUserHeadImg(SWBlogUser swBlogUser, HttpSession httpSession);
 
+    /** 更新邮件通知开关（v3.4.0）。 */
+    Boolean updateEmailNotify(SWBlogUser user, HttpSession httpSession);
+
     SWBlogUser getUserById(Long userId);
+
+    /** 批量按 id 查询用户（v3.4.0 关注列表用）。 */
+    List<SWBlogUser> getUsersByIds(List<Long> userIds);
 
     Boolean updatePassword(Long userId, String originalPassword, String newPassword);
 

@@ -11,6 +11,8 @@
     <result column="comment_id" jdbcType="BIGINT" property="commentId" />
     <result column="content" jdbcType="VARCHAR" property="content" />
     <result column="read_status" jdbcType="TINYINT" property="readStatus" />
+    <result column="archived" jdbcType="TINYINT" property="archived" />
+    <result column="email_sent" jdbcType="TINYINT" property="emailSent" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="sender_nick_name" jdbcType="VARCHAR" property="senderNickName" />
     <result column="sender_head_img_url" jdbcType="VARCHAR" property="senderHeadImgUrl" />
@@ -26,12 +28,26 @@
 
   <select id="countUnread" resultType="java.lang.Long">
     select count(1) from tb_sw_blog_notification
-    where receiver_id = #{receiverId} and read_status = 0
+    where receiver_id = #{receiverId} and read_status = 0 and ifnull(archived, 0) = 0
   </select>
 
   <select id="listForReceiver" resultMap="BaseResultMap">
     select n.notification_id, n.receiver_id, n.sender_id, n.type, n.post_id, n.comment_id,
-           n.content, n.read_status, n.create_time,
+           n.content, n.read_status, ifnull(n.archived,0) as archived, ifnull(n.email_sent,0) as email_sent, n.create_time,
+           u.nick_name as sender_nick_name,
+           u.head_img_url as sender_head_img_url,
+           p.post_title as post_title
+    from tb_sw_blog_notification n
+    left join tb_sw_blog_user u on n.sender_id = u.user_id
+    left join tb_sw_blog_post p on n.post_id = p.post_id
+    where n.receiver_id = #{receiverId} and ifnull(n.archived,0) = 0
+    order by n.create_time desc, n.notification_id desc
+    limit #{limit}
+  </select>
+
+  <select id="pageForReceiver" resultMap="BaseResultMap">
+    select n.notification_id, n.receiver_id, n.sender_id, n.type, n.post_id, n.comment_id,
+           n.content, n.read_status, ifnull(n.archived,0) as archived, ifnull(n.email_sent,0) as email_sent, n.create_time,
            u.nick_name as sender_nick_name,
            u.head_img_url as sender_head_img_url,
            p.post_title as post_title
@@ -39,8 +55,19 @@
     left join tb_sw_blog_user u on n.sender_id = u.user_id
     left join tb_sw_blog_post p on n.post_id = p.post_id
     where n.receiver_id = #{receiverId}
+    <if test="archived != null">
+      and ifnull(n.archived,0) = #{archived}
+    </if>
     order by n.create_time desc, n.notification_id desc
-    limit #{limit}
+    limit #{offset}, #{limit}
+  </select>
+
+  <select id="countForReceiver" resultType="int">
+    select count(1) from tb_sw_blog_notification
+    where receiver_id = #{receiverId}
+    <if test="archived != null">
+      and ifnull(archived,0) = #{archived}
+    </if>
   </select>
 
   <update id="markAllRead">
@@ -53,5 +80,25 @@
     update tb_sw_blog_notification
     set read_status = 1
     where notification_id = #{notificationId} and receiver_id = #{receiverId}
+  </update>
+
+  <update id="setArchived">
+    update tb_sw_blog_notification
+    set archived = #{archived}
+    where notification_id = #{notificationId} and receiver_id = #{receiverId}
+  </update>
+
+  <delete id="deleteOne">
+    delete from tb_sw_blog_notification
+    where notification_id = #{notificationId} and receiver_id = #{receiverId}
+  </delete>
+
+  <delete id="deleteArchived">
+    delete from tb_sw_blog_notification
+    where receiver_id = #{receiverId} and ifnull(archived,0) = 1
+  </delete>
+
+  <update id="markEmailSent">
+    update tb_sw_blog_notification set email_sent = 1 where notification_id = #{notificationId}
   </update>
 </mapper>

@@ -1,7 +1,10 @@
 package com.sw.blog.service.impl;
 
+import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogReactionMapper;
+import com.sw.blog.entity.SWBlogPost;
 import com.sw.blog.entity.SWBlogReaction;
+import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogReactionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,12 @@ public class SWBlogReactionServiceImpl implements SWBlogReactionService {
 
     @Autowired
     private SWBlogReactionMapper reactionMapper;
+
+    @Autowired
+    private SWBlogPostMapper postMapper;
+
+    @Autowired
+    private SWBlogPointsService pointsService;
 
     @Override
     public String resolveType(String targetType) {
@@ -49,6 +58,14 @@ public class SWBlogReactionServiceImpl implements SWBlogReactionService {
             record.setUserId(userId);
             reactionMapper.insert(record);
             liked = true;
+            // v3.4.0 文章被点赞给作者 +2 积分（取消点赞不扣，避免刷分/反复横跳）
+            if (POST_LIKE.equals(type)) {
+                SWBlogPost post = postMapper.selectByPrimaryKey(targetId);
+                if (post != null && post.getPublishUserId() != null
+                        && !post.getPublishUserId().equals(userId)) {
+                    pointsService.addPoints(post.getPublishUserId(), SWBlogPointsService.POINTS_LIKED);
+                }
+            }
         }
         Map<String, Object> data = new HashMap<>();
         data.put("liked", liked);

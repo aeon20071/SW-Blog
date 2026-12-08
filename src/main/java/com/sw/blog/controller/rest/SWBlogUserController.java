@@ -45,6 +45,12 @@ public class SWBlogUserController {
     @Resource
     private LoginAttemptGuard loginAttemptGuard;
 
+    @Resource
+    private com.sw.blog.service.SWBlogFollowService followService;
+
+    @Resource
+    private com.sw.blog.service.SWBlogPointsService pointsService;
+
     @GetMapping({"/login", "/login.html"})
     public String loginPage(HttpServletRequest request,
                             @RequestParam(value = "redirect", required = false) String redirect,
@@ -83,6 +89,17 @@ public class SWBlogUserController {
 
         //近期回复的内容
         List<RecentCommentListEntity> recentCommentList = swBlogPostCommentService.getRecentCommentListByUserId(userId);
+
+        // v3.4.0 社区能力：关注关系 / 积分等级 / 勋章
+        SWBlogUser viewer = (SWBlogUser) request.getSession().getAttribute(Constants.USER_SESSION_KEY);
+        request.setAttribute("followingCount", followService.countFollowing(userId));
+        request.setAttribute("followerCount", followService.countFollowers(userId));
+        request.setAttribute("isFollowing", viewer != null && followService.isFollowing(viewer.getUserId(), userId));
+        request.setAttribute("isSelf", viewer != null && userId.equals(viewer.getUserId()));
+        request.setAttribute("viewerPoints", viewer == null ? 0 : (viewer.getUserPoints() == null ? 0 : viewer.getUserPoints()));
+        request.setAttribute("userBadges", pointsService.listBadges(userId));
+        // v3.4.0 每日积分与勋章结算（页面访问时补齐，不影响正常浏览）
+        pointsService.checkAndGrantBadges(userId);
 
         request.setAttribute("swBlogUser", swBlogUser);
         request.setAttribute("recentPostList", recentPostList);
@@ -162,6 +179,25 @@ public class SWBlogUserController {
             Result result = ResultGenerator.genFailResult("修改失败");
             return result;
         }
+    }
+
+    /** v3.4.0 邮件通知开关：只有站长开启站点邮件兜底后才会真正发信。 */
+    @PostMapping("/updateEmailNotify")
+    @ResponseBody
+    public Result updateEmailNotify(@RequestParam("emailNotify") int emailNotify, HttpSession httpSession) {
+        SWBlogUser user = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
+        if (user == null) {
+            return ResultGenerator.genFailResult("请先登录");
+        }
+        SWBlogUser fresh = swBlogUserService.getUserById(user.getUserId());
+        if (fresh == null) {
+            return ResultGenerator.genFailResult("用户不存在");
+        }
+        fresh.setEmailNotify((byte) (emailNotify == 1 ? 1 : 0));
+        if (swBlogUserService.updateEmailNotify(fresh, httpSession)) {
+            return ResultGenerator.genSuccessResult();
+        }
+        return ResultGenerator.genFailResult("修改失败");
     }
 
     @PostMapping("/updateHeadImg")

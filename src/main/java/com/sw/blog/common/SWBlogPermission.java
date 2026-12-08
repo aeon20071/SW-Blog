@@ -29,6 +29,8 @@ public final class SWBlogPermission {
     public static final String AUDIT_VIEW = "audit.view";
     /** 站点设置（仅站长，保留权限点供后续扩展） */
     public static final String SITE_SETTINGS = "site.settings";
+    /** 数据备份与恢复（仅站长，v3.4.0 P2） */
+    public static final String DATA_BACKUP = "data.backup";
 
     private SWBlogPermission() {
     }

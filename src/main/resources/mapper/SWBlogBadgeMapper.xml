@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogBadgeMapper">
+
+  <resultMap id="BadgeResultMap" type="com.sw.blog.entity.SWBlogBadge">
+    <id column="badge_id" jdbcType="INTEGER" property="badgeId" />
+    <result column="badge_code" jdbcType="VARCHAR" property="badgeCode" />
+    <result column="badge_name" jdbcType="VARCHAR" property="badgeName" />
+    <result column="badge_desc" jdbcType="VARCHAR" property="badgeDesc" />
+    <result column="badge_icon" jdbcType="VARCHAR" property="badgeIcon" />
+    <result column="badge_color" jdbcType="VARCHAR" property="badgeColor" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+
+  <resultMap id="UserBadgeResultMap" type="com.sw.blog.entity.SWBlogUserBadge">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="badge_id" jdbcType="INTEGER" property="badgeId" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="badge_code" jdbcType="VARCHAR" property="badgeCode" />
+    <result column="badge_name" jdbcType="VARCHAR" property="badgeName" />
+    <result column="badge_desc" jdbcType="VARCHAR" property="badgeDesc" />
+    <result column="badge_icon" jdbcType="VARCHAR" property="badgeIcon" />
+    <result column="badge_color" jdbcType="VARCHAR" property="badgeColor" />
+  </resultMap>
+
+  <select id="listAll" resultMap="BadgeResultMap">
+    select badge_id, badge_code, badge_name, badge_desc, badge_icon, badge_color, create_time
+    from tb_sw_blog_badge
+    order by badge_id
+  </select>
+
+  <select id="selectByCode" resultMap="BadgeResultMap">
+    select badge_id, badge_code, badge_name, badge_desc, badge_icon, badge_color, create_time
+    from tb_sw_blog_badge where badge_code = #{badgeCode}
+  </select>
+
+  <insert id="grant">
+    insert ignore into tb_sw_blog_user_badge (user_id, badge_id, create_time)
+    select #{userId}, b.badge_id, now()
+    from tb_sw_blog_badge b
+    where b.badge_code = #{badgeCode}
+  </insert>
+
+  <resultMap id="StatsResultMap" type="com.sw.blog.entity.SWBlogCommunityStats">
+    <id column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="post_count" jdbcType="INTEGER" property="postCount" />
+    <result column="comment_count" jdbcType="INTEGER" property="commentCount" />
+    <result column="follower_count" jdbcType="BIGINT" property="followerCount" />
+    <result column="points" jdbcType="INTEGER" property="points" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+
+  <select id="selectCommunityStats" resultMap="StatsResultMap">
+    select u.user_id, u.user_points as points, u.create_time,
+           (select count(1) from tb_sw_blog_post p
+             where p.publish_user_id = u.user_id and ifnull(p.post_status,1) = 1) as post_count,
+           (select count(1) from tb_post_comment c
+             where c.comment_user_id = u.user_id and ifnull(c.is_deleted,0) = 0 and ifnull(c.comment_status,1) = 1) as comment_count,
+           (select count(1) from tb_sw_blog_follow f where f.following_id = u.user_id) as follower_count
+    from tb_sw_blog_user u
+    where u.user_id = #{userId} and ifnull(u.deleted,0) = 0
+  </select>
+
+  <update id="addPoints">
+    update tb_sw_blog_user
+    set user_points = greatest(0, ifnull(user_points, 0) + #{delta})
+    where user_id = #{userId} and ifnull(deleted, 0) = 0
+  </update>
+
+  <select id="listByUser" resultMap="UserBadgeResultMap">
+    select ub.id, ub.user_id, ub.badge_id, ub.create_time,
+           b.badge_code, b.badge_name, b.badge_desc, b.badge_icon, b.badge_color
+    from tb_sw_blog_user_badge ub
+    join tb_sw_blog_badge b on ub.badge_id = b.badge_id
+    where ub.user_id = #{userId}
+    order by ub.create_time desc, ub.id desc
+  </select>
+</mapper>

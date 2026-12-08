@@ -2629,3 +2629,33 @@ html.md3-theme-changing, html.md3-theme-changing * {
     .md3-hero-title { margin-bottom: 12px; }
     .md3-hero-sub { margin-bottom: 16px; }
 }
+
+/* 19. v3.4.0 P2 社区：等级 / 勋章 / 关注按钮 */
+.md3-profile-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.md3-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border: 1px solid var(--md-primary); border-radius: 999px;
+    font-size: 12px; line-height: 1.4; background: var(--md-surface-container-low);
+}
+.md3-badge b { font-size: 15px; line-height: 1; }
+#followBtn.md3-filled-button.is-following {
+    background: var(--md-surface-container-highest);
+    color: var(--md-on-surface);
+}
+
+/* 19.1 v3.4.0 P2 通知治理：归档 / 分页 / 删除 */
+.md3-notice-tabs { display: flex; gap: 6px; }
+.md3-notice-tab, .md3-notice-clear, .md3-notice-more {
+    border: 0; background: transparent; color: var(--md-on-surface-variant);
+    font: var(--md-type-label-sm); padding: 4px 8px; border-radius: 999px; cursor: pointer;
+}
+.md3-notice-tab.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.md3-notice-tab:hover, .md3-notice-clear:hover, .md3-notice-more:hover { background: var(--md-state-hover); }
+.md3-notice-more { display: block; margin: 8px auto; color: var(--md-primary); }
+.md3-notice-ops { display: inline-flex; gap: 4px; margin-left: auto; }
+.md3-notice-op {
+    border: 0; background: transparent; color: var(--md-primary);
+    font: var(--md-type-label-sm); cursor: pointer; padding: 2px 4px; border-radius: 4px;
+}
+.md3-notice-op:hover { background: var(--md-state-hover); }
+.md3-notice-op.is-danger { color: var(--md-error); }

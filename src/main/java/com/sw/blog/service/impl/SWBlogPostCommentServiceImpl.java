@@ -5,6 +5,7 @@ import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
 import com.sw.blog.service.SWBlogNotificationService;
+import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.util.BeanUtil;
@@ -41,6 +42,9 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
     @Autowired
     private SWBlogSiteConfigService siteConfigService;
 
+    @Autowired
+    private SWBlogPointsService pointsService;
+
     @Override
     @Transactional
     public Boolean addPostComment(SWBlogPostComment postComment) {
@@ -69,6 +73,8 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
         if (ok && !audit) {
             // 待审评论不触发通知，审核通过后再通知
             sendCommentNotification(swBlogPost, swBlogUser, postComment);
+            // v3.4.0 通过的评论 +5 积分
+            pointsService.addPoints(postComment.getCommentUserId(), SWBlogPointsService.POINTS_COMMENT);
         }
         return ok;
     }
@@ -262,7 +268,15 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
 
     @Override
     public boolean updateCommentStatus(Long commentId, Byte status) {
-        return swBlogPostCommentMapper.updateCommentStatus(commentId, status) > 0;
+        SWBlogPostComment old = swBlogPostCommentMapper.selectByPrimaryKey(commentId);
+        boolean ok = swBlogPostCommentMapper.updateCommentStatus(commentId, status) > 0;
+        // v3.4.0 待审(0) → 通过(1) 补发评论积分
+        if (ok && old != null && status != null && status == 1
+                && old.getCommentStatus() != null && old.getCommentStatus() == 0
+                && old.getCommentUserId() != null) {
+            pointsService.addPoints(old.getCommentUserId(), SWBlogPointsService.POINTS_COMMENT);
+        }
+        return ok;
     }
 
     @Override

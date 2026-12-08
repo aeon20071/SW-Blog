@@ -28,6 +28,12 @@ public class SWBlogNotification {
     /** 是否已读：0-未读 1-已读 */
     private Integer readStatus;
 
+    /** 归档标记（v3.4.0）：0-正常 1-已归档，不计未读 */
+    private Integer archived;
+
+    /** 是否已邮件兜底（v3.4.0）：0-否 1-是 */
+    private Integer emailSent;
+
     private Date createTime;
 
     /* ---- 关联展示字段（非表字段） ---- */
@@ -98,6 +104,11 @@ public class SWBlogNotification {
     public void setReadStatus(Integer readStatus) {
         this.readStatus = readStatus;
     }
+
+    public Integer getArchived() { return archived; }
+    public void setArchived(Integer archived) { this.archived = archived; }
+    public Integer getEmailSent() { return emailSent; }
+    public void setEmailSent(Integer emailSent) { this.emailSent = emailSent; }
 
     public Date getCreateTime() {
         return createTime;

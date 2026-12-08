@@ -476,3 +476,8 @@ html, body.admin-body {
     .admin-content { padding: 14px; }
     .admin-card { padding: 16px; }
 }
+
+/* v3.4.0 P2 操作结果提示 */
+.admin-notice { padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font: var(--md-type-body-md); }
+.admin-notice.is-success { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.admin-notice.is-danger { background: var(--md-error-container); color: var(--md-on-error-container); }
