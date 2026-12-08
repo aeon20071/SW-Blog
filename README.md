@@ -28,7 +28,8 @@ This is a Java web blog for a university software association, adapted from an o
 - **文章详情**：展示阅读量、作者、发布时间与正文；支持收藏、点赞（再次点击取消）、分享（复制文章链接并累计分享数），操作反馈由 M3 snackbar 给出。
 - **评论体系**：评论支持点赞（可取消）与回复；回复对象以昵称 chip 单独展示，不污染评论正文；未登录时点赞 / 分享 / 评论会提示先登录。
 - **站内通知**：文章审核通过、帖子被评论、评论被回复时通知对应会员；顶栏铃铛带未读红点，M3 下拉面板展示通知来源、摘要与所属文章，点击跳转对应帖子 / 评论锚点，支持单条已读与一键全部已读。
-- **用户体系**：邮箱注册 / 登录、图形验证码、30 天「记住我」、个人主页、用户中心（我的帖子 / 我的收藏）、资料与头像修改、密码修改。
+- **用户体系**：邮箱注册 / 登录、图形验证码、30 天「记住我」、个人主页、用户中心（我的帖子 / 我的收藏）、资料与头像修改、密码修改；密码用 PBKDF2 加盐存储，登录失败 5 次锁定 15 分钟（v3.1.0）。
+- **内容安全**：富文本正文入库前按白名单清洗，剥离 `script`、`onerror`、`javascript:` 等危险内容，保留安全排版标签与站内图片（v3.1.0）。
 - **侧边栏**：协会公告、本周热议、常用资源三类卡片，样式与间距统一。
 - **错误页**：400 / 404 / 5xx 统一错误页，跟随站点主题。
 
@@ -37,9 +38,10 @@ This is a Java web blog for a university software association, adapted from an o
 - **站点概览**：注册会员、文章总数、评论总数、待审核文章四张统计卡片。
 - **文章审核**：文章通过 / 驳回、一键通过全部待审文章。
 - **公告管理**：首页公告的发布与删除。
-- **会员管理**：会员搜索、禁言 / 解禁、封禁 / 解封、删除会员、分配角色；等级严格低于自己的账号才可操作，同级与更高等级受保护。
+- **会员管理**：会员搜索、禁言 / 解禁、封禁 / 解封、删除会员、分配角色；等级严格低于自己的账号才可操作，同级与更高等级受保护。删除改为软删除，账号不可登录但帖子、评论、收藏数据保留（v3.1.0）。
 - **统一账号与五级权限**：前后台共用同一账号，`user_role` 0=会员、1=认证作者、2=编辑、3=管理员、4=站长，连同未登录游客构成六级访问层。编辑及以上可进后台，管理员及以上可管会员与查看审计，站长独有授予管理级角色的权限。
 - **操作审计**：文章审核、公告增删、会员状态变更、角色分配与删除账号写入 `tb_sw_blog_audit_log`，后台「操作审计」页展示最近 100 条记录（管理员及以上）。
+- **写操作防护**：后台审核 / 公告 / 会员 / 角色变更全部改为 POST，并校验会话 CSRF 令牌；会话与「记住我」cookie 均带 `SameSite=Lax`（v3.1.0）。
 
 ### 2.3 外观与主题 Appearance
 
@@ -59,8 +61,9 @@ This is a Java web blog for a university software association, adapted from an o
    ▼
 拦截器链 Interceptor Chain
    ├─ SWBlogAutoLoginInterceptor    「记住我」cookie 恢复 session
+   ├─ SWBlogCsrfInterceptor         后台 GET 签发令牌 / POST 校验令牌（v3.1.0）
    ├─ SWBlogAdminInterceptor        后台分级鉴权（/admin/**，按权限点校验）
-   └─ SWBlogLoginInterceptor        前台登录态校验
+   └─ SWBlogLoginInterceptor        前台登录态校验（含封禁 / 软删除即时失效）
    ▼
 Controller  ── 页面路由 / REST 接口 / 统一 Result 返回
    ▼
@@ -79,13 +82,14 @@ MySQL 8  ──  sw_blog_db
 | 包 / 目录 | 职责 |
 | --- | --- |
 | `com.sw.blog.config` | MVC 配置、拦截器注册、静态资源映射 |
-| `com.sw.blog.interceptor` | 后台鉴权、自动登录、前台登录三类拦截器 |
+| `com.sw.blog.interceptor` | 自动登录、CSRF、后台鉴权、前台登录四类拦截器 |
 | `com.sw.blog.controller` | 页面控制器与 REST 控制器（`common` / `rest` 子包） |
 | `com.sw.blog.service` · `service.impl` | 业务接口与实现 |
 | `com.sw.blog.dao` | MyBatis Mapper 接口 |
 | `com.sw.blog.entity` | 实体与列表视图对象 |
-| `com.sw.blog.util` | MD5、分页、记住我令牌、结果封装等工具类 |
+| `com.sw.blog.util` | 分页、记住我令牌、结果封装、正文白名单清洗、PBKDF2 密码摘要、登录限流等工具类 |
 | `com.sw.blog.common` | 常量、返回枚举 |
+| `com.sw.blog.advice` | 全局异常处理（405 等方法不支持直接返回正确状态码） |
 | `resources/templates` | 前台、后台、错误页模板与公共片段 |
 | `resources/static` | CSS / JS / 字体 / 图片 / Layui |
 | `resources/mapper` | MyBatis Mapper XML |
@@ -96,7 +100,7 @@ MySQL 8  ──  sw_blog_db
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
-| `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台各级角色） | `user_id`、`login_name`、`password_md5`、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`（0 正常 / 1 禁言 / 2 封禁）、`user_role`（0 会员 / 1 认证作者 / 2 编辑 / 3 管理员 / 4 站长）、`last_login_time` |
+| `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台各级角色） | `user_id`、`login_name`、`password_md5`（varchar(128)：兼容旧 MD5，新账号为 PBKDF2 摘要）、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`（0 正常 / 1 禁言 / 2 封禁）、`user_role`（0 会员 / 1 认证作者 / 2 编辑 / 3 管理员 / 4 站长）、`deleted`（0 正常 / 1 软删除）、`last_login_time` |
 | `tb_sw_blog_post` | 帖子 | `post_id`、`publish_user_id`、`post_title`、`post_content`、`post_category_id`、`post_category_name`（冗余）、`post_status`（0 待审 / 1 通过 / 2 驳回）、`post_views`、`post_comments`、`post_collects` |
 | `tb_post_category` | 文章分类 | `category_id`、`category_name`、`category_rank`、`is_deleted` |
 | `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`is_deleted` |
@@ -117,7 +121,8 @@ MySQL 8  ──  sw_blog_db
 **登录与记住我**
 
 - 登录成功后用户对象写入 `HttpSession`；勾选「记住我」时下发 `HttpOnly` cookie `swBlogRemember`，有效期 30 天。
-- 令牌格式为 `userId:expiresAtMillis:HmacSHA256(payload)`，HMAC 密钥由服务端常量与用户密码 MD5 共同组成；修改密码后旧令牌立即失效。
+- 令牌格式为 `userId:expiresAtMillis:HmacSHA256(payload)`，HMAC 密钥由服务端常量与用户密码摘要共同组成；修改密码后旧令牌立即失效。
+- 密码摘要从 v3.1.0 起改为 `PBKDF2WithHmacSHA256` + 每账号 16 字节随机盐 + 12 万次迭代，旧 32 位 MD5 账号首次登录成功即透明升级，无需用户改密。
 - `SWBlogAutoLoginInterceptor` 注册在前台登录校验之前：session 失效但 cookie 有效时，按 userId 查库、校验签名与有效期并恢复 session；令牌过期、伪造或账号封禁时清除 cookie。
 
 **账号分级与权限点（v3.0.0）**
@@ -131,6 +136,13 @@ MySQL 8  ──  sw_blog_db
 - 三条硬规则：注册一律最低级会员；禁止管理等级大于或等于自己的账号（不允许操作自己）；角色变更写审计且立即生效（拦截器每次查库，旧会话角色不会越权）。
 - `user_status` 拆为 0 正常 / 1 禁言 / 2 封禁：禁言只禁发帖评论等写入，封禁直接禁止登录且自动登录令牌失效。
 - 后台入口 `/admin/toAdmin` 做同样分流；旧 `/admin/login` 地址重定向到入口。后台「退出」即全站退出（`/logout`，同时清除记住我 cookie）。
+
+**安全加固（v3.1.0）**
+
+- **正文 XSS**：`HtmlSanitizer` 基于 Jsoup 白名单在发帖 / 编辑入库前清洗，并在详情页渲染前二次清洗；历史内容也按当前白名单过滤，`th:utext` 只输出安全 HTML。
+- **CSRF 与写操作**：后台审核、一键通过、公告增删、会员状态 / 角色变更、删除会员全部改为 POST；`SWBlogCsrfInterceptor` 在 GET 页面签发会话令牌，写操作必须回传 `_csrf` 参数或 `X-CSRF-Token` 头；会话与「记住我」cookie 均加 `SameSite=Lax`，GET 写操作返回 405。
+- **软删除**：会员删除改为 `deleted=1` 并置封禁状态，登录 / 自动登录 / 后台列表均排除已删账号，但其帖子、评论、收藏与通知保留，详情页仍可展示作者信息；重复删除与对已删账号改角色 / 状态均被拒绝。
+- **密码与限流**：`PasswordUtil` 用 PBKDF2 加盐，兼容旧 MD5 登录并透明升级；`LoginAttemptGuard` 对同一账号 + IP 10 分钟内 5 次失败锁定 15 分钟，验证码无法靠刷新绕过限流。会话期间被封禁或软删除的账号立即失效。
 
 **互动计数**
 
@@ -272,7 +284,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 8 张表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）。三个脚本均可重复执行。
+2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 9 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）。四个脚本均可重复执行。
 3. 构建并运行：
 
    ```bash
@@ -314,6 +326,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v3.sql` | 旧库到新表结构的迁移脚本（完整复制数据、旧库保留、可重复执行） |
 | `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、删除独立管理员表（可重复执行） |
 | `SW-SQL-upgrade-v5.sql` | 权限分级升级：审计 / 迁移标记表、角色映射、演示角色分配（可重复执行） |
+| `SW-SQL-upgrade-v6.sql` | 安全修复升级：密码摘要列扩至 varchar(128)、新增 `deleted` 软删除标记（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -502,6 +515,15 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 新增 `tb_sw_blog_audit_log` 与后台「操作审计」页，记录审核、公告增删、状态变更、角色分配与删除会员（最近 100 条，管理员及以上可见）。
 - 新增 `SW-SQL-upgrade-v5.sql`（幂等迁移旧管理员与演示角色），`SW-SQL.sql` 同步为 9 张业务表；README 功能、架构、数据库与演示账号说明同步更新。
 - 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；五级账号后台路由 **25/25** 通过，分级业务（越权拦截、角色分配、禁言 / 封禁、审计）**12/12** 通过；作者发帖 `post_status=1`、会员发帖 `post_status=0` 实测正确，测试数据已清理。
+
+### v3.1.0 · P0 安全与数据正确性修复（2026-12-08）
+
+- **存储型 XSS**：新增 `HtmlSanitizer`（Jsoup 白名单），发帖 / 编辑入库前清洗、详情页渲染前二次清洗；实测 `<script>`、`onerror`、`javascript:` 全部剥离，`<strong>` 与 `/upload/**` 站内图片正常保留。
+- **CSRF 与 GET 写操作**：后台审核 / 一键通过 / 公告增删 / 会员状态与角色变更 / 删除会员统一改 POST；新增 `SWBlogCsrfInterceptor` 会话令牌校验、表单隐藏域、`SameSite=Lax`；GET 写操作返回 405（新增全局异常处理）。
+- **软删除**：`tb_sw_blog_user` 新增 `deleted` 标记，`deluser` 不再物理删除；登录 / 自动登录 / 后台列表排除已删账号，其帖子、评论、收藏数据保留；会话期间被封禁或软删除立即失效。
+- **密码与限流**：新增 `PasswordUtil`（PBKDF2WithHmacSHA256 + 16 字节随机盐 + 12 万次迭代），旧 MD5 登录成功透明升级；新增 `LoginAttemptGuard`，同一账号 + IP 10 分钟内失败 5 次锁定 15 分钟。
+- 新增幂等 `SW-SQL-upgrade-v6.sql`，`SW-SQL.sql` 同步扩列与软删除字段；README 功能、架构、数据库、关键机制与快速开始说明同步更新。
+- 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；XSS 清洗、CSRF / 405、软删除、密码升级与失败限流全部实测通过（一条测试断言误把 PBKDF2 摘要长度写成 >80，实际 80 字符，已用 JDK 单独复核摘要格式与正确 / 错误密码校验均符合预期）；v3.0 权限路由回归 25/25、会话内 CSRF 复测 3/3，关键页面全部 200；测试数据已清理。
 
 ## 8. 许可证 License
 

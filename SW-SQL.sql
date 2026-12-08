@@ -2,7 +2,7 @@
  SW-Blog 初始化脚本 · 信息学院软件协会官方博客
  数据按「大学软件协会」定位重制：协会公告 / 技术分享 / 活动回顾 / 学习资源 / 问答讨论 / 项目展示 / 招新纳新
  时间统一用 DATE_SUB(NOW(), INTERVAL n HOUR) 生成，保证任意时间导入后「本周热议」「周榜」都有内容。
- 账号密码（v3.0.0 权限分级）：前后台共用 tb_sw_blog_user，密码统一 123456（MD5）；
+ 账号密码（v3.1.0 安全修复）：前后台共用 tb_sw_blog_user，密码统一 123456（首次登录自动升级为 PBKDF2 加盐摘要）；
  角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长（未登录游客为第六级访问层）。
  swa 为站长，president 为管理员，teacher 为编辑，zhou 为认证作者，其余为会员。
 */
@@ -40,7 +40,7 @@ DROP TABLE IF EXISTS `tb_sw_blog_user`;
 CREATE TABLE `tb_sw_blog_user` (
   `user_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '用户主键id',
   `login_name` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '登陆名称(默认为邮箱号码)',
-  `password_md5` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT 'MD5加密后的密码',
+  `password_md5` varchar(128) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '密码摘要：旧32位MD5兼容，新PBKDF2带随机盐',
   `nick_name` varchar(8) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '昵称',
   `head_img_url` varchar(128) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '头像',
   `gender` varchar(4) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '性别',
@@ -48,6 +48,7 @@ CREATE TABLE `tb_sw_blog_user` (
   `introduce` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '个人简介',
   `user_status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '用户状态 0=正常 1=禁言 2=封禁',
   `user_role` tinyint(1) NOT NULL DEFAULT '0' COMMENT '账号角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长',
+  `deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '软删除标记 0=正常 1=已删除（保留关联数据）',
   `last_login_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最新登录时间',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
   PRIMARY KEY (`user_id`) USING BTREE

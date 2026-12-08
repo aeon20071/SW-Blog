@@ -9,7 +9,7 @@ import com.sw.blog.service.SWBlogPostCollectService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.service.SWBlogPostService;
 import com.sw.blog.service.SWBlogUserService;
-import com.sw.blog.util.MD5Util;
+import com.sw.blog.util.LoginAttemptGuard;
 import com.sw.blog.util.PatternUtil;
 import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
@@ -41,6 +41,9 @@ public class SWBlogUserController {
 
     @Resource
     private SWBlogPostCommentService swBlogPostCommentService;
+
+    @Resource
+    private LoginAttemptGuard loginAttemptGuard;
 
     @GetMapping({"/login", "/login.html"})
     public String loginPage(HttpServletRequest request,
@@ -248,27 +251,22 @@ public class SWBlogUserController {
                         @RequestParam("verifyCode") String verifyCode,
                         @RequestParam("password") String password,
                         @RequestParam(value = "rememberMe", required = false) String rememberMe,
+                        HttpServletRequest request,
                         HttpSession httpSession,
                         HttpServletResponse response) {
-        if (!StringUtils.hasLength(loginName)) {
-            return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_NAME_NULL.getResult());
+        String guardKey = (loginName == null ? "" : loginName.trim().toLowerCase())
+                + "|" + ipOf(request);
+        if (loginAttemptGuard.isLocked(guardKey)) {
+            return ResultGenerator.genFailResult("登录失败次数过多，请 " + loginAttemptGuard.remainingSeconds(guardKey) + " 秒后重试");
         }
-        if (!PatternUtil.isEmail(loginName)) {
-            return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_NAME_NOT_EMAIL.getResult());
+        String invalid = validateLoginParams(loginName, verifyCode, password, httpSession);
+        if (invalid != null) {
+            loginAttemptGuard.recordFailure(guardKey);
+            return ResultGenerator.genFailResult(invalid);
         }
-        if (!StringUtils.hasLength(password)) {
-            return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_PASSWORD_NULL.getResult());
-        }
-        if (!StringUtils.hasLength(verifyCode)) {
-            return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_NULL.getResult());
-        }
-        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
-        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
-            return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
-        }
-        String loginResult = swBlogUserService.login(loginName, MD5Util.MD5Encode(password, "UTF-8"), httpSession);
-        //登录成功
+        String loginResult = swBlogUserService.login(loginName, password, httpSession);
         if (ServiceResultEnum.SUCCESS.getResult().equals(loginResult)) {
+            loginAttemptGuard.clear(guardKey);
             httpSession.removeAttribute(Constants.VERIFY_CODE_KEY);//删除session中的验证码
             // v1.8.0 登录记忆：勾选后签发 30 天有效、绑定密码摘要的签名令牌
             if ("1".equals(rememberMe) || "on".equalsIgnoreCase(rememberMe)
@@ -282,24 +280,47 @@ public class SWBlogUserController {
             }
             return ResultGenerator.genSuccessResult();
         }
-        //登录失败
+        loginAttemptGuard.recordFailure(guardKey);
         return ResultGenerator.genFailResult(loginResult);
     }
 
+    private String validateLoginParams(String loginName, String verifyCode, String password, HttpSession httpSession) {
+        if (!StringUtils.hasLength(loginName)) {
+            return ServiceResultEnum.LOGIN_NAME_NULL.getResult();
+        }
+        if (!PatternUtil.isEmail(loginName)) {
+            return ServiceResultEnum.LOGIN_NAME_NOT_EMAIL.getResult();
+        }
+        if (!StringUtils.hasLength(password)) {
+            return ServiceResultEnum.LOGIN_PASSWORD_NULL.getResult();
+        }
+        if (!StringUtils.hasLength(verifyCode)) {
+            return ServiceResultEnum.LOGIN_VERIFY_CODE_NULL.getResult();
+        }
+        Object savedCode = httpSession.getAttribute(Constants.VERIFY_CODE_KEY);
+        if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
+            return ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult();
+        }
+        return null;
+    }
+
+    private String ipOf(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty()) {
+            ip = request.getRemoteAddr();
+        }
+        return ip.length() > 60 ? ip.substring(0, 60) : ip;
+    }
+
     private void writeRememberCookie(HttpServletResponse response, SWBlogUser user) {
-        Cookie cookie = new Cookie(Constants.REMEMBER_ME_COOKIE,
-                RememberMeUtil.create(user.getUserId(), user.getPasswordMd5()));
-        cookie.setMaxAge(RememberMeUtil.COOKIE_MAX_AGE);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        response.addCookie(cookie);
+        // Servlet 4 的 Cookie 不支持 setAttribute，直接写 Set-Cookie 以带上 SameSite
+        String value = RememberMeUtil.create(user.getUserId(), user.getPasswordMd5());
+        response.addHeader("Set-Cookie", Constants.REMEMBER_ME_COOKIE + "=" + value
+                + "; Path=/; Max-Age=" + RememberMeUtil.COOKIE_MAX_AGE + "; HttpOnly; SameSite=Lax");
     }
 
     private void clearRememberCookie(HttpServletResponse response) {
-        Cookie cookie = new Cookie(Constants.REMEMBER_ME_COOKIE, "");
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        response.addCookie(cookie);
+        response.addHeader("Set-Cookie", Constants.REMEMBER_ME_COOKIE + "="
+                + "; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
     }
 }

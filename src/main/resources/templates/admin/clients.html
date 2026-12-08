@@ -85,6 +85,7 @@
                             <div>
                                 <span>分配角色</span>
                                 <form method="post" th:action="@{'/admin/changeUserRole/'+${checkuser.getUserId()}}" style="display:flex;gap:8px;align-items:center">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
                                     <select name="userRole" class="admin-field" style="padding:6px 10px">
                                         <option th:each="role : ${assignableRoles}"
                                                 th:value="${role.code}"
@@ -96,20 +97,28 @@
                             </div>
                         </div>
                         <div class="admin-row-actions">
-                            <a class="admin-btn is-tonal"
-                               th:href="@{'/admin/changeUserState/'+${checkuser.getUserId()}}"
-                               th:if="${checkuser.getUserStatus()==0 or checkuser.getUserStatus()==1}"
-                               th:text="${checkuser.getUserStatus()==0 ? '禁言该会员' : '解除禁言'}">禁言</a>
-                            <a class="admin-btn is-danger"
-                               th:href="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/2'}"
-                               th:if="${checkuser.getUserStatus()!=2}"
-                               onclick="return confirm('封禁后该账号无法登录，确定继续吗？')">封禁账号</a>
-                            <a class="admin-btn is-outline"
-                               th:href="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/0'}"
-                               th:if="${checkuser.getUserStatus()==2}">解除封禁</a>
-                            <a class="admin-btn is-danger"
-                               th:href="@{'/admin/deluser/'+${checkuser.getUserId()}}"
-                               onclick="return confirm('删除会员不可恢复，确定继续吗？')">删除会员</a>
+                            <form method="post" th:action="@{'/admin/changeUserState/'+${checkuser.getUserId()}}" style="display:inline"
+                                  th:if="${checkuser.getUserStatus()==0 or checkuser.getUserStatus()==1}">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button class="admin-btn is-tonal" type="submit"
+                                        th:text="${checkuser.getUserStatus()==0 ? '禁言该会员' : '解除禁言'}">禁言</button>
+                            </form>
+                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/2'}" style="display:inline"
+                                  th:if="${checkuser.getUserStatus()!=2}"
+                                  onsubmit="return confirm('封禁后该账号无法登录，确定继续吗？')">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button class="admin-btn is-danger" type="submit">封禁账号</button>
+                            </form>
+                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/0'}" style="display:inline"
+                                  th:if="${checkuser.getUserStatus()==2}">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button class="admin-btn is-outline" type="submit">解除封禁</button>
+                            </form>
+                            <form method="post" th:action="@{'/admin/deluser/'+${checkuser.getUserId()}}" style="display:inline"
+                                  onsubmit="return confirm('删除后该账号将无法登录，帖子与评论数据保留，确定继续吗？')">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button class="admin-btn is-danger" type="submit">删除会员</button>
+                            </form>
                             <a class="admin-btn is-outline"
                                th:href="@{'/userCenter/'+${checkuser.getUserId()}}">查看主页</a>
                         </div>

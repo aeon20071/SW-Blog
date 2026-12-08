@@ -31,6 +31,9 @@ public class SWBlogUser {
     /** 角色（v3.0.0）：0=会员 1=认证作者 2=编辑 3=管理员 4=站长 */
     private Byte userRole;
 
+    /** 软删除标记（v3.1.0）：0=正常 1=已删除，保留关联数据 */
+    private Byte deleted;
+
     private Date lastLoginTime;
 
     private Date createTime;
@@ -115,6 +118,19 @@ public class SWBlogUser {
         this.userRole = userRole;
     }
 
+    public Byte getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Byte deleted) {
+        this.deleted = deleted;
+    }
+
+    /** 是否已软删除：删除账号不能登录，但其历史文章仍可展示作者信息。 */
+    public boolean isSoftDeleted() {
+        return deleted != null && deleted.intValue() == 1;
+    }
+
     /** 当前账号的角色对象；空值/未知值按最低级会员处理。 */
     public SWBlogRole getRole() {
         return SWBlogRole.fromCode(userRole);
@@ -189,6 +205,7 @@ public class SWBlogUser {
         sb.append(", introduce=").append(introduce);
         sb.append(", userStatus=").append(userStatus);
         sb.append(", userRole=").append(userRole);
+        sb.append(", deleted=").append(deleted);
         sb.append(", lastLoginTime=").append(lastLoginTime);
         sb.append(", createTime=").append(createTime);
         sb.append("]");

@@ -42,7 +42,7 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
             return false;
         }
         SWBlogUser latest = swBlogUserService.getUserById(sessionUser.getUserId());
-        if (latest == null || !latest.canEnterAdmin()) {
+        if (latest == null || latest.isSoftDeleted() || !latest.canEnterAdmin()) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return false;
         }

@@ -20,6 +20,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 @Controller
@@ -43,8 +44,10 @@ public class ErrorPageController implements ErrorController {
     }
 
     @RequestMapping(value = ERROR_PATH, produces = "text/html")
-    public ModelAndView errorHtml(HttpServletRequest request) {
+    public ModelAndView errorHtml(HttpServletRequest request, HttpServletResponse response) {
         HttpStatus status = getStatus(request);
+        // 保留原始错误码（405/404/403），避免错误页把失败请求渲染成 200
+        response.setStatus(status.value());
         if (HttpStatus.BAD_REQUEST == status) {
             return new ModelAndView("error/error_400");
         } else if (HttpStatus.FORBIDDEN == status) {

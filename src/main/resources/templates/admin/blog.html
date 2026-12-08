@@ -14,7 +14,10 @@
                     <p th:text="|共 ${#lists.size(allPost)} 篇文章|">共 0 篇文章</p>
                 </div>
                 <div class="admin-head-actions">
-                    <a class="admin-btn is-tonal" th:href="@{/admin/approveAll}" onclick="return confirm('确定一键通过全部待审核文章吗？')">一键通过待审</a>
+                    <form method="post" th:action="@{/admin/approveAll}" onsubmit="return confirm('确定一键通过全部待审核文章吗？')" style="display:inline">
+                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                        <button class="admin-btn is-tonal" type="submit">一键通过待审</button>
+                    </form>
                     <a class="admin-btn" th:href="@{/addPostPage}">写新文章</a>
                 </div>
             </div>
@@ -40,8 +43,14 @@
                         </td>
                         <td>
                             <div class="admin-row-actions" th:if="${post.getPostStatus()==0}">
-                                <a class="admin-btn is-tonal is-small" th:href="@{'/admin/changPostOne/'+${post.getPostId()}}">通过</a>
-                                <a class="admin-btn is-danger is-small" th:href="@{'/admin/changPostTwo/'+${post.getPostId()}}">驳回</a>
+                                <form method="post" th:action="@{'/admin/changPostOne/'+${post.getPostId()}}" style="display:inline">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <button class="admin-btn is-tonal is-small" type="submit">通过</button>
+                                </form>
+                                <form method="post" th:action="@{'/admin/changPostTwo/'+${post.getPostId()}}" style="display:inline">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <button class="admin-btn is-danger is-small" type="submit">驳回</button>
+                                </form>
                             </div>
                             <span class="admin-hint" th:unless="${post.getPostStatus()==0}">已处理</span>
                         </td>

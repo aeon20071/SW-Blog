@@ -9,6 +9,7 @@ import com.sw.blog.entity.SWBlogPost;
 import com.sw.blog.entity.SWBlogPostCategory;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.*;
+import com.sw.blog.util.HtmlSanitizer;
 import com.sw.blog.util.PageResult;
 import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
@@ -57,6 +58,8 @@ public class SWBlogPostController {
         if (swBlogPost == null) {
             return "error/error_404";
         }
+        // v3.1.0 纵深防御：历史正文也按当前白名单再清洗一次后才渲染
+        swBlogPost.setPostContent(HtmlSanitizer.clean(swBlogPost.getPostContent()));
         request.setAttribute("swBlogPost", swBlogPost);
         // 发帖用户信息
         SWBlogUser swBlogUser = swBlogUserService.getUserById(swBlogPost.getPublishUserId());
@@ -168,11 +171,16 @@ public class SWBlogPostController {
         if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
+        // v3.1.0：入库前按白名单清洗，禁止存储型 XSS
+        String safeContent = HtmlSanitizer.clean(postContent);
+        if (!StringUtils.hasLength(safeContent)) {
+            return ResultGenerator.genFailResult("正文内容不合法");
+        }
         SWBlogUser swBlogUser = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
         SWBlogPost swBlogPost = new SWBlogPost();
         swBlogPost.setPublishUserId(swBlogUser.getUserId());
         swBlogPost.setPostTitle(postTitle);
-        swBlogPost.setPostContent(postContent);
+        swBlogPost.setPostContent(safeContent);
         swBlogPost.setPostCategoryId(postCategoryId);
         swBlogPost.setPostCategoryName(swBlogPostCategory.getCategoryName());
         // v3.0.0：认证作者及以上免审直接发布，会员投稿仍需后台审核
@@ -244,8 +252,12 @@ public class SWBlogPostController {
         if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
+        String safeContent = HtmlSanitizer.clean(postContent);
+        if (!StringUtils.hasLength(safeContent)) {
+            return ResultGenerator.genFailResult("正文内容不合法");
+        }
         temp.setPostTitle(postTitle);
-        temp.setPostContent(postContent);
+        temp.setPostContent(safeContent);
         temp.setPostCategoryId(postCategoryId);
         temp.setPostCategoryName(swBlogPostCategory.getCategoryName());
         temp.setLastUpdateTime(new Date());

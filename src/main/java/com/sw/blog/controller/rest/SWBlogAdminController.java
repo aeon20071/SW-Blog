@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -107,7 +108,7 @@ public class SWBlogAdminController {
     }
 
     /** 常用功能：一键通过全部待审文章（编辑及以上） */
-    @RequestMapping("/approveAll")
+    @PostMapping("/approveAll")
     public String approveAll(HttpServletRequest request) {
         int count = 0;
         for (SWBlogPost post : swBlogPostService.getAllPost()) {
@@ -167,14 +168,14 @@ public class SWBlogAdminController {
         return "admin/blog";
     }
 
-    @RequestMapping("/changPostOne/{pid}")
+    @PostMapping("/changPostOne/{pid}")
     public String changPostOne(@PathVariable("pid") Long pid, HttpServletRequest request) {
         swBlogPostService.changePostState(1, pid);
         auditLogService.record(request.getSession(), ipOf(request), "post_approve", "post", pid, "审核通过");
         return "redirect:/admin/toBlogs";
     }
 
-    @RequestMapping("/changPostTwo/{pid}")
+    @PostMapping("/changPostTwo/{pid}")
     public String changPostTwo(@PathVariable("pid") Long pid, HttpServletRequest request) {
         swBlogPostService.changePostState(2, pid);
         auditLogService.record(request.getSession(), ipOf(request), "post_reject", "post", pid, "审核驳回");
@@ -187,7 +188,7 @@ public class SWBlogAdminController {
         return "admin/blogset";
     }
 
-    @RequestMapping("/addTitle")
+    @PostMapping("/addTitle")
     public String addTitle(SWBlogTitle swBlogTitle, HttpServletRequest request) {
         swBlogPostService.addtitle(swBlogTitle);
         auditLogService.record(request.getSession(), ipOf(request), "title_add", "title", 0L,
@@ -195,7 +196,7 @@ public class SWBlogAdminController {
         return "redirect:/admin/toBlogsSet";
     }
 
-    @RequestMapping("/delTile/{tid}")
+    @PostMapping("/delTile/{tid}")
     public String delTile(@PathVariable("tid") Integer tid, HttpServletRequest request) {
         swBlogPostService.deltitle(tid);
         auditLogService.record(request.getSession(), ipOf(request), "title_delete", "title", tid.longValue(), "删除公告");
@@ -203,7 +204,7 @@ public class SWBlogAdminController {
     }
 
     /** 禁言 / 解禁切换（0 ↔ 1）；封禁状态请用 /changeUserStatus/{uid}/{state}。 */
-    @RequestMapping("/changeUserState/{uid}")
+    @PostMapping("/changeUserState/{uid}")
     public String changeUserState(@PathVariable("uid") Long uid, HttpServletRequest request) {
         SWBlogUser target = swBlogUserService.getUserById(uid);
         if (target == null) {
@@ -215,7 +216,7 @@ public class SWBlogAdminController {
     }
 
     /** 设置具体状态：0 正常 / 1 禁言 / 2 封禁。 */
-    @RequestMapping("/changeUserStatus/{uid}/{state}")
+    @PostMapping("/changeUserStatus/{uid}/{state}")
     public String changeUserStatus(@PathVariable("uid") Long uid, @PathVariable("state") int state,
                                    HttpServletRequest request) {
         swBlogUserService.changeUserStatus(request.getSession(), uid, state, ipOf(request));
@@ -223,7 +224,7 @@ public class SWBlogAdminController {
     }
 
     /** 角色分配：只能分配低于自己的角色，管理级角色仅站长可授予。 */
-    @RequestMapping("/changeUserRole/{uid}")
+    @PostMapping("/changeUserRole/{uid}")
     public String changeUserRole(@PathVariable("uid") Long uid,
                                  @RequestParam("userRole") Byte userRole,
                                  HttpServletRequest request) {
@@ -231,7 +232,7 @@ public class SWBlogAdminController {
         return "redirect:/admin/toUserAdmin/" + uid;
     }
 
-    @RequestMapping("/deluser/{uid}")
+    @PostMapping("/deluser/{uid}")
     public String deluser(@PathVariable("uid") Long uid, HttpServletRequest request) {
         swBlogUserService.delUser(request.getSession(), uid, ipOf(request));
         return "redirect:/admin/toUserAdmin";

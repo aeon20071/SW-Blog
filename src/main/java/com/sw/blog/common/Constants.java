@@ -18,4 +18,10 @@ public class Constants {
 
     /** 登录记忆 cookie 名（v1.8.0） */
     public final static String REMEMBER_ME_COOKIE = "swBlogRemember";
+
+    /** CSRF 会话令牌（v3.1.0） */
+    public final static String CSRF_TOKEN_KEY = "swBlogCsrfToken";
+
+    /** CSRF 表单字段名 / 请求头名 */
+    public final static String CSRF_PARAM = "_csrf";
 }

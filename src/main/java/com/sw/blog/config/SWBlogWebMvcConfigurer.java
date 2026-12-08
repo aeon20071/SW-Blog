@@ -9,6 +9,7 @@ package com.sw.blog.config;
 import com.sw.blog.common.Constants;
 import com.sw.blog.interceptor.SWBlogAdminInterceptor;
 import com.sw.blog.interceptor.SWBlogAutoLoginInterceptor;
+import com.sw.blog.interceptor.SWBlogCsrfInterceptor;
 import com.sw.blog.interceptor.SWBlogLoginInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +29,9 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
     @Autowired
     private SWBlogAdminInterceptor swBlogAdminInterceptor;
 
+    @Autowired
+    private SWBlogCsrfInterceptor swBlogCsrfInterceptor;
+
     public void addInterceptors(InterceptorRegistry registry) {
         // v2.9.0：先跑自动登录（读取「记住我」cookie 恢复 session），后台/前台校验都依赖它。
         // 静态资源不需要登录态，直接跳过以免每个 css/js 都查一次库。
@@ -35,6 +39,10 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
                         "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
+        // v3.1.0 CSRF：后台 GET 签发令牌，所有写操作必须回传令牌
+        registry.addInterceptor(swBlogCsrfInterceptor)
+                .addPathPatterns("/admin/**")
+                .excludePathPatterns("/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/admin/images/**");
         // 后台权限保护：统一账号 + v3.0.0 分级，编辑及以上可进入，敏感路由按权限点校验（入口路由自身放行，由控制器分流）
         registry.addInterceptor(swBlogAdminInterceptor)
                 .addPathPatterns("/admin/**")

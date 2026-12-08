@@ -7,6 +7,9 @@
 package com.sw.blog.interceptor;
 
 import com.sw.blog.common.Constants;
+import com.sw.blog.entity.SWBlogUser;
+import com.sw.blog.service.SWBlogUserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
@@ -25,14 +28,24 @@ import javax.servlet.http.HttpServletResponse;
 @Component
 public class SWBlogLoginInterceptor implements HandlerInterceptor {
 
+    @Autowired
+    private SWBlogUserService swBlogUserService;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object o) throws Exception {
-        if (null == request.getSession().getAttribute(Constants.USER_SESSION_KEY)) {
+        Object sessionUser = request.getSession().getAttribute(Constants.USER_SESSION_KEY);
+        if (sessionUser == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return false;
-        } else {
-            return true;
         }
+        // v3.1.0：会话期间被封禁或软删除的账号立即失效，不等待会话超时
+        SWBlogUser latest = swBlogUserService.getUserById(((SWBlogUser) sessionUser).getUserId());
+        if (latest == null || latest.isSoftDeleted() || latest.isBanned()) {
+            request.getSession().removeAttribute(Constants.USER_SESSION_KEY);
+            response.sendRedirect(request.getContextPath() + "/login");
+            return false;
+        }
+        return true;
     }
 
     @Override

@@ -12,12 +12,13 @@
     <result column="introduce" jdbcType="VARCHAR" property="introduce" />
     <result column="user_status" jdbcType="TINYINT" property="userStatus" />
     <result column="user_role" jdbcType="TINYINT" property="userRole" />
+    <result column="deleted" jdbcType="TINYINT" property="deleted" />
     <result column="last_login_time" jdbcType="TIMESTAMP" property="lastLoginTime" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
   </resultMap>
   <sql id="Base_Column_List">
     user_id, login_name, password_md5, nick_name, head_img_url, gender, location, introduce, 
-    user_status, user_role, last_login_time, create_time
+    user_status, user_role, ifnull(deleted, 0) as deleted, last_login_time, create_time
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
     select 
@@ -45,7 +46,13 @@
     select
     <include refid="Base_Column_List"/>
     from tb_sw_blog_user
-    where login_name = #{loginName} and password_md5 = #{password}
+    where login_name = #{loginName} and password_md5 = #{password} and ifnull(deleted, 0) = 0
+  </select>
+  <select id="selectByLoginNameForAuth" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from tb_sw_blog_user
+    where login_name = #{loginName,jdbcType=VARCHAR} and ifnull(deleted, 0) = 0 limit 1
   </select>
   <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
     delete from tb_sw_blog_user
@@ -54,11 +61,11 @@
   <insert id="insert" parameterType="com.sw.blog.entity.SWBlogUser">
     insert into tb_sw_blog_user (user_id, login_name, password_md5, 
       nick_name, head_img_url, gender, 
-      location, introduce, user_status, user_role, 
+      location, introduce, user_status, user_role, deleted,
       last_login_time, create_time)
     values (#{userId,jdbcType=BIGINT}, #{loginName,jdbcType=VARCHAR}, #{passwordMd5,jdbcType=VARCHAR}, 
       #{nickName,jdbcType=VARCHAR}, #{headImgUrl,jdbcType=VARCHAR}, #{gender,jdbcType=VARCHAR}, 
-      #{location,jdbcType=VARCHAR}, #{introduce,jdbcType=VARCHAR}, #{userStatus,jdbcType=TINYINT}, #{userRole,jdbcType=TINYINT}, 
+      #{location,jdbcType=VARCHAR}, #{introduce,jdbcType=VARCHAR}, #{userStatus,jdbcType=TINYINT}, #{userRole,jdbcType=TINYINT}, #{deleted,jdbcType=TINYINT}, 
       #{lastLoginTime,jdbcType=TIMESTAMP}, #{createTime,jdbcType=TIMESTAMP})
   </insert>
   <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogUser">
@@ -93,6 +100,9 @@
       </if>
       <if test="userRole != null">
         user_role,
+      </if>
+      <if test="deleted != null">
+        deleted,
       </if>
       <if test="lastLoginTime != null">
         last_login_time,
@@ -132,6 +142,9 @@
       <if test="userRole != null">
         #{userRole,jdbcType=TINYINT},
       </if>
+      <if test="deleted != null">
+        #{deleted,jdbcType=TINYINT},
+      </if>
       <if test="lastLoginTime != null">
         #{lastLoginTime,jdbcType=TIMESTAMP},
       </if>
@@ -170,6 +183,9 @@
       <if test="userRole != null">
         user_role = #{userRole,jdbcType=TINYINT},
       </if>
+      <if test="deleted != null">
+        deleted = #{deleted,jdbcType=TINYINT},
+      </if>
       <if test="lastLoginTime != null">
         last_login_time = #{lastLoginTime,jdbcType=TIMESTAMP},
       </if>
@@ -190,25 +206,28 @@
       introduce = #{introduce,jdbcType=VARCHAR},
       user_status = #{userStatus,jdbcType=TINYINT},
       user_role = #{userRole,jdbcType=TINYINT},
+      deleted = #{deleted,jdbcType=TINYINT},
       last_login_time = #{lastLoginTime,jdbcType=TIMESTAMP},
       create_time = #{createTime,jdbcType=TIMESTAMP}
     where user_id = #{userId,jdbcType=BIGINT}
   </update>
 
   <select id="getAllUser" resultMap="BaseResultMap">
-    select * from tb_sw_blog_user
+    select * from tb_sw_blog_user where ifnull(deleted, 0) = 0
   </select>
 
   <select id="getUserBySearch" resultMap="BaseResultMap">
-    select  * from tb_sw_blog_user where nick_name like CONCAT('%',#{value},'%')
+    select * from tb_sw_blog_user where ifnull(deleted, 0) = 0 and nick_name like CONCAT('%',#{value},'%')
   </select>
 
   <update id="changeUserState">
     update tb_sw_blog_user set user_status=#{state}
-    where user_id=#{userId}
+    where user_id=#{userId} and ifnull(deleted, 0) = 0
   </update>
 
-  <delete id="delUser">
-    delete from tb_sw_blog_user where user_id=#{userId}
-  </delete>
+  <!-- v3.1.0 软删除：保留帖子 / 评论 / 收藏等关联数据，仅禁止登录并移出会员列表 -->
+  <update id="delUser">
+    update tb_sw_blog_user set deleted = 1, user_status = 2
+    where user_id=#{userId} and ifnull(deleted, 0) = 0
+  </update>
 </mapper>

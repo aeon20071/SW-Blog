@@ -20,6 +20,9 @@ public interface SWBlogUserMapper {
 
     SWBlogUser selectByLoginName(String loginName);
 
+    /** 登录专用：排除已软删除账号 */
+    SWBlogUser selectByLoginNameForAuth(String loginName);
+
     SWBlogUser selectByLoginNameAndPasswd(@Param("loginName") String loginName, @Param("password") String password);
 
     int updateByPrimaryKeySelective(SWBlogUser record);

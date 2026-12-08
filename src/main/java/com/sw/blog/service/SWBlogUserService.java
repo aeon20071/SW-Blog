@@ -16,8 +16,8 @@ public interface SWBlogUserService {
     /** 用户注册：一律最低级会员。 */
     String register(String loginName, String password, String nickName);
 
-    /** 登录：封禁账号拒绝登录。 */
-    String login(String loginName, String passwordMD5, HttpSession httpSession);
+    /** 登录：接收明文密码（内部 PBKDF2 校验），封禁 / 软删除账号拒绝登录。 */
+    String login(String loginName, String rawPassword, HttpSession httpSession);
 
     Boolean updateUserInfo(SWBlogUser swBlogUser, HttpSession httpSession);
 

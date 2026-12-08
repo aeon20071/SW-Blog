@@ -41,15 +41,13 @@ public class SWBlogAutoLoginInterceptor implements HandlerInterceptor {
         SWBlogUser user = userId == null ? null : swBlogUserService.getUserById(userId);
         Long validId = user == null ? null
                 : RememberMeUtil.validate(token, user.getPasswordMd5());
-        if (validId != null && user.getUserStatus() != null && user.getUserStatus() == 0) {
+        if (validId != null && user != null && !user.isSoftDeleted()
+                && user.getUserStatus() != null && user.getUserStatus() == 0) {
             request.getSession(true).setAttribute(Constants.USER_SESSION_KEY, user);
         } else {
             // 令牌过期、伪造或改密后失效：清掉 cookie，避免每次请求都重试
-            Cookie cookie = new Cookie(Constants.REMEMBER_ME_COOKIE, "");
-            cookie.setPath("/");
-            cookie.setMaxAge(0);
-            cookie.setHttpOnly(true);
-            response.addCookie(cookie);
+            response.addHeader("Set-Cookie", Constants.REMEMBER_ME_COOKIE
+                    + "=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax");
         }
         return true;
     }

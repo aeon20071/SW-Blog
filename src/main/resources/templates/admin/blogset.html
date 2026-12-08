@@ -30,9 +30,11 @@
                             <td class="admin-cell-title" th:text="${title.getTitle()}">公告标题</td>
                             <td class="admin-cell-title admin-hint" th:text="${title.getTurl()}">/detail/1</td>
                             <td>
-                                <a class="admin-btn is-danger is-small"
-                                   th:href="@{'/admin/delTile/'+${title.getTid()}}"
-                                   onclick="return confirm('确定删除这条公告吗？')">删除</a>
+                                <form method="post" th:action="@{'/admin/delTile/'+${title.getTid()}}"
+                                      onsubmit="return confirm('确定删除这条公告吗？')" style="display:inline">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <button class="admin-btn is-danger is-small" type="submit">删除</button>
+                                </form>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(allTitle)}">
@@ -46,6 +48,7 @@
                     <h2>发布新公告</h2>
                     <p class="admin-card-sub">提交后立即出现在前台</p>
                     <form method="post" th:action="@{/admin/addTitle}">
+                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
                         <div class="admin-field" style="margin-bottom:14px">
                             <label for="title">公告内容</label>
                             <input type="text" id="title" name="title" placeholder="例如：春季招新宣讲会通知" required>
