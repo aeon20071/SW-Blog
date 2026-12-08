@@ -2526,3 +2526,106 @@ html.md3-theme-changing, html.md3-theme-changing * {
     font: var(--md-type-label-sm);
 }
 .md3-rev-meta { color: var(--md-on-surface-variant); font-size: 12px; }
+
+/* ==========================================================================
+   18. v3.3.0 — 多端响应式适配
+   覆盖 280px 折叠屏外屏 / 手机 / 折叠屏展开态 / 平板 / PC 五类视口。
+   全部使用 max-width 约束，PC 端保持原有 1200px 栅格不变。
+   ========================================================================== */
+
+/* 18.1 流式页边距：中等屏幕用 3vw 平滑过渡，避免平板左右贴边 */
+@media (min-width: 600px) and (max-width: 1199px) {
+    :root { --md-gutter: clamp(16px, 3vw, 24px); }
+}
+
+/* 18.2 折叠屏展开态 / 平板竖屏（601–899px）：分类栏恢复单排横向滚动，
+   不再被 global.css 的 33.33% 等宽 li 与旧的 wrap/order 规则撑成多层空卡片。 */
+@media (min-width: 601px) and (max-width: 899px) {
+    .fly-panel.fly-column { height: 64px !important; padding: 0 12px !important; }
+    .fly-panel.fly-column > .layui-container { flex-wrap: nowrap !important; }
+    .fly-column ul.layui-clear { flex: 1 1 auto !important; order: 0 !important; }
+    .fly-column ul li { width: auto !important; flex: 0 0 auto !important; }
+    .fly-column ul li a { padding: 0 12px !important; font-size: 13px; }
+    .fly-column-right { order: 0 !important; margin-left: 0 !important; }
+    .md3-hero { padding: 44px 0 32px; }
+    .md3-hero > .layui-container { grid-template-columns: minmax(0, 1fr) 220px; }
+    .md3-hero-logo { width: min(220px, 100%); }
+}
+
+/* 18.3 窄屏（<=600px）：分类栏保持两行内紧凑排布，去掉多余留白 */
+@media (max-width: 600px) {
+    .fly-panel.fly-column { padding: 6px 8px !important; }
+    .fly-column ul.layui-clear { gap: 0 !important; }
+    .fly-column ul li { width: auto !important; }
+    .fly-column ul li a { padding: 0 10px !important; font-size: 12px; }
+    .md3-hero { padding: 32px 0 24px; }
+    .md3-hero-title { font-size: clamp(32px, 9vw, 48px) !important; letter-spacing: -1px; }
+    .md3-hero-sub { font-size: 15px !important; line-height: 24px !important; }
+    .md3-hero-actions { gap: 8px; }
+    .md3-hero-cta { height: 42px !important; line-height: 42px !important; padding: 0 18px !important; }
+    .md3-hero-text-btn { height: 42px; padding: 0 12px; }
+}
+
+/* 18.4 折叠屏外屏 / 小屏手机（<=380px）：顶栏、Hero、登录表单压缩；
+   窄屏优先保留完整导航入口，不靠 overflow 裁切。 */
+@media (max-width: 380px) {
+    :root { --md-gutter: 12px; --md-appbar-h: 56px; }
+    .fly-header .layui-container { gap: 8px !important; }
+    .fly-logo { gap: 8px !important; }
+    .md3-logo-mark { width: 36px; height: 36px; }
+    .md3-logo-title { font-size: 15px; line-height: 18px; }
+    .fly-header .fly-nav-user { gap: 0 !important; }
+    .fly-header .fly-nav-user li a,
+    .fly-header .fly-header > .layui-nav-item a {
+        min-width: 34px !important;
+        padding: 0 8px !important;
+        font-size: 12px;
+    }
+    .fly-header .fly-nav-user .md3-theme-nav-item a { padding: 0 6px !important; }
+    .md3-hero-eyebrow { font-size: 10px; letter-spacing: 1px; }
+    .md3-hero-title { font-size: 34px !important; }
+    .md3-hero-sub { font-size: 14px !important; line-height: 22px !important; }
+    .md3-hero-actions { flex-direction: column; align-items: stretch; }
+    .md3-hero-actions > * { width: 100%; justify-content: center; }
+    .fly-column ul li a { padding: 0 8px !important; }
+    .fly-filter a { white-space: nowrap !important; padding: 0 8px !important; font-size: 12px; }
+    .fly-filter-right { gap: 0 !important; }
+    .layui-row.layui-col-space15 { margin-left: calc(var(--md-gutter) / -2) !important; margin-right: calc(var(--md-gutter) / -2) !important; }
+    .fly-list li { padding: 14px 12px 14px 60px !important; }
+    .fly-avatar { left: 12px !important; }
+    .fly-avatar img { width: 40px !important; height: 40px !important; }
+    .fly-list li h2 a:not(.layui-badge) { max-width: 100% !important; }
+    .md3-auth-card .layui-tab-title li { min-width: 0 !important; flex: 1 1 0; padding: 0 6px !important; font-size: 12px; }
+    .md3-auth-card .layui-tab-content { padding: 16px !important; }
+    .md3-auth-card .layui-form-item { grid-template-columns: minmax(0, 1fr) !important; }
+    .md3-auth-card .layui-form-label,
+    .md3-auth-card .layui-input-inline,
+    .md3-auth-card .layui-form-mid,
+    .md3-auth-card .layui-form-item > button.layui-btn,
+    .md3-auth-card .layui-form-item > span {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .md3-auth-card .sw-captcha-mid { height: auto; padding: 0 !important; }
+    .md3-auth-card .layui-form-mid,
+    .md3-auth-card .layui-word-aux {
+        float: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+    .md3-auth-card .layui-input-inline { margin-left: 0 !important; }
+    .md3-auth-card .sw-captcha { width: 132px; max-width: 100%; }
+    .sw-captcha-hint { display: none; }
+    .md3-sheet { left: 8px; right: 8px; }
+    .md3-notice-panel { width: auto; max-width: 100%; }
+    .md3-footer, .fly-footer { padding: 20px 0 32px !important; font-size: 11px; }
+}
+
+/* 18.5 横屏矮视口：折叠屏 / 平板横屏时减少纵向留白 */
+@media (max-height: 600px) and (orientation: landscape) {
+    .md3-hero { padding: 24px 0 16px; }
+    .md3-hero-title { margin-bottom: 12px; }
+    .md3-hero-sub { margin-bottom: 16px; }
+}

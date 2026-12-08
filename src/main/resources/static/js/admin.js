@@ -40,3 +40,35 @@
         init();
     }
 })(window, document);
+
+/**
+ * v3.3.0 — 后台表格响应式：把 thead 的列名写入每个 td 的 data-label，
+ * 供 admin-m3.css 在 <=700px 时把表格渲染成带标签的卡片。
+ * 只做属性标注，不改动表格内容与业务事件。
+ */
+(function (window, document) {
+    'use strict';
+    function labelTables() {
+        var tables = document.querySelectorAll('.admin-table');
+        Array.prototype.forEach.call(tables, function (table) {
+            if (table.getAttribute('data-responsive-labelled') === '1') { return; }
+            var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+                return (th.textContent || '').trim();
+            });
+            if (!heads.length) { return; }
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
+                Array.prototype.forEach.call(tr.children, function (cell, i) {
+                    if (cell.tagName === 'TD' && !cell.hasAttribute('data-label')) {
+                        cell.setAttribute('data-label', heads[i] || '');
+                    }
+                });
+            });
+            table.setAttribute('data-responsive-labelled', '1');
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', labelTables);
+    } else {
+        labelTables();
+    }
+})(window, document);

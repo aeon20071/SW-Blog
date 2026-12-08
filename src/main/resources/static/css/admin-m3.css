@@ -386,7 +386,7 @@ html, body.admin-body {
 .admin-detail-list span { color: var(--md-on-surface-variant); }
 
 @media (max-width: 1100px) {
-    body.admin-body { overflow: auto; }
+    body.admin-body { overflow-x: hidden; overflow-y: auto; }
     .admin-shell { grid-template-columns: 1fr; height: auto; }
     .admin-main { height: auto; overflow: visible; }
     .admin-content { overflow: visible; }
@@ -419,4 +419,60 @@ html, body.admin-body {
     .admin-topbar.navbar-static-top { padding: 10px 18px; }
     .admin-stats { grid-template-columns: 1fr; }
     .admin-card { padding: 18px; }
+}
+
+/* ==========================================================================
+   v3.3.0 — 后台表格在手机 / 折叠屏 / 平板竖屏改为卡片流
+   列标题由 admin.js 从 thead 自动写入 data-label，无需逐模板改标签。
+   ========================================================================== */
+@media (max-width: 900px) {
+    body.admin-body { overflow-x: hidden !important; }
+    .admin-table, .admin-table tbody, .admin-table tr, .admin-table td {
+        display: block !important;
+        width: 100% !important;
+    }
+    .admin-table thead { display: none !important; }
+    .admin-table tr {
+        margin: 0 0 12px;
+        padding: 4px 0;
+        border: 1px solid var(--md-outline-variant);
+        border-radius: var(--md-shape-lg);
+        background: var(--md-surface-container-low);
+        overflow: hidden;
+    }
+    .admin-table td {
+        box-sizing: border-box !important;
+        padding: 10px 14px !important;
+        border-bottom: 1px solid var(--md-outline-variant) !important;
+        white-space: normal !important;
+        max-width: none !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    .admin-table tr td:last-child { border-bottom: 0 !important; }
+    .admin-table td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        color: var(--md-on-surface-variant);
+        font: var(--md-type-label-sm);
+    }
+    .admin-table td:not([data-label])::before,
+    .admin-table td[data-label=""]::before { display: none; }
+    .admin-table .admin-cell-title {
+        max-width: none !important;
+        white-space: normal !important;
+        overflow: visible !important;
+    }
+    .admin-table form { flex-wrap: wrap; }
+    .admin-table input[type="text"],
+    .admin-table .admin-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .admin-table .admin-row-actions { justify-content: flex-start; }
+    .admin-topbar.navbar-static-top { gap: 8px; padding: 10px 14px; }
+    .admin-content { padding: 14px; }
+    .admin-card { padding: 16px; }
 }
