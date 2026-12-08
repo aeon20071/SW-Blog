@@ -9,6 +9,8 @@ package com.sw.blog.service.impl;
 import com.sw.blog.dao.SWBlogTagMapper;
 import com.sw.blog.entity.SWBlogTag;
 import com.sw.blog.service.SWBlogTagService;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,17 +28,20 @@ public class SWBlogTagServiceImpl implements SWBlogTagService {
     private SWBlogTagMapper mapper;
 
     @Override
+    @Cacheable(cacheNames = "blogTags", key = "'withCount'")
     public List<SWBlogTag> findAllWithCount() {
         return mapper.findAllWithCount();
     }
 
     @Override
+    @Cacheable(cacheNames = "blogTags", key = "'all'")
     public List<SWBlogTag> findAll() {
         return mapper.findAll();
     }
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = "blogTags", allEntries = true)
     public void syncPostTags(Long postId, String tagsLiteral) {
         if (postId == null) {
             return;

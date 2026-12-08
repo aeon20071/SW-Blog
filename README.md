@@ -71,6 +71,16 @@ This is a Java web blog for a university software association, adapted from an o
 - 主题偏好保存在浏览器 `localStorage`，首屏同步执行避免闪烁；动效兼容 `prefers-reduced-motion`。
 - **多端响应式（v3.3.0）**：覆盖 280px 折叠屏外屏、手机、折叠屏展开态、平板竖 / 横屏与 PC；分类栏在平板恢复单排横向滚动，窄屏顶栏 / 表单 / Hero 自动压缩，后台表格在小屏自动转为带列名的卡片，无横向溢出。
 
+### 2.4 工程化 Engineering（v3.8.0）
+
+- **Flyway 版本化迁移**：`db/migration/V1__baseline.sql` 为全新库的完整 schema 与演示数据，`V11__engineering.sql` 登记工程化版本；已有库在版本 10 自动基线接管（不重放历史脚本），应用启动即执行校验，迁移历史落在 `flyway_schema_history`。根目录的 `SW-SQL.sql` 与 `SW-SQL-upgrade-v*.sql` 继续保留，供手工安装 / 排障使用。
+- **GitHub Actions CI**：`.github/workflows/ci.yml` 使用 JDK 17 + MySQL 8.0 服务，空库由 Flyway 自动建表，推送 / PR 到 `main` 时自动跑全量测试并打包上传 jar。
+- **OpenAPI 3 与 Swagger UI**：`/v3/api-docs` 与 `/swagger-ui.html` 输出接口文档，标注会话 Cookie 与 CSRF 令牌要求。
+- **健康检查与指标**：`/actuator/health`（含 liveness / readiness）、`/actuator/info`（应用版本、时区、数据库迁移版本）、`/actuator/metrics`，仅暴露必要的三类端点。
+- **参数化测试**：权限矩阵覆盖 5 角色 × 14 权限点及非法角色回退；备份恢复覆盖 17 类危险语句、注释伪装、空白输入与 SQL 切分；危险脚本在快照之前拦截的用例也参数化。
+- **缓存层**：Spring Cache + Caffeine（默认上限 500 条、5 分钟过期）用于标签与分类等稳定只读数据，写操作自动失效；站点配置保留既有内存缓存。
+- **i18n 与时区**：`?lang=zh_CN` / `?lang=en_US` 切换界面语言并写入 Cookie（30 天）；`blog.timezone` 统一 JVM / Jackson / 模板时区，默认 `Asia/Shanghai`。
+
 ## 3. 系统设计 System Design
 
 ### 3.1 整体架构
@@ -369,6 +379,8 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v8.sql` | P2 社区与运维升级：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置（可重复执行） |
 | `SW-SQL-upgrade-v9.sql` | P0 自动审核升级：决策日志表与 13 项规则配置（可重复执行） |
 | `SW-SQL-upgrade-v10.sql` | P1 补齐升级：媒体库 / 邮件订阅 / Markdown 与 @提及字段 / 浏览来源索引 / 3 项配置（可重复执行） |
+| `db/migration/V1__baseline.sql` | Flyway 全新库基线：完整 schema 与演示数据（已有库由 baseline-version=10 跳过） |
+| `db/migration/V11__engineering.sql` | Flyway 工程化版本标记，新旧库均执行 |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -631,6 +643,14 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 修复 `SWBlogModerationLogMapper.findPending` 误用 `c.create_time`：评论表的时间列实际为 `comment_create_time`，导致站长进入 `/admin/toModeration` 时 500。
 - 新增回归测试 `moderationConsoleRendersPendingComment`，插入待审评论后直接断言审核台渲染出该评论，避免「状态码 200 但页面是错误页」的漏检。
 - 全量 `mvn test` **57/57 通过**；已用站长账号实测 `/admin/toModeration` 返回 200 且正常渲染。
+
+### v3.8.0 · P2 工程化补齐（2026-12-08）
+
+- **数据库迁移**：引入 Flyway 8.5（`flyway-core` + `flyway-mysql`），配置 `baseline-on-migrate=true`、`baseline-version=10`、`placeholder-replacement=false`（演示正文含 MyBatis `${}` 文本）。已在现有库与空库两条路径实测：现有库 baseline@10 后仅执行 V11；空库执行 V1 + V11，共 23 张表。
+- **CI / 文档 / 可观测**：新增 GitHub Actions CI（JDK 17 + MySQL 8.0 + `mvn test` + 打包上传）；接入 springdoc-openapi-ui 1.6.15 提供 OpenAPI 3 与 Swagger UI；启用 Actuator 的 health / info / metrics，并新增 `SWBlogBuildInfoContributor` 输出迁移版本。运维与文档端点已从自动登录拦截器中排除。
+- **测试**：新增 `SWBlogPermissionMatrixTest`（81 例）、`SWBlogBackupRestoreParameterizedTest`（35 例）、`SWBlogEngineeringIntegrationTest`（4 例），并给快照测试补 4 条参数化危险语句用例。全量 `mvn test` **182/182 通过**。
+- **缓存与国际化**：`@EnableCaching` + Caffeine，标签 / 分类只读查询走缓存且写操作失效；`MessageSource` + `CookieLocaleResolver` + `LocaleChangeInterceptor` 支持语言切换，`blog.timezone` 统一时区；模板页头加入语言切换入口。
+- **踩坑**：Boot 2.7 托管的 Flyway 8.5 不含 MySQL 支持，必须加 `flyway-mysql`；Flyway 默认占位符替换会把正文里的 `${}` 当成变量，必须关闭；迁移脚本内不要写 `USE` / `CREATE DATABASE`，否则换库时会写到错误的库。
 
 ## 8. 许可证 License
 

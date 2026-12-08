@@ -64,6 +64,14 @@
 
         <ul class="layui-nav fly-nav-user">
 
+            <!-- v3.8.0 i18n：语言切换，Cookie 记住选择 -->
+            <li class="layui-nav-item layui-hide-xs">
+                <a href="?lang=zh_CN" th:text="#{nav.lang.zh}">中文</a>
+            </li>
+            <li class="layui-nav-item layui-hide-xs">
+                <a href="?lang=en_US" th:text="#{nav.lang.en}">English</a>
+            </li>
+
             <!-- 未登入的状态 -->
             <th:block th:if="${session.swBlogUser==null}">
                 <li class="layui-nav-item">

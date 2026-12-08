@@ -8,6 +8,8 @@ package com.sw.blog.advice;
 
 import com.sw.blog.service.SWBlogSiteConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
@@ -20,8 +22,22 @@ public class SWBlogSiteModelAdvice {
     @Autowired
     private SWBlogSiteConfigService siteConfigService;
 
+    @Value("${blog.timezone:Asia/Shanghai}")
+    private String timezone;
+
     @ModelAttribute("site")
     public Map<String, String> site() {
         return siteConfigService.siteMap();
+    }
+
+    /** v3.8.0：模板可用 ${blogTimezone} / ${blogLocale} 做时区与语言相关展示。 */
+    @ModelAttribute("blogTimezone")
+    public String blogTimezone() {
+        return timezone;
+    }
+
+    @ModelAttribute("blogLocale")
+    public String blogLocale() {
+        return LocaleContextHolder.getLocale().toLanguageTag();
     }
 }

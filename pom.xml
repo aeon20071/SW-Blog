@@ -70,6 +70,41 @@
             <version>1.15.3</version>
         </dependency>
 
+        <!-- v3.8.0 工程化：数据库版本化迁移（已有库从 v10 基线接管，空库执行 V1 全量脚本） -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <!-- Boot 2.7 托管的 Flyway 8.5 已将 MySQL 支持拆成独立模块，缺失会在启动时报 Unsupported Database: MySQL 8.0 -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>8.5.13</version>
+        </dependency>
+
+        <!-- v3.8.0 工程化：健康检查 / 指标端点 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- v3.8.0 工程化：OpenAPI 3 接口文档与 Swagger UI（Boot 2.7 对应 1.6.x） -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-ui</artifactId>
+            <version>1.6.15</version>
+        </dependency>
+
+        <!-- v3.8.0 工程化：Spring Cache 抽象 + Caffeine 本地缓存 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

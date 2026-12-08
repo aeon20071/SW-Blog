@@ -36,7 +36,12 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
     @Autowired
     private SWBlogUploadSecurityInterceptor swBlogUploadSecurityInterceptor;
 
+    @Autowired
+    private org.springframework.web.servlet.i18n.LocaleChangeInterceptor localeChangeInterceptor;
+
     public void addInterceptors(InterceptorRegistry registry) {
+        // v3.8.0：语言切换（?lang=），放在最前，后续重定向与模板均使用新 Locale
+        registry.addInterceptor(localeChangeInterceptor);
         // v3.6.0 P0：上传目录禁止嗅探与脚本执行
         registry.addInterceptor(swBlogUploadSecurityInterceptor).addPathPatterns("/upload/**");
         // v2.9.0：先跑自动登录（读取「记住我」cookie 恢复 session），后台/前台校验都依赖它。
@@ -44,7 +49,9 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
         registry.addInterceptor(swBlogAutoLoginInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
-                        "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
+                        "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**",
+                        // v3.8.0：运维/文档端点不应触发自动登录查库
+                        "/actuator/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/webjars/**");
         // v3.1.0 CSRF：后台 GET 签发令牌，所有写操作必须回传令牌
         registry.addInterceptor(swBlogCsrfInterceptor)
                 .addPathPatterns("/admin/**")

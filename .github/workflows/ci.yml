@@ -1,0 +1,50 @@
+name: SW-Blog CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: 123456
+          MYSQL_DATABASE: sw_blog_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p123456"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # 空库由 Flyway V1 自动建立完整结构与演示数据，无需手工导入 SW-SQL.sql。
+      - name: Test
+        run: mvn -B --no-transfer-progress test
+
+      - name: Package
+        run: mvn -B --no-transfer-progress package -DskipTests
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sw-blog-jar
+          path: target/SW-Blog-0.0.1-SNAPSHOT.jar
+          retention-days: 7

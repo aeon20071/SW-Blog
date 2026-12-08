@@ -3,6 +3,8 @@ package com.sw.blog;
 import com.sw.blog.service.SWBlogBackupService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -38,6 +40,21 @@ class SWBlogSnapshotIntegrationTest {
         int before = backupService.listSnapshots().size();
         assertThrows(IllegalArgumentException.class, () -> backupService.restore("DROP DATABASE sw_blog_db;"));
         assertEquals(before, backupService.listSnapshots().size());
+    }
+
+    /** v3.8.0：危险语句在快照之前被拦截，且不会留下任何快照。 */
+    @ParameterizedTest(name = "恢复前拒绝且不留快照: {0}")
+    @ValueSource(strings = {
+            "DROP DATABASE sw_blog_db;",
+            "TRUNCATE TABLE tb_sw_blog_user;",
+            "DELETE FROM tb_sw_blog_user;",
+            "SET GLOBAL max_connections = 100;",
+            "SELECT 1 INTO OUTFILE '/tmp/x';"
+    })
+    void dangerousSqlNeverCreatesSnapshot(String sql) {
+        int before = backupService.listSnapshots().size();
+        assertThrows(IllegalArgumentException.class, () -> backupService.restore(sql), sql);
+        assertEquals(before, backupService.listSnapshots().size(), sql);
     }
 
     @Test
