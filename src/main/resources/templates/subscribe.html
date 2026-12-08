@@ -7,24 +7,26 @@
 
 <div class="layui-container fly-marginTop">
     <div class="fly-panel fly-panel-user md3-auth-card" pad20>
-        <h2 style="margin:0 0 12px">订阅 SW-Blog 更新</h2>
-        <p class="md3-editor-hint" style="margin:0 0 18px">订阅后，每当站长发布新文章，你都会收到一封邮件通知。每封邮件都附带一键退订链接。</p>
+        <!-- v3.8.1：认证卡片 padding 为 0，内容需放进 layui-tab-content 才有内边距，
+             否则标题与说明文字会贴住卡片左边缘（截图中的“字挤一起”）。 -->
+        <div class="layui-tab-content md3-subscribe-content">
+            <h2 class="md3-subscribe-title">订阅 SW-Blog 更新</h2>
+            <p class="md3-subscribe-desc">订阅后，每当站长发布新文章，你都会收到一封邮件通知。每封邮件都附带一键退订链接。</p>
 
-        <div th:if="${confirmed}" style="padding:12px;border-radius:12px;background:#e6f4ea;color:#1e4620;margin-bottom:12px">订阅已确认，后续新文章会发到你的邮箱。</div>
-        <div th:if="${confirmed != null and !confirmed}" style="padding:12px;border-radius:12px;background:#fce8e6;color:#b3261e;margin-bottom:12px">确认链接无效或已过期，请重新订阅。</div>
-        <div th:if="${unsubscribed}" style="padding:12px;border-radius:12px;background:#e6f4ea;color:#1e4620;margin-bottom:12px">已退订成功，你不会再收到更新邮件。</div>
-        <div th:if="${unsubscribed != null and !unsubscribed}" style="padding:12px;border-radius:12px;background:#fce8e6;color:#b3261e;margin-bottom:12px">退订链接无效。</div>
-        <div th:if="${!enabled}" style="padding:12px;border-radius:12px;background:#fce8e6;color:#b3261e;margin-bottom:12px">站点暂未开启邮件订阅，请联系站长。</div>
+            <div th:if="${confirmed}" class="md3-subscribe-notice is-success">订阅已确认，后续新文章会发到你的邮箱。</div>
+            <div th:if="${confirmed != null and !confirmed}" class="md3-subscribe-notice is-error">确认链接无效或已过期，请重新订阅。</div>
+            <div th:if="${unsubscribed}" class="md3-subscribe-notice is-success">已退订成功，你不会再收到更新邮件。</div>
+            <div th:if="${unsubscribed != null and !unsubscribed}" class="md3-subscribe-notice is-error">退订链接无效。</div>
+            <div th:if="${!enabled}" class="md3-subscribe-notice is-error">站点暂未开启邮件订阅，请联系站长。</div>
 
-        <form id="subscribeForm" onsubmit="return false;" th:if="${enabled}">
-            <div class="layui-form-item">
-                <label for="subEmail" class="layui-form-label">邮箱</label>
-                <div class="layui-input-inline">
+            <form id="subscribeForm" onsubmit="return false;" th:if="${enabled}" class="md3-subscribe-form">
+                <label for="subEmail" class="md3-subscribe-label">邮箱</label>
+                <div class="md3-subscribe-row">
                     <input type="email" id="subEmail" name="email" required placeholder="your@email.com" class="layui-input">
+                    <button type="button" class="layui-btn" onclick="submitSubscribe()">订阅更新</button>
                 </div>
-            </div>
-            <button type="button" class="layui-btn" onclick="submitSubscribe()">订阅更新</button>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 

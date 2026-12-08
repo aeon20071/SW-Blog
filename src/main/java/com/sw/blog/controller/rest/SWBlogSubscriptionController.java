@@ -31,8 +31,14 @@ public class SWBlogSubscriptionController {
                                 @RequestParam(value = "confirmed", required = false) String confirmed,
                                 @RequestParam(value = "unsubscribed", required = false) String unsubscribed) {
         model.addAttribute("enabled", subscriptionService.isEnabled());
-        model.addAttribute("confirmed", "1".equals(confirmed));
-        model.addAttribute("unsubscribed", "1".equals(unsubscribed));
+        // v3.8.1：仅在参数出现时写入状态。此前无条件写 false，导致普通访问时
+        // “确认链接无效”“退订链接无效”“订阅未开启”三条错误提示同时显示。
+        if (confirmed != null) {
+            model.addAttribute("confirmed", "1".equals(confirmed));
+        }
+        if (unsubscribed != null) {
+            model.addAttribute("unsubscribed", "1".equals(unsubscribed));
+        }
         return "subscribe";
     }
 

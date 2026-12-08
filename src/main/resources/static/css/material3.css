@@ -992,6 +992,30 @@ input::placeholder, textarea::placeholder { color: var(--md-on-surface-variant);
 .md3-auth-card .layui-form-item > span { grid-column: 1 / -1; padding: 4px 0 0 0 !important; text-align: center; }
 .md3-auth-card .layui-word-aux { white-space: nowrap; font: var(--md-type-label-sm); }
 
+/* v3.8.1 邮件订阅页：认证卡片内容区与状态提示 */
+.md3-subscribe-content { padding: 28px 32px 32px !important; }
+.md3-subscribe-title { margin: 0 0 10px !important; font: var(--md-type-headline-sm); color: var(--md-on-surface); }
+.md3-subscribe-desc { margin: 0 0 20px !important; font: var(--md-type-body-md); line-height: 1.7; color: var(--md-on-surface-variant); }
+.md3-subscribe-notice {
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border-radius: var(--md-shape-md);
+    font: var(--md-type-body-md);
+    line-height: 1.6;
+}
+.md3-subscribe-notice.is-success { background: var(--md-success-container, #e6f4ea); color: var(--md-on-success-container, #1e4620); }
+.md3-subscribe-notice.is-error { background: var(--md-error-container, #fce8e6); color: var(--md-on-error-container, #b3261e); }
+.md3-subscribe-form { margin-top: 4px; }
+.md3-subscribe-label { display: block; margin-bottom: 8px; font: var(--md-type-label-lg); color: var(--md-on-surface-variant); }
+.md3-subscribe-row { display: flex; align-items: center; gap: 12px; }
+.md3-subscribe-row .layui-input { flex: 1 1 auto; min-width: 0; }
+.md3-subscribe-row .layui-btn { flex: 0 0 auto; height: 44px; line-height: 44px; }
+@media (max-width: 600px) {
+    .md3-subscribe-content { padding: 20px !important; }
+    .md3-subscribe-row { flex-direction: column; align-items: stretch; }
+    .md3-subscribe-row .layui-btn { width: 100%; }
+}
+
 /* ==========================================================================
    9. Badges / chips / lists / article content
    ========================================================================== */
@@ -1744,33 +1768,34 @@ html.md3-theme-changing, html.md3-theme-changing * {
 .md3-form-no-label .sw-captcha-box { gap: 0 !important; }
 .md3-form-actions { display: flex !important; align-items: center; gap: 12px; }
 
-/* 16.5 wangEditor 富文本：跟随明暗主题，工具栏与编辑区同一 tonal 表面 */
-#wangEditor .w-e-toolbar,
-#wangEditor .w-e-text-container,
-#wangEditor .w-e-text,
-#wangEditor .w-e-menu,
-#wangEditor .w-e-droplist,
-#wangEditor .w-e-panel,
-#wangEditor .w-e-panel-container {
+/* 16.5 wangEditor 富文本：跟随明暗主题，工具栏与编辑区同一 tonal 表面
+   v3.8.1：容器 id 由 wangEditor 改为 postEditor，避免与库全局变量冲突 */
+#postEditor .w-e-toolbar,
+#postEditor .w-e-text-container,
+#postEditor .w-e-text,
+#postEditor .w-e-menu,
+#postEditor .w-e-droplist,
+#postEditor .w-e-panel,
+#postEditor .w-e-panel-container {
     background: var(--md-surface-container-low) !important;
     color: var(--md-on-surface) !important;
     border-color: var(--md-outline-variant) !important;
 }
-#wangEditor .w-e-toolbar { border-radius: var(--md-shape-field) var(--md-shape-field) 0 0 !important; }
-#wangEditor .w-e-text-container {
+#postEditor .w-e-toolbar { border-radius: var(--md-shape-field) var(--md-shape-field) 0 0 !important; }
+#postEditor .w-e-text-container {
     border: 1px solid var(--md-outline-variant) !important;
     border-radius: 0 0 var(--md-shape-field) var(--md-shape-field) !important;
     overflow: hidden;
 }
-#wangEditor .w-e-text { min-height: 220px !important; padding: 16px !important; }
-#wangEditor .w-e-text p,
-#wangEditor .w-e-text div { color: var(--md-on-surface) !important; }
-#wangEditor .w-e-text:empty::before { color: var(--md-on-surface-variant) !important; }
-#wangEditor .w-e-menu i,
-#wangEditor .w-e-menu svg { color: var(--md-on-surface-variant) !important; fill: currentColor; }
-#wangEditor .w-e-menu:hover { background: var(--md-state-hover) !important; }
-#wangEditor .w-e-droplist,
-#wangEditor .w-e-panel { box-shadow: var(--md-elev-2) !important; border-radius: var(--md-shape-md) !important; }
+#postEditor .w-e-text { min-height: 220px !important; padding: 16px !important; }
+#postEditor .w-e-text p,
+#postEditor .w-e-text div { color: var(--md-on-surface) !important; }
+#postEditor .w-e-text:empty::before { color: var(--md-on-surface-variant) !important; }
+#postEditor .w-e-menu i,
+#postEditor .w-e-menu svg { color: var(--md-on-surface-variant) !important; fill: currentColor; }
+#postEditor .w-e-menu:hover { background: var(--md-state-hover) !important; }
+#postEditor .w-e-droplist,
+#postEditor .w-e-panel { box-shadow: var(--md-elev-2) !important; border-radius: var(--md-shape-md) !important; }
 
 /* 16.6 头像下拉菜单：M3 menu shape + state layer + 线性图标 */
 .fly-header .fly-nav-user .layui-nav-child.md3-menu {
@@ -2024,7 +2049,7 @@ html.md3-theme-changing, html.md3-theme-changing * {
 
 /* 17.2 发帖 / 编辑页：wangEditor 外层高度不再锁死 260px，
    否则工具栏(约 50px)+编辑区(260px) 会溢出容器，把验证码行压在编辑区上。 */
-.md3-editor-form #wangEditor {
+.md3-editor-form #postEditor {
     height: auto !important;
     min-height: 0 !important;
     position: relative;

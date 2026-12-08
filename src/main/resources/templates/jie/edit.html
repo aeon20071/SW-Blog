@@ -70,7 +70,8 @@
                                         <button type="button" class="md3-mini-btn" id="btnEditorRich" onclick="switchEditor('rich')">富文本</button>
                                         <button type="button" class="md3-mini-btn" id="btnEditorMd" onclick="switchEditor('md')">Markdown</button>
                                     </div>
-                                    <div id="wangEditor" name="postContent" required
+                                    <!-- v3.8.1：避免 DOM id 与库全局变量 window.wangEditor 冲突 -->
+                                    <div id="postEditor" name="postContent" required
                                          placeholder="详细描述"
                                          style="height: auto;" th:utext="${swBlogPost.postContent}"></div>
                                     <textarea id="mdContent" name="mdContent" placeholder="Markdown 原文"
@@ -121,22 +122,23 @@
         var layer = layui.layer, $ = layui.$, element = layui.element, form = layui.form;
         var editorD;
 
-        //富文本编辑器 用于商品详情编辑
+        // v3.8.1：本地化 wangEditor 的 config/txt 由 create() 时的 _initConfig() 生成，
+        // 创建前只有 customConfig，配置必须写在这里。
         const E = window.wangEditor;
-        editorD = new E('#wangEditor')
-        // 设置编辑区域高度为 260px
-        editorD.config.height = 260
-        editorD.config.zIndex = 1
+        editorD = new E('#postEditor')
+        var editorCfg = editorD.customConfig;
+        editorCfg.height = 260
+        editorCfg.zIndex = 1
         //配置服务端图片上传地址
-        editorD.config.uploadImgServer = '/uploadFiles'
-        editorD.config.uploadFileName = 'files'
+        editorCfg.uploadImgServer = '/uploadFiles'
+        editorCfg.uploadFileName = 'files'
         //限制图片大小 2M
-        editorD.config.uploadImgMaxSize = 2 * 1024 * 1024
+        editorCfg.uploadImgMaxSize = 2 * 1024 * 1024
         //限制一次最多能传几张图片 一次最多上传 5 个图片
-        editorD.config.uploadImgMaxLength = 5
+        editorCfg.uploadImgMaxLength = 5
         //隐藏插入网络图片的功能
-        editorD.config.showLinkImg = false
-        editorD.config.uploadImgHooks = {
+        editorCfg.showLinkImg = false
+        editorCfg.uploadImgHooks = {
             // 图片上传并返回了结果，图片插入已成功
             success: function (xhr) {
                 console.log('success', xhr)
@@ -169,7 +171,7 @@
         // v3.7.0 P1：进入页面时按文章格式选中编辑器
         window.switchEditor = function (mode) {
             var rich = mode === 'rich';
-            document.getElementById('wangEditor').style.display = rich ? '' : 'none';
+            document.getElementById('postEditor').style.display = rich ? '' : 'none';
             document.getElementById('mdContent').style.display = rich ? 'none' : '';
             document.getElementById('postFormat').value = rich ? '0' : '1';
             document.getElementById('btnEditorRich').classList.toggle('is-active', rich);

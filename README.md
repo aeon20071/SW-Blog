@@ -652,6 +652,13 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **缓存与国际化**：`@EnableCaching` + Caffeine，标签 / 分类只读查询走缓存且写操作失效；`MessageSource` + `CookieLocaleResolver` + `LocaleChangeInterceptor` 支持语言切换，`blog.timezone` 统一时区；模板页头加入语言切换入口。
 - **踩坑**：Boot 2.7 托管的 Flyway 8.5 不含 MySQL 支持，必须加 `flyway-mysql`；Flyway 默认占位符替换会把正文里的 `${}` 当成变量，必须关闭；迁移脚本内不要写 `USE` / `CREATE DATABASE`，否则换库时会写到错误的库。
 
+### v3.8.1 · 发帖编辑框与订阅页 UI 修复（2026-12-08）
+
+- **发帖页富文本编辑框缺失**：`<div id="wangEditor">` 的 DOM id 与库导出的全局变量 `window.wangEditor` 同名，浏览器把元素暴露为该全局变量，导致 `new E(...)` 拿到 HTMLDivElement 而非构造器（`E is not a constructor`），工具栏与正文区始终不渲染。将容器 id 改为 `postEditor`，同步更新 `jie/add.html`、`jie/edit.html` 与 `material3.css` 选择器。
+- **编辑器 API 版本差异**：本地库在 `create()` 之前只有 `customConfig`，`config` / `txt` 由 `_initConfig()` 在 `create()` 时合并生成。原模板在 `create()` 前直接写 `editorD.config.height`，抛出 `Cannot set properties of undefined (setting 'height')`。配置改为写入 `customConfig` 后再 `create()`。
+- **订阅页提示挤压**：控制器无条件写入 `confirmed=false` / `unsubscribed=false`，导致普通访问时「确认链接无效」「退订链接无效」「订阅未开启」三条错误提示同时显示；且 `md3-auth-card` 内边距为 0 却没有 `.layui-tab-content` 包裹，文字贴住卡片边缘。改为仅在参数出现时写入状态，内容包进 `.md3-subscribe-content` 并提供响应式内边距与通知样式。
+- **验证**：全量 `mvn test` **182/182 通过**；Chrome 无头浏览器注入登录态实测 `/addPostPage` 编辑器工具栏与正文区均生成、0 JS 错误，`/subscribe` 只显示一条提示且文字有正常内边距。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。
