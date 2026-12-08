@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="header::head-fragment('标签归档')"></head>
+<body>
+<div th:replace="header::header-fragment"></div>
+
+<div class="fly-panel fly-column">
+    <div class="layui-container">
+        <ul class="layui-clear">
+            <li><a href="/">首页</a></li>
+            <li class="layui-this"><a href="/tag">标签</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="layui-container fly-marginTop">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-md8">
+            <div class="fly-panel" style="margin-bottom: 15px;">
+                <div class="fly-panel-title fly-filter">
+                    <a th:href="@{/tag}" th:class="${currentTag == null} ? 'layui-this' : ''">全部标签</a>
+                    <span class="fly-mid"></span>
+                    <span th:if="${currentTag != null}" th:text="${'当前：' + currentTag}">当前标签</span>
+                </div>
+                <div class="md3-tag-cloud">
+                    <a th:each="t : ${allTags}" th:href="@{'/tag/'+${t.tagName}}"
+                       th:classappend="${currentTag != null and currentTag == t.tagName} ? 'is-active' : ''"
+                       class="md3-tag-chip" th:text="${'# ' + t.tagName + ' (' + (t.postCount != null ? t.postCount : 0) + ')'}"># 标签</a>
+                </div>
+            </div>
+
+            <div class="fly-panel" style="margin-bottom: 0;">
+                <div class="fly-panel-title fly-filter">
+                    <span th:text="${currentTag != null ? ('标签「' + currentTag + '」下的文章') : '选择一个标签查看文章'}">标签文章</span>
+                </div>
+                <th:block th:if="${currentTag != null and #lists.isEmpty(posts)}">
+                    <div class="fly-none">该标签下暂无文章</div>
+                </th:block>
+                <ul class="fly-list" th:if="${currentTag != null and !#lists.isEmpty(posts)}">
+                    <li th:each="post : ${posts}">
+                        <a th:href="@{${'/userCenter/'+post.publishUserId}}" class="fly-avatar">
+                            <img th:src="@{${post.headImgUrl}}" th:alt="${post.nickName}">
+                        </a>
+                        <h2>
+                            <a href="##" class="layui-badge" th:text="${post.postCategoryName}">分类</a>
+                            <a th:href="@{${'/detail/'+post.postId}}" th:text="${post.postTitle}">文章标题</a>
+                        </h2>
+                        <div class="fly-list-info">
+                            <a th:href="@{${'/userCenter/'+post.publishUserId}}" th:text="${post.nickName}">作者</a>
+                            <span th:text="${#dates.format(post.createTime, 'yyyy-MM-dd')}">日期</span>
+                            <span class="fly-list-nums">
+                                <i class="iconfont" title="阅读">&#xe60b;</i> <span th:text="${post.postViews}">0</span>
+                                <i class="iconfont" title="评论">&#xe60c;</i> <span th:text="${post.postComments}">0</span>
+                            </span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="layui-col-md4">
+            <div class="fly-panel md3-sidecard">
+                <h3 class="fly-panel-title">本周热议</h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li th:each="swBlogEntity : ${hotTopicSWBlogPostList}">
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="@{'/detail/'+${swBlogEntity.postId}}" th:text="${swBlogEntity.postTitle}">热议帖子</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="fly-footer">
+    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
+</div>
+
+<script th:src="@{/layui/layui.js}"></script>
+<script th:src="@{/js/public.js}"></script>
+</body>
+</html>

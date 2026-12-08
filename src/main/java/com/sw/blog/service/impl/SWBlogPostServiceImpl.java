@@ -55,12 +55,9 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
 
     @Override
     public SWBlogPost getSWBlogPostForDetail(Long swBlogPostId) {
-        SWBlogPost swBlogPost = swBlogPostMapper.selectByPrimaryKey(swBlogPostId);
-        if (swBlogPost != null) {
-            swBlogPost.setPostViews(swBlogPost.getPostViews() + 1);
-            swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost);
-        }
-        return swBlogPost;
+        // v3.2.0：阅读量自增改由 SWBlogPostViewService 防刷后按原子 SQL 处理，
+        // 这里只负责取数，避免刷新一次涨一次。
+        return swBlogPostMapper.selectByPrimaryKey(swBlogPostId);
     }
 
     @Override
@@ -184,5 +181,47 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     @Override
     public List<SWBlogTitle> getAllTitle() {
         return swBlogPostMapper.getAllTitle();
+    }
+
+    @Override
+    public SWBlogPost getPostBySlug(String slug) {
+        return swBlogPostMapper.selectBySlug(slug);
+    }
+
+    @Override
+    public List<SWBlogPost> getRelatedPosts(Long postId, Integer categoryId, Integer limit) {
+        return swBlogPostMapper.findRelatedPosts(postId, categoryId, limit == null ? 5 : limit);
+    }
+
+    @Override
+    public int increaseViews(Long postId) {
+        return swBlogPostMapper.increaseViews(postId);
+    }
+
+    @Override
+    public List<SWBlogPost> getLatestPublished(Integer limit) {
+        return swBlogPostMapper.findLatestPublished(limit);
+    }
+
+    @Override
+    public List<SWBlogPost> getAllPublishedForSitemap() {
+        return swBlogPostMapper.findAllPublishedForSitemap();
+    }
+
+    @Override
+    public int publishScheduledPosts() {
+        // 到点的定时帖子：status 4 -> 1。用现有 update 逐条处理，保持简单可靠。
+        int count = 0;
+        for (SWBlogPost p : swBlogPostMapper.getAllPost()) {
+            if (p.getPostStatus() != null && p.getPostStatus() == 4
+                    && p.getScheduledTime() != null
+                    && !p.getScheduledTime().after(new java.util.Date())) {
+                p.setPostStatus((byte) 1);
+                if (swBlogPostMapper.updateByPrimaryKeySelective(p) > 0) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 }

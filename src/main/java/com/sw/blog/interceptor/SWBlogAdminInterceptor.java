@@ -75,6 +75,14 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
         if (path.startsWith("/admin/addTitle") || path.startsWith("/admin/delTile/")) {
             return SWBlogPermission.NOTICE_MANAGE;
         }
+        // v3.2.0 P1：评论审核 / 举报处理给编辑及以上；站点配置仅站长
+        if (path.startsWith("/admin/toComments") || path.startsWith("/admin/toReports")
+                || path.startsWith("/admin/auditComment/") || path.startsWith("/admin/handleReport/")) {
+            return SWBlogPermission.POST_REVIEW;
+        }
+        if (path.startsWith("/admin/toSiteSettings") || path.startsWith("/admin/saveSiteConfig")) {
+            return SWBlogPermission.SITE_SETTINGS;
+        }
         return SWBlogPermission.BACKEND_ACCESS;
     }
 }

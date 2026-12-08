@@ -2469,3 +2469,60 @@ html.md3-theme-changing, html.md3-theme-changing * {
     color: var(--md-on-surface-variant);
     font: var(--md-type-label-sm);
 }
+
+/* ===== v3.2.0 P1 标配能力组件 ===== */
+.md3-post-summary {
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--md-primary);
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface-variant);
+    border-radius: 0 var(--md-shape-sm) var(--md-shape-sm) 0;
+    font: var(--md-type-body-md);
+}
+.md3-post-cover { margin-top: 16px; }
+.md3-post-cover img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: var(--md-shape-lg);
+}
+.md3-post-tags, .md3-tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.md3-tag-cloud { padding: 16px; }
+.md3-tag-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font: var(--md-type-label-md);
+    text-decoration: none;
+    transition: background .2s ease;
+}
+.md3-tag-chip:hover, .md3-tag-chip.is-active {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+}
+.md3-revision-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.md3-revision-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--md-outline-variant);
+    font: var(--md-type-body-sm);
+}
+.md3-revision-list li a { margin-left: auto; color: var(--md-primary); }
+.md3-rev-badge {
+    padding: 2px 8px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-tertiary-container);
+    color: var(--md-on-tertiary-container);
+    font: var(--md-type-label-sm);
+}
+.md3-rev-meta { color: var(--md-on-surface-variant); font-size: 12px; }

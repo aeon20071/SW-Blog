@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('举报处理 · SW-Blog 后台')"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <div th:replace="admin/common/nav_Component::nav('reports')"></div>
+    <div class="admin-main">
+        <div th:replace="admin/common/top2_Component::top('举报处理', '处理用户提交的评论举报')"></div>
+
+        <main class="admin-content">
+            <div class="admin-page-head">
+                <div>
+                    <h1>举报处理</h1>
+                    <p>待处理 <span th:text="${pendingCount}">0</span> 条 · 处理将把被举报评论标记为垃圾，忽略则保留</p>
+                </div>
+            </div>
+            <div class="admin-filter-bar">
+                <a th:href="@{/admin/toReports(status=0)}" th:classappend="${status == 0} ? 'is-active' : ''">待处理</a>
+                <a th:href="@{/admin/toReports(status=1)}" th:classappend="${status == 1} ? 'is-active' : ''">已处理</a>
+                <a th:href="@{/admin/toReports(status=2)}" th:classappend="${status == 2} ? 'is-active' : ''">已忽略</a>
+            </div>
+            <section class="admin-card">
+                <table class="admin-table is-compact">
+                    <thead><tr><th>ID</th><th>被举报评论</th><th>评论者</th><th>举报人</th><th>原因</th><th>时间</th><th>操作</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${reports}">
+                        <td th:text="${r.reportId}">1</td>
+                        <td th:text="${r.commentBody}">内容</td>
+                        <td th:text="${r.commentUserName}">用户</td>
+                        <td th:text="${r.reporterName}">举报人</td>
+                        <td th:text="${r.reason}">原因</td>
+                        <td th:text="${#dates.format(r.createTime, 'yyyy-MM-dd HH:mm')}">2026-12-08</td>
+                        <td class="admin-actions" th:if="${r.status == 0}">
+                            <form th:action="@{'/admin/handleReport/'+${r.reportId}+'/1'}" method="post" style="display:inline">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button type="submit" class="admin-btn is-mini is-danger">删除评论</button>
+                            </form>
+                            <form th:action="@{'/admin/handleReport/'+${r.reportId}+'/2'}" method="post" style="display:inline">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button type="submit" class="admin-btn is-mini">忽略</button>
+                            </form>
+                        </td>
+                        <td th:unless="${r.status == 0}">
+                            <span class="admin-badge" th:text="${r.status == 1 ? '已处理' : '已忽略'}">已处理</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reports)}">
+                        <td colspan="7" class="admin-empty">暂无举报记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

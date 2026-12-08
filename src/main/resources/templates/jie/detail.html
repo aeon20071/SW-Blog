@@ -29,6 +29,17 @@
         <div class="layui-col-md8 content detail">
             <div class="fly-panel detail-box">
                 <h1 th:text="${swBlogPost.postTitle}">软件协会官方博客已开通</h1>
+                <!-- v3.2.0 摘要 / 封面 / 标签 -->
+                <p class="md3-post-summary" th:if="${swBlogPost.postSummary != null and swBlogPost.postSummary != ''}"
+                   th:text="${swBlogPost.postSummary}">文章摘要</p>
+                <div class="md3-post-cover" th:if="${swBlogPost.postCover != null and swBlogPost.postCover != ''}">
+                    <img th:src="${swBlogPost.postCover}" th:alt="${swBlogPost.postTitle}">
+                </div>
+                <div class="md3-post-tags" th:if="${postTags != null and postTags != ''}">
+                    <a th:each="t : ${#strings.arraySplit(postTags, ',')}"
+                       th:href="@{'/tag/'+${#strings.trim(t)}}"
+                       class="md3-tag-chip" th:text="${'# ' + #strings.trim(t)}"># 标签</a>
+                </div>
                 <div class="fly-detail-info">
                     <div>
                         <a class="layui-btn layui-btn-xs jie-admin"
@@ -82,6 +93,19 @@
                 </div>
             </div>
 
+            <!-- v3.2.0 版本历史（编辑及以上可见） -->
+            <div class="fly-panel detail-box" th:if="${canManagePost and revisions != null and !#lists.isEmpty(revisions)}">
+                <h2 class="md3-section-title">版本历史 <small th:text="${'共 ' + #lists.size(revisions) + ' 个存档'}">存档</small></h2>
+                <ul class="md3-revision-list">
+                    <li th:each="rev : ${revisions}">
+                        <span class="md3-rev-badge" th:text="${'v' + rev.versionNo}">v1</span>
+                        <span th:text="${rev.postTitle}">标题</span>
+                        <span class="md3-rev-meta" th:text="${(rev.editorName != null ? rev.editorName : '系统') + ' · ' + #dates.format(rev.createTime, 'yyyy-MM-dd HH:mm')}">编辑人</span>
+                        <a th:href="@{'/revision/'+${rev.revisionId}}" target="_blank">查看</a>
+                    </li>
+                </ul>
+            </div>
+
             <div class="fly-panel detail-box" id="comments">
                 <h2 class="md3-section-title">评论 <small th:text="${swBlogPost.postComments + ' 条'}">条评论</small></h2>
 
@@ -122,6 +146,19 @@
                                         th:attr="data-uid=${c.commentUserId},data-nick=${c.nickName}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Zm-4 11H8v-2h8v2Zm0-4H8V7h8v2Z"/></svg>
                                     回复
+                                </button>
+                                <!-- v3.2.0 编辑：仅评论作者本人；举报：登录用户 -->
+                                <button type="button" class="md3-mini-btn md3-edit-reply"
+                                        th:if="${currentUserId != null and currentUserId == c.commentUserId}"
+                                        th:attr="data-cid=${c.commentId},data-body=${c.commentBody}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>
+                                    编辑
+                                </button>
+                                <button type="button" class="md3-mini-btn md3-report-btn"
+                                        th:if="${currentUserId != null and currentUserId != c.commentUserId}"
+                                        th:attr="data-cid=${c.commentId}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2Zm1 14h-2v-2h2v2Zm0-4h-2V8h2v4Z"/></svg>
+                                    举报
                                 </button>
                                 <button type="button" class="md3-mini-btn is-danger"
                                         th:onclick="'delReply('+${c.commentId}+')'">
@@ -233,6 +270,22 @@
                 </ul>
             </div>
 
+            <!-- v3.2.0 相关文章：同分类推荐 -->
+            <div class="fly-panel md3-sidecard" th:if="${relatedPosts != null and !#lists.isEmpty(relatedPosts)}">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2ZM9 20h6v1H9v-1Z"/></svg></span>
+                    相关文章
+                    <span class="md3-side-count" th:text="|${#lists.size(relatedPosts)} 篇|">5 篇</span>
+                </h3>
+                <ul class="fly-panel-main md3-side-list">
+                    <li th:each="rp : ${relatedPosts}">
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="@{'/detail/'+${rp.postId}}" th:text="${rp.postTitle}">相关文章</a>
+                        <span class="md3-side-meta"><span th:text="${rp.postViews}">0</span></span>
+                    </li>
+                </ul>
+            </div>
+
             <div class="fly-panel md3-sidecard">
                 <h3 class="fly-panel-title">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg></span>
@@ -252,7 +305,8 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
+    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 
 <div class="md3-snackbar" id="md3Snackbar" role="status" aria-live="polite"></div>
@@ -385,6 +439,42 @@
             $('#replyChip').hide();
             $('#replyChipText').text('');
         };
+
+        /* ---------- v3.2.0 评论编辑 / 举报 ---------- */
+        $('#jieda').on('click', '.md3-edit-reply', function () {
+            var btn = this;
+            var cid = btn.getAttribute('data-cid');
+            var oldBody = btn.getAttribute('data-body');
+            layer.prompt({title: '编辑评论', formType: 2, value: oldBody, maxlength: 200}, function (text, index) {
+                if (!text || !text.trim()) { layer.msg('内容不能为空'); return; }
+                $.ajax({
+                    type: 'POST', url: '/editReply',
+                    data: {commentId: cid, commentBody: text},
+                    success: function (r) {
+                        if (r.resultCode == 200) {
+                            layer.close(index);
+                            toast('评论已更新');
+                            window.location.reload();
+                        } else { layer.msg(r.message); }
+                    },
+                    error: function () { layer.msg('操作失败'); }
+                });
+            });
+        });
+        $('#jieda').on('click', '.md3-report-btn', function () {
+            var cid = this.getAttribute('data-cid');
+            layer.prompt({title: '举报原因（可选）', formType: 0, maxlength: 120}, function (text, index) {
+                $.ajax({
+                    type: 'POST', url: '/reportComment',
+                    data: {commentId: cid, reason: text || ''},
+                    success: function (r) {
+                        layer.close(index);
+                        toast(r.resultCode == 200 ? '举报已提交，感谢反馈' : (r.message || '提交失败'));
+                    },
+                    error: function () { layer.msg('操作失败'); }
+                });
+            });
+        });
 
         /* ---------- 原有评论提交 / 删除 ---------- */
         window.reply = function () {

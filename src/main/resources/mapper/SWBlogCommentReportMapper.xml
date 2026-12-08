@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogCommentReportMapper">
+    <resultMap id="BaseResultMap" type="com.sw.blog.entity.SWBlogCommentReport">
+        <id column="report_id" jdbcType="BIGINT" property="reportId"/>
+        <result column="comment_id" jdbcType="BIGINT" property="commentId"/>
+        <result column="reporter_id" jdbcType="BIGINT" property="reporterId"/>
+        <result column="reporter_name" jdbcType="VARCHAR" property="reporterName"/>
+        <result column="reason" jdbcType="VARCHAR" property="reason"/>
+        <result column="status" jdbcType="TINYINT" property="status"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="comment_body" jdbcType="VARCHAR" property="commentBody"/>
+        <result column="comment_user_id" jdbcType="BIGINT" property="commentUserId"/>
+        <result column="comment_user_name" jdbcType="VARCHAR" property="commentUserName"/>
+    </resultMap>
+
+    <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogCommentReport" useGeneratedKeys="true" keyProperty="reportId">
+        insert ignore into tb_sw_blog_comment_report (comment_id, reporter_id, reason)
+        values (#{commentId}, #{reporterId}, #{reason})
+    </insert>
+
+    <select id="selectByUserAndComment" resultMap="BaseResultMap">
+        select * from tb_sw_blog_comment_report
+        where comment_id = #{commentId} and reporter_id = #{reporterId}
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        select r.report_id, r.comment_id, r.reporter_id, r.reason, r.status, r.create_time,
+               c.comment_body, c.comment_user_id,
+               ru.nick_name as reporter_name, cu.nick_name as comment_user_name
+        from tb_sw_blog_comment_report r
+        left join tb_post_comment c on c.comment_id = r.comment_id
+        left join tb_sw_blog_user ru on ru.user_id = r.reporter_id
+        left join tb_sw_blog_user cu on cu.user_id = c.comment_user_id
+        <where>
+            <if test="status != null">
+                r.status = #{status}
+            </if>
+        </where>
+        order by r.report_id desc limit #{limit}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select * from tb_sw_blog_comment_report where report_id = #{reportId}
+    </select>
+
+    <update id="updateStatus">
+        update tb_sw_blog_comment_report set status = #{status} where report_id = #{reportId}
+    </update>
+
+    <select id="countPending" resultType="int">
+        select count(*) from tb_sw_blog_comment_report where status = 0
+    </select>
+
+    <update id="markCommentSpam">
+        update tb_post_comment set comment_status = 2, is_deleted = 1 where comment_id = #{commentId}
+    </update>
+</mapper>

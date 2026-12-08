@@ -51,5 +51,16 @@ public interface SWBlogPostCommentService {
 
     int getNumComment();
 
+    /** v3.2.0 作者编辑自己的评论 */
+    Boolean editComment(Long commentId, Long userId, String newBody);
 
+    /** v3.2.0 后台按状态查评论 */
+    List<SWBlogPostComment> findCommentsForAdmin(Byte status, Integer start, Integer limit);
+
+    int countCommentsForAdmin(Byte status);
+
+    /** v3.2.0 审核：status 1通过 2垃圾 */
+    boolean updateCommentStatus(Long commentId, Byte status);
+
+    int countPending();
 }

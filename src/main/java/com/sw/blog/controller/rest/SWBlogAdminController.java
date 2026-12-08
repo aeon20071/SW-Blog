@@ -8,10 +8,15 @@ package com.sw.blog.controller.rest;
 
 import com.sw.blog.common.Constants;
 import com.sw.blog.common.SWBlogRole;
+import com.sw.blog.entity.SWBlogCommentReport;
 import com.sw.blog.entity.SWBlogPost;
+import com.sw.blog.entity.SWBlogPostComment;
+import com.sw.blog.entity.SWBlogSiteConfig;
 import com.sw.blog.entity.SWBlogTitle;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.SWBlogAuditLogService;
+import com.sw.blog.service.SWBlogCommentReportService;
+import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.service.SWBlogPostService;
 import com.sw.blog.service.SWBlogReactionService;
@@ -47,6 +52,12 @@ public class SWBlogAdminController {
 
     @Autowired
     SWBlogAuditLogService auditLogService;
+
+    @Autowired
+    SWBlogSiteConfigService siteConfigService;
+
+    @Autowired
+    SWBlogCommentReportService reportService;
 
     /**
      * v3.0.0 统一账号 + 分级：编辑及以上用前台同一账号登录后直达控制台；
@@ -93,6 +104,8 @@ public class SWBlogAdminController {
         model.addAttribute("PendingNum", pendingPosts.size());
         model.addAttribute("LikeNum", swBlogReactionService.countAll(SWBlogReactionService.POST_LIKE));
         model.addAttribute("ShareNum", swBlogReactionService.countAll(SWBlogReactionService.POST_SHARE));
+        model.addAttribute("PendingComments", commentService.countPending());
+        model.addAttribute("PendingReports", reportService.countPending());
         model.addAttribute("allPost", pendingPosts);
         model.addAttribute("recentPosts", recentPosts);
         model.addAttribute("allTitle", allTitle);
@@ -243,6 +256,61 @@ public class SWBlogAdminController {
     public String auditLog(Model model) {
         model.addAttribute("logs", auditLogService.getRecent(100));
         return "admin/audit";
+    }
+
+    /** v3.2.0 评论管理：status 0待审 1通过 2垃圾；null 全部 */
+    @RequestMapping("/toComments")
+    public String toComments(@RequestParam(value = "status", required = false) Byte status, Model model) {
+        model.addAttribute("comments", commentService.findCommentsForAdmin(status, 0, 100));
+        model.addAttribute("status", status);
+        model.addAttribute("pendingCount", commentService.countPending());
+        return "admin/comments";
+    }
+
+    /** 评论审核：1通过 2垃圾 */
+    @PostMapping("/auditComment/{commentId}/{status}")
+    public String auditComment(@PathVariable("commentId") Long commentId, @PathVariable("status") Byte status,
+                               HttpServletRequest request) {
+        commentService.updateCommentStatus(commentId, status);
+        auditLogService.record(request.getSession(), ipOf(request), "comment_audit", "comment", commentId,
+                status != null && status == 1 ? "评论通过" : "评论标记垃圾");
+        return "redirect:/admin/toComments?status=0";
+    }
+
+    /** v3.2.0 举报管理 */
+    @RequestMapping("/toReports")
+    public String toReports(@RequestParam(value = "status", required = false, defaultValue = "0") Byte status, Model model) {
+        model.addAttribute("reports", reportService.findByStatus(status, 100));
+        model.addAttribute("status", status);
+        model.addAttribute("pendingCount", reportService.countPending());
+        return "admin/reports";
+    }
+
+    /** 举报处理：1删除评论 2忽略 */
+    @PostMapping("/handleReport/{reportId}/{status}")
+    public String handleReport(@PathVariable("reportId") Long reportId, @PathVariable("status") Byte status,
+                               HttpServletRequest request) {
+        reportService.handle(reportId, status);
+        auditLogService.record(request.getSession(), ipOf(request), "report_handle", "report", reportId,
+                status != null && status == 1 ? "举报处理（删除评论）" : "举报忽略");
+        return "redirect:/admin/toReports";
+    }
+
+    /** v3.2.0 站点配置（仅站长） */
+    @RequestMapping("/toSiteSettings")
+    public String toSiteSettings(Model model) {
+        model.addAttribute("configs", siteConfigService.findAll());
+        return "admin/siteSettings";
+    }
+
+    @PostMapping("/saveSiteConfig")
+    public String saveSiteConfig(@RequestParam("configKey") String configKey,
+                                 @RequestParam("configValue") String configValue,
+                                 HttpServletRequest request) {
+        siteConfigService.save(configKey, configValue, "");
+        auditLogService.record(request.getSession(), ipOf(request), "site_config", "config", 0L,
+                "修改站点配置 " + configKey);
+        return "redirect:/admin/toSiteSettings";
     }
 
     private String ipOf(HttpServletRequest request) {

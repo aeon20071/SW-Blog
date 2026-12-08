@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('站点配置 · SW-Blog 后台')"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <div th:replace="admin/common/nav_Component::nav('siteSettings')"></div>
+    <div class="admin-main">
+        <div th:replace="admin/common/top2_Component::top('站点配置', '站名、页脚、备案号与 SEO 设置')"></div>
+
+        <main class="admin-content">
+            <div class="admin-page-head">
+                <div>
+                    <h1>站点配置</h1>
+                    <p>仅站长可修改。修改后立即生效，前台站名、页脚、SEO 描述与评论审核策略同步更新。</p>
+                </div>
+            </div>
+            <section class="admin-card">
+                <table class="admin-table is-compact">
+                    <thead><tr><th>配置项</th><th>键</th><th>当前值</th><th>说明</th><th>操作</th></tr></thead>
+                    <tbody>
+                    <tr th:each="cfg : ${configs}">
+                        <td th:text="${cfg.configDesc}">说明</td>
+                        <td><code th:text="${cfg.configKey}">key</code></td>
+                        <td>
+                            <form th:action="@{/admin/saveSiteConfig}" method="post" style="display:flex;gap:6px;align-items:center">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <input type="hidden" name="configKey" th:value="${cfg.configKey}">
+                                <input type="text" name="configValue" th:value="${cfg.configValue}" class="admin-input" style="min-width:220px">
+                                <button type="submit" class="admin-btn is-mini">保存</button>
+                            </form>
+                        </td>
+                        <td th:text="${cfg.configDesc}">—</td>
+                        <td th:text="${#dates.format(cfg.updateTime, 'yyyy-MM-dd HH:mm')}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

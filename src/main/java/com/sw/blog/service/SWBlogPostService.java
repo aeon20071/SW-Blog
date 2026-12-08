@@ -99,4 +99,21 @@ public interface SWBlogPostService {
     int deltitle(Integer tid);
 
     List<SWBlogTitle> getAllTitle();
+
+    /** v3.2.0 按 slug 取已发布文章 */
+    SWBlogPost getPostBySlug(String slug);
+
+    /** v3.2.0 相关文章（同分类） */
+    List<SWBlogPost> getRelatedPosts(Long postId, Integer categoryId, Integer limit);
+
+    /** v3.2.0 原子自增阅读量 */
+    int increaseViews(Long postId);
+
+    /** v3.2.0 最新已发布文章（RSS / sitemap） */
+    List<SWBlogPost> getLatestPublished(Integer limit);
+
+    List<SWBlogPost> getAllPublishedForSitemap();
+
+    /** v3.2.0 定时发布：把到点的 status=4 文章置为已发布 */
+    int publishScheduledPosts();
 }

@@ -39,6 +39,35 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- v3.2.0 摘要 / 封面 / 标签 -->
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <input type="text" id="postSummary" name="postSummary"
+                                           placeholder="文章摘要（用于列表与 SEO 描述，可留空）" autocomplete="off" class="layui-input">
+                                </div>
+                            </div>
+                            <div class="layui-row layui-col-space15 layui-form-item">
+                                <div class="layui-col-md6">
+                                    <div class="layui-input-block">
+                                        <input type="text" id="postCover" name="postCover"
+                                               placeholder="封面图地址（可留空）" autocomplete="off" class="layui-input">
+                                    </div>
+                                </div>
+                                <div class="layui-col-md6">
+                                    <div class="layui-input-block">
+                                        <input type="text" id="tags" name="tags"
+                                               placeholder="标签，多个用逗号分隔（如 Java,Git）" autocomplete="off" class="layui-input">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="layui-row layui-col-space15 layui-form-item">
+                                <div class="layui-col-md6">
+                                    <div class="layui-input-block">
+                                        <input type="datetime-local" id="scheduledTime" name="scheduledTime" class="layui-input">
+                                    </div>
+                                    <p class="md3-editor-hint">留空为立即发布；选时间则定时发布。</p>
+                                </div>
+                            </div>
                             <div class="layui-form-item layui-form-text">
                                 <div class="layui-input-block">
                                     <!-- 高度交给编辑器内部管理；外层锁死 260px 会让工具栏溢出并压住验证码行 -->
@@ -63,7 +92,8 @@
                                 </div>
                             </div>
                             <div class="layui-form-item md3-form-actions">
-                                <button class="layui-btn" lay-filter="*" lay-submit onclick="addSWBlogPost()">立即发布</button>
+                                <button class="layui-btn layui-btn-primary" type="button" onclick="addSWBlogPost(true)">存草稿</button>
+                                <button class="layui-btn" lay-filter="*" lay-submit onclick="addSWBlogPost(false)">立即发布</button>
                             </div>
                         </form>
                     </div>
@@ -74,7 +104,8 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
+    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 
 <script th:src="@{/js/public.js}"></script>
@@ -132,7 +163,8 @@
         }
         editorD.create();
 
-        window.addSWBlogPost = function () {
+        window.addSWBlogPost = function (saveDraft) {
+            saveDraft = !!saveDraft;
             var postTitle = $("#postTitle").val();
             if (isNull(postTitle)) {
                 layer.alert('请输入标题!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
@@ -158,7 +190,12 @@
             var url = '/addPost';
             var data = {
                 "postTitle": postTitle, "verifyCode": verifyCode,
-                "postCategoryId": postCategoryId, "postContent": postContent
+                "postCategoryId": postCategoryId, "postContent": postContent,
+                "postSummary": $("#postSummary").val() || '',
+                "postCover": $("#postCover").val() || '',
+                "tags": $("#tags").val() || '',
+                "saveDraft": saveDraft,
+                "scheduledTime": $("#scheduledTime").val() || ''
             };
             $.ajax({
                 type: 'POST',//方法类型

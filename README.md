@@ -30,6 +30,11 @@ This is a Java web blog for a university software association, adapted from an o
 - **站内通知**：文章审核通过、帖子被评论、评论被回复时通知对应会员；顶栏铃铛带未读红点，M3 下拉面板展示通知来源、摘要与所属文章，点击跳转对应帖子 / 评论锚点，支持单条已读与一键全部已读。
 - **用户体系**：邮箱注册 / 登录、图形验证码、30 天「记住我」、个人主页、用户中心（我的帖子 / 我的收藏）、资料与头像修改、密码修改；密码用 PBKDF2 加盐存储，登录失败 5 次锁定 15 分钟（v3.1.0）。
 - **内容安全**：富文本正文入库前按白名单清洗，剥离 `script`、`onerror`、`javascript:` 等危险内容，保留安全排版标签与站内图片（v3.1.0）。
+- **内容工作流**：发帖可填写摘要、封面与标签，生成 SEO slug；支持存草稿（`post_status=3`）与定时发布（`post_status=4`，到点自动转公开）；编辑文章前自动存档旧版本，编辑及以上可查看历史正文（v3.2.0）。
+- **标签归档**：标签云 `/tag` 与按标签筛选 `/tag/{tagName}`，标签使用数只统计已发布文章（v3.2.0）。
+- **SEO 分发**：`/sitemap.xml`、`/robots.txt`、`/rss.xml`，详情页 canonical / Open Graph / JSON-LD 结构化数据（v3.2.0）。
+- **可信统计**：同一访客当天对同一文章只记一次有效浏览（匿名 cookie 去重），浏览记录保留来源与登录用户（v3.2.0）。
+- **评论治理**：敏感词替换、可配置先审后发、评论编辑留痕、楼中楼回复与举报入口（v3.2.0）。
 - **侧边栏**：协会公告、本周热议、常用资源三类卡片，样式与间距统一。
 - **错误页**：400 / 404 / 5xx 统一错误页，跟随站点主题。
 
@@ -42,6 +47,9 @@ This is a Java web blog for a university software association, adapted from an o
 - **统一账号与五级权限**：前后台共用同一账号，`user_role` 0=会员、1=认证作者、2=编辑、3=管理员、4=站长，连同未登录游客构成六级访问层。编辑及以上可进后台，管理员及以上可管会员与查看审计，站长独有授予管理级角色的权限。
 - **操作审计**：文章审核、公告增删、会员状态变更、角色分配与删除账号写入 `tb_sw_blog_audit_log`，后台「操作审计」页展示最近 100 条记录（管理员及以上）。
 - **写操作防护**：后台审核 / 公告 / 会员 / 角色变更全部改为 POST，并校验会话 CSRF 令牌；会话与「记住我」cookie 均带 `SameSite=Lax`（v3.1.0）。
+- **评论管理**：按状态筛选评论，对待审评论执行通过 / 标记垃圾；编辑及以上可访问（v3.2.0）。
+- **举报管理**：查看评论举报，选择删除评论或忽略；重复举报由唯一键拦截（v3.2.0）。
+- **站点配置**：站长可改站名 / 副标题 / SEO 描述与关键词 / 页脚 / 备案号 / 评论审核开关 / 敏感词，前台与 SEO 输出即时生效（v3.2.0）。
 
 ### 2.3 外观与主题 Appearance
 
@@ -96,19 +104,24 @@ MySQL 8  ──  sw_blog_db
 
 ### 3.3 数据库设计 Database Design
 
-数据库 `sw_blog_db`，共 9 张业务表（升级脚本另建 1 张迁移标记表）：
+数据库 `sw_blog_db`，共 15 张业务表（升级脚本另建 1 张迁移标记表）：
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
 | `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台各级角色） | `user_id`、`login_name`、`password_md5`（varchar(128)：兼容旧 MD5，新账号为 PBKDF2 摘要）、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`（0 正常 / 1 禁言 / 2 封禁）、`user_role`（0 会员 / 1 认证作者 / 2 编辑 / 3 管理员 / 4 站长）、`deleted`（0 正常 / 1 软删除）、`last_login_time` |
-| `tb_sw_blog_post` | 帖子 | `post_id`、`publish_user_id`、`post_title`、`post_content`、`post_category_id`、`post_category_name`（冗余）、`post_status`（0 待审 / 1 通过 / 2 驳回）、`post_views`、`post_comments`、`post_collects` |
+| `tb_sw_blog_post` | 帖子 | `post_id`、`publish_user_id`、`post_title`、`post_summary`、`post_cover`、`post_slug`、`post_content`、`post_category_id`、`post_category_name`（冗余）、`post_status`（0 待审 / 1 通过 / 2 驳回 / 3 草稿 / 4 定时）、`scheduled_time`、`post_views`、`post_comments`、`post_collects` |
 | `tb_post_category` | 文章分类 | `category_id`、`category_name`、`category_rank`、`is_deleted` |
-| `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`is_deleted` |
+| `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`parent_comment_id`（楼中楼）、`comment_status`（0 待审 / 1 通过 / 2 垃圾）、`edit_time`、`is_deleted` |
 | `tb_post_collect_record` | 收藏记录 | `record_id`、`post_id`、`user_id` |
 | `tb_sw_blog_reaction` | 点赞 / 分享 / 评论点赞统一记录表 | `record_id`、`target_type`（`post_like` / `post_share` / `comment_like`）、`target_id`、`user_id`；唯一键 `(target_type, target_id, user_id)` |
 | `tb_sw_blog_notification` | 站内通知 | `notification_id`、`receiver_id`、`sender_id`（0 为系统）、`type`（`post_approved` / `post_reply` / `comment_reply`）、`post_id`、`comment_id`、`content`、`read_status` |
 | `tb_sw_blog_title` | 首页协会公告 | `tid`、`title`、`turl` |
 | `tb_sw_blog_audit_log` | 敏感操作审计（v3.0.0） | `log_id`、`operator_id`、`operator_name`、`action`、`target_type`、`target_id`、`detail`、`ip`、`create_time` |
+| `tb_sw_blog_tag` / `tb_sw_blog_post_tag` | 标签与文章关联（v3.2.0） | `tag_id`、`tag_name`（唯一）、`tag_slug`；`post_id` + `tag_id` 唯一键 |
+| `tb_sw_blog_post_revision` | 文章历史版本（v3.2.0） | `revision_id`、`post_id`、`version_no`、`post_title`、`post_content`、`post_summary`、`edited_by` |
+| `tb_sw_blog_comment_report` | 评论举报（v3.2.0） | `report_id`、`comment_id`、`reporter_id`、`reason`、`status`；`(comment_id, reporter_id)` 唯一键 |
+| `tb_sw_blog_site_config` | 站点配置（v3.2.0） | `config_key`、`config_value`、`config_desc`；站名 / 备案号 / 评论审核 / 敏感词等 |
+| `tb_sw_blog_post_view` | 文章浏览记录（v3.2.0） | `view_id`、`post_id`、`visitor_key`、`user_id`、`referer`、`create_time` |
 
 设计要点：
 
@@ -143,6 +156,14 @@ MySQL 8  ──  sw_blog_db
 - **CSRF 与写操作**：后台审核、一键通过、公告增删、会员状态 / 角色变更、删除会员全部改为 POST；`SWBlogCsrfInterceptor` 在 GET 页面签发会话令牌，写操作必须回传 `_csrf` 参数或 `X-CSRF-Token` 头；会话与「记住我」cookie 均加 `SameSite=Lax`，GET 写操作返回 405。
 - **软删除**：会员删除改为 `deleted=1` 并置封禁状态，登录 / 自动登录 / 后台列表均排除已删账号，但其帖子、评论、收藏与通知保留，详情页仍可展示作者信息；重复删除与对已删账号改角色 / 状态均被拒绝。
 - **密码与限流**：`PasswordUtil` 用 PBKDF2 加盐，兼容旧 MD5 登录并透明升级；`LoginAttemptGuard` 对同一账号 + IP 10 分钟内 5 次失败锁定 15 分钟，验证码无法靠刷新绕过限流。会话期间被封禁或软删除的账号立即失效。
+
+**内容工作流与治理（v3.2.0）**
+
+- 草稿（`post_status=3`）不出现在前台列表；定时帖（`post_status=4`）在首页 / 详情页请求时由 `publishScheduledPosts()` 扫描并转为已发布，到点自动公开。
+- 编辑文章前把旧标题 / 正文 / 摘要写入 `tb_sw_blog_post_revision`，`/revision/{id}` 仅编辑及以上可看，正文按当前白名单转为纯文本。
+- 标签写入先按名称查重再建关联，`syncPostTags()` 以逗号 / 中文逗号 / 顿号分隔；标签云计数只统计已发布文章，文章插入使用自增主键回填以建立关联。
+- 评论敏感词来自站点配置并替换为 `*`；`comment_audit=1` 时新评论进入待审，前台只渲染 `comment_status=1`，审核通过后补发通知。
+- 浏览防刷用匿名 `swBlogVisitor` cookie（一年有效）标识访客，`countVisitorToday()` 保证同一访客当天同一文章只增加一次阅读量。
 
 **互动计数**
 
@@ -284,7 +305,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 9 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）。四个脚本均可重复执行。
+2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 15 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）→ `SW-SQL-upgrade-v7.sql`（P1 标配能力：摘要 / 封面 / slug / 定时、标签、版本、评论治理、站点配置、浏览记录）。五个脚本均可重复执行。
 3. 构建并运行：
 
    ```bash
@@ -327,6 +348,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、删除独立管理员表（可重复执行） |
 | `SW-SQL-upgrade-v5.sql` | 权限分级升级：审计 / 迁移标记表、角色映射、演示角色分配（可重复执行） |
 | `SW-SQL-upgrade-v6.sql` | 安全修复升级：密码摘要列扩至 varchar(128)、新增 `deleted` 软删除标记（可重复执行） |
+| `SW-SQL-upgrade-v7.sql` | P1 标配能力升级：文章新字段 / 标签 / 版本 / 评论治理 / 站点配置 / 浏览记录（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -524,6 +546,19 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **密码与限流**：新增 `PasswordUtil`（PBKDF2WithHmacSHA256 + 16 字节随机盐 + 12 万次迭代），旧 MD5 登录成功透明升级；新增 `LoginAttemptGuard`，同一账号 + IP 10 分钟内失败 5 次锁定 15 分钟。
 - 新增幂等 `SW-SQL-upgrade-v6.sql`，`SW-SQL.sql` 同步扩列与软删除字段；README 功能、架构、数据库、关键机制与快速开始说明同步更新。
 - 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；XSS 清洗、CSRF / 405、软删除、密码升级与失败限流全部实测通过（一条测试断言误把 PBKDF2 摘要长度写成 >80，实际 80 字符，已用 JDK 单独复核摘要格式与正确 / 错误密码校验均符合预期）；v3.0 权限路由回归 25/25、会话内 CSRF 复测 3/3，关键页面全部 200；测试数据已清理。
+
+### v3.2.0 · P1 现代博客的标配能力（2026-12-08）
+
+- **内容工作流**：`tb_sw_blog_post` 新增 `post_summary` / `post_cover` / `post_slug` / `scheduled_time`，状态扩展 3=草稿、4=定时发布；发帖页与编辑页支持摘要 / 封面 / 标签，发帖页支持存草稿与定时，到点由 `publishScheduledPosts()` 自动公开。
+- **标签体系**：新增 `tb_sw_blog_tag` / `tb_sw_blog_post_tag`，标签云 `/tag` 与 `/tag/{tagName}` 归档页，文章编辑自动重建关联；修复 `insertSelective` 未回填自增主键导致标签无法关联的问题。
+- **版本历史**：新增 `tb_sw_blog_post_revision`，编辑前自动存档旧版本，详情页向编辑及以上展示版本列表，可只读查看历史正文。
+- **评论治理**：评论新增 `comment_status`（0 待审 / 1 通过 / 2 垃圾）、`parent_comment_id`（楼中楼）与 `edit_time`；站点配置可开启敏感词替换与先审后发，待审评论仅后台可见，审核通过后才发通知；作者可编辑自己的评论。
+- **举报管理**：新增 `tb_sw_blog_comment_report` 与后台举报页，支持删除评论 / 忽略处理，`(comment_id, reporter_id)` 唯一键防重复举报。
+- **站点配置**：新增 `tb_sw_blog_site_config` 与站长专属配置页，站名 / 页脚 / 备案号 / SEO 描述与关键词全站注入视图，评论审核与敏感词即时生效。
+- **SEO 分发**：新增 `sitemap.xml`、`robots.txt`、`rss.xml`，详情页输出 canonical、Open Graph 与 JSON-LD；全文搜索从标题扩展到标题 + 摘要 + 正文。
+- **可信统计**：新增 `tb_sw_blog_post_view`，匿名访客 cookie 按天去重，重复刷新不虚增阅读量；保留来源与登录用户。
+- 新增幂等 `SW-SQL-upgrade-v7.sql`，`SW-SQL.sql` 同步为 15 张业务表；后台侧栏新增评论管理、举报管理、站点配置入口，对应权限点接入拦截器。
+- 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；端到端覆盖草稿 / 定时发布 / 标签同步 / 版本回溯 / 敏感词与先审后发 / 评论编辑与举报处理 / 站点配置生效 / SEO 输出 / 浏览去重 / 角色权限（编辑访问站点配置 403），全部通过；测试数据已清理并还原配置。
 
 ## 8. 许可证 License
 

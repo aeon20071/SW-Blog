@@ -4,6 +4,7 @@ import com.sw.blog.common.Constants;
 import com.sw.blog.common.ServiceResultEnum;
 import com.sw.blog.entity.SWBlogPostComment;
 import com.sw.blog.entity.SWBlogUser;
+import com.sw.blog.service.SWBlogCommentReportService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
@@ -22,6 +23,9 @@ public class SWBlogPostCommentController {
 
     @Resource
     private SWBlogPostCommentService swBlogPostCommentService;
+
+    @Resource
+    private SWBlogCommentReportService reportService;
 
     @PostMapping("/replyPost")
     @ResponseBody
@@ -76,5 +80,37 @@ public class SWBlogPostCommentController {
         } else {
             return ResultGenerator.genFailResult("请求失败，请检查参数及账号是否有操作权限");
         }
+    }
+
+    /** v3.2.0 作者编辑自己的评论 */
+    @PostMapping("/editReply")
+    @ResponseBody
+    public Result editReply(@RequestParam("commentId") Long commentId,
+                            @RequestParam("commentBody") String commentBody,
+                            HttpSession httpSession) {
+        SWBlogUser user = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
+        if (user == null) {
+            return ResultGenerator.genFailResult("请先登录");
+        }
+        if (swBlogPostCommentService.editComment(commentId, user.getUserId(), commentBody)) {
+            return ResultGenerator.genSuccessResult();
+        }
+        return ResultGenerator.genFailResult("编辑失败：仅作者本人可编辑且内容需合法");
+    }
+
+    /** v3.2.0 举报评论 */
+    @PostMapping("/reportComment")
+    @ResponseBody
+    public Result reportComment(@RequestParam("commentId") Long commentId,
+                                @RequestParam(value = "reason", required = false) String reason,
+                                HttpSession httpSession) {
+        SWBlogUser user = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
+        if (user == null) {
+            return ResultGenerator.genFailResult("请先登录");
+        }
+        if (reportService.report(commentId, user.getUserId(), reason)) {
+            return ResultGenerator.genSuccessResult();
+        }
+        return ResultGenerator.genFailResult("举报失败：评论不存在或你已举报过");
     }
 }

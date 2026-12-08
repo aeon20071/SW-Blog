@@ -40,6 +40,30 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- v3.2.0 摘要 / 封面 / 标签 -->
+                            <div class="layui-form-item">
+                                <div class="layui-input-block">
+                                    <input type="text" id="postSummary" name="postSummary"
+                                           placeholder="文章摘要（可留空）" autocomplete="off" class="layui-input"
+                                           th:value="${swBlogPost.postSummary}">
+                                </div>
+                            </div>
+                            <div class="layui-row layui-col-space15 layui-form-item">
+                                <div class="layui-col-md6">
+                                    <div class="layui-input-block">
+                                        <input type="text" id="postCover" name="postCover"
+                                               placeholder="封面图地址（可留空）" autocomplete="off" class="layui-input"
+                                               th:value="${swBlogPost.postCover}">
+                                    </div>
+                                </div>
+                                <div class="layui-col-md6">
+                                    <div class="layui-input-block">
+                                        <input type="text" id="tags" name="tags"
+                                               placeholder="标签，多个用逗号分隔" autocomplete="off" class="layui-input"
+                                               th:value="${postTags}">
+                                    </div>
+                                </div>
+                            </div>
                             <div class="layui-form-item layui-form-text">
                                 <div class="layui-input-block">
                                     <div id="wangEditor" name="postContent" required
@@ -74,7 +98,8 @@
 </div>
 
 <div class="fly-footer">
-    <p>信息学院软件协会官方博客 &copy; 2026 aeon20071 · <a href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog</a></p>
+    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 
 <script th:src="@{/js/public.js}"></script>
@@ -160,7 +185,10 @@
             var data = {
                 "postId" : postId,
                 "postTitle": postTitle, "verifyCode": verifyCode,
-                "postCategoryId": postCategoryId, "postContent": postContent
+                "postCategoryId": postCategoryId, "postContent": postContent,
+                "postSummary": $("#postSummary").val() || '',
+                "postCover": $("#postCover").val() || '',
+                "tags": $("#tags").val() || ''
             };
             $.ajax({
                 type: 'POST',//方法类型

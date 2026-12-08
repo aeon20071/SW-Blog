@@ -12,6 +12,24 @@ public class  SWBlogPost {
 
     private String postTitle;
 
+    /** v3.2.0 文章摘要 / SEO 描述 */
+    private String postSummary;
+
+    /** v3.2.0 文章封面图 */
+    private String postCover;
+
+    /** v3.2.0 SEO 友好 URL 别名 */
+    private String postSlug;
+
+    /** v3.2.0 定时发布时间（null 表示不定时） */
+    private Date scheduledTime;
+
+    /** v3.2.0 当前版本号（编辑时递增） */
+    private Integer postVersion;
+
+    /** v3.2.0 专题标签（详情页/编辑页展示，逗号分隔） */
+    private String tags;
+
     private Integer postCategoryId;
 
     private String postCategoryName;
@@ -29,6 +47,54 @@ public class  SWBlogPost {
     private Date createTime;
 
     private String postContent;
+
+    public String getPostSummary() {
+        return postSummary;
+    }
+
+    public void setPostSummary(String postSummary) {
+        this.postSummary = postSummary == null ? null : postSummary.trim();
+    }
+
+    public String getPostCover() {
+        return postCover;
+    }
+
+    public void setPostCover(String postCover) {
+        this.postCover = postCover == null ? null : postCover.trim();
+    }
+
+    public String getPostSlug() {
+        return postSlug;
+    }
+
+    public void setPostSlug(String postSlug) {
+        this.postSlug = postSlug == null ? null : postSlug.trim();
+    }
+
+    public Date getScheduledTime() {
+        return scheduledTime;
+    }
+
+    public void setScheduledTime(Date scheduledTime) {
+        this.scheduledTime = scheduledTime;
+    }
+
+    public Integer getPostVersion() {
+        return postVersion;
+    }
+
+    public void setPostVersion(Integer postVersion) {
+        this.postVersion = postVersion;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
+    }
 
     public Long getPostId() {
         return postId;

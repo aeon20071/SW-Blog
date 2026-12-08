@@ -3,6 +3,7 @@ package com.sw.blog.controller.rest;
 import com.sw.blog.entity.SWBlogPostCategory;
 import com.sw.blog.service.SWBlogPostCategoryService;
 import com.sw.blog.service.SWBlogPostService;
+import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.util.PageQueryUtil;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.CollectionUtils;
@@ -25,6 +26,9 @@ public class IndexController {
     @Resource
     private SWBlogPostService swBlogPostService;
 
+    @Resource
+    private SWBlogSiteConfigService siteConfigService;
+
     @GetMapping({"", "/", "/index", "/index.html"})
     public String indexPage(HttpServletRequest request,
                             @RequestParam(value = "categoryId", required = false) Long categoryId,
@@ -32,6 +36,8 @@ public class IndexController {
                             @RequestParam(value = "keyword", required = false) String keyword,
                             @RequestParam(value = "period", required = false) String period,
                             @RequestParam(value = "orderBy", required = false) String orderBy) {
+        // v3.2.0 每次访问首页触发一次定时发布检查（轻量，把到点文章转为已发布）
+        swBlogPostService.publishScheduledPosts();
         List<SWBlogPostCategory> swBlogPostCategories = swBlogPostCategoryService.getSWBlogPostCategories();
         if (CollectionUtils.isEmpty(swBlogPostCategories)) {
             return "error/error_404";

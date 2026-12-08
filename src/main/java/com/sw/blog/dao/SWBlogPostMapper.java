@@ -45,4 +45,25 @@ public interface SWBlogPostMapper {
     int deltitle(@Param("tid") Integer tid);
 
     List<SWBlogTitle> getAllTitle();
+
+    /** v3.2.0 全文搜索：标题 + 摘要 + 正文匹配 */
+    List<SWBlogPost> findSWBlogPostListByFullText(PageQueryUtil pageUtil);
+
+    int getTotalSWBlogPostsByFullText(PageQueryUtil pageUtil);
+
+    /** v3.2.0 相关文章：同分类的其他已发布文章 */
+    List<SWBlogPost> findRelatedPosts(@Param("postId") Long postId, @Param("categoryId") Integer categoryId,
+                                       @Param("limit") Integer limit);
+
+    /** v3.2.0 按 slug 取已发布文章 */
+    SWBlogPost selectBySlug(@Param("slug") String slug);
+
+    /** v3.2.0 原子增加阅读量（防刷后调用） */
+    int increaseViews(@Param("postId") Long postId);
+
+    /** v3.2.0 生成 RSS 用：最近 N 篇已发布文章 */
+    List<SWBlogPost> findLatestPublished(@Param("limit") Integer limit);
+
+    /** v3.2.0 sitemap 用：全部已发布文章id与更新时间 */
+    List<SWBlogPost> findAllPublishedForSitemap();
 }

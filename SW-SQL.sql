@@ -5,6 +5,8 @@
  账号密码（v3.1.0 安全修复）：前后台共用 tb_sw_blog_user，密码统一 123456（首次登录自动升级为 PBKDF2 加盐摘要）；
  角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长（未登录游客为第六级访问层）。
  swa 为站长，president 为管理员，teacher 为编辑，zhou 为认证作者，其余为会员。
+ v3.2.0 P1 标配能力：帖子新增摘要/封面/slug/定时发布，post_status 扩展 3=草稿 4=定时；
+ 新增标签、版本历史、评论举报、站点配置、浏览记录等表。
 */
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -16,10 +18,14 @@ CREATE TABLE `tb_sw_blog_post` (
   `post_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '帖子主键id',
   `publish_user_id` bigint(20) NOT NULL COMMENT '发布者id',
   `post_title` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '帖子标题',
+  `post_summary` varchar(300) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '文章摘要/SEO描述',
+  `post_cover` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '文章封面图URL',
+  `post_slug` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'SEO友好URL别名',
   `post_content` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '帖子内容',
   `post_category_id` int(11) NOT NULL COMMENT '帖子分类id',
   `post_category_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '帖子分类(冗余字段)',
-  `post_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0-未审核 1-审核通过 2-审核失败 (默认审核通过)',
+  `post_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0-待审 1-通过 2-驳回 3-草稿 4-定时发布',
+  `scheduled_time` datetime DEFAULT NULL COMMENT '定时发布时间，NULL表示不定时',
   `post_views` bigint(20) NOT NULL DEFAULT '0' COMMENT '阅读量',
   `post_comments` bigint(20) NOT NULL DEFAULT '0' COMMENT '评论量',
   `post_collects` bigint(20) NOT NULL DEFAULT '0' COMMENT '收藏量',
@@ -80,8 +86,11 @@ CREATE TABLE `tb_post_comment` (
   `comment_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '评论者id',
   `comment_body` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '评论内容',
   `parent_comment_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '所回复的上一级评论的userId',
+  `parent_comment_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父评论id，支持楼中楼多层',
   `comment_create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
   `is_deleted` tinyint(4) DEFAULT '0' COMMENT '是否删除 0-未删除 1-已删除',
+  `comment_status` tinyint(4) NOT NULL DEFAULT '1' COMMENT '0待审 1通过 2垃圾',
+  `edit_time` datetime DEFAULT NULL COMMENT '最后编辑时间',
   PRIMARY KEY (`comment_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
@@ -129,6 +138,80 @@ CREATE TABLE `tb_sw_blog_audit_log` (
   PRIMARY KEY (`log_id`),
   KEY `idx_audit_time` (`create_time`),
   KEY `idx_audit_operator` (`operator_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.2.0 标签体系 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_tag`;
+CREATE TABLE `tb_sw_blog_tag` (
+  `tag_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '标签主键',
+  `tag_name` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标签名',
+  `tag_slug` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '标签URL别名',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`tag_id`),
+  UNIQUE KEY `uk_tag_name` (`tag_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `tb_sw_blog_post_tag`;
+CREATE TABLE `tb_sw_blog_post_tag` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `post_id` bigint(20) NOT NULL COMMENT '帖子id',
+  `tag_id` bigint(20) NOT NULL COMMENT '标签id',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_post_tag` (`post_id`,`tag_id`),
+  KEY `idx_tag_post` (`tag_id`,`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.2.0 文章版本历史 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_post_revision`;
+CREATE TABLE `tb_sw_blog_post_revision` (
+  `revision_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '版本主键',
+  `post_id` bigint(20) NOT NULL COMMENT '帖子id',
+  `version_no` int(11) NOT NULL DEFAULT 1 COMMENT '版本号',
+  `post_title` varchar(64) NOT NULL DEFAULT '' COMMENT '该版本标题',
+  `post_content` mediumtext NOT NULL COMMENT '该版本正文',
+  `post_summary` varchar(300) NOT NULL DEFAULT '' COMMENT '该版本摘要',
+  `edited_by` bigint(20) NOT NULL DEFAULT 0 COMMENT '编辑人id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '存档时间',
+  PRIMARY KEY (`revision_id`),
+  KEY `idx_revision_post` (`post_id`,`version_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.2.0 评论举报 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_comment_report`;
+CREATE TABLE `tb_sw_blog_comment_report` (
+  `report_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '举报主键',
+  `comment_id` bigint(20) NOT NULL COMMENT '被举报评论id',
+  `reporter_id` bigint(20) NOT NULL COMMENT '举报人id',
+  `reason` varchar(120) NOT NULL DEFAULT '' COMMENT '举报原因',
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0待处理 1已处理 2已忽略',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '举报时间',
+  PRIMARY KEY (`report_id`),
+  KEY `idx_report_status` (`status`,`create_time`),
+  UNIQUE KEY `uk_report_once` (`comment_id`,`reporter_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.2.0 站点配置 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_site_config`;
+CREATE TABLE `tb_sw_blog_site_config` (
+  `config_key` varchar(64) NOT NULL COMMENT '配置键',
+  `config_value` varchar(1000) NOT NULL DEFAULT '' COMMENT '配置值',
+  `config_desc` varchar(128) NOT NULL DEFAULT '' COMMENT '配置说明',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`config_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------- v3.2.0 浏览记录（防刷 + 独立访客 + 来源） ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_post_view`;
+CREATE TABLE `tb_sw_blog_post_view` (
+  `view_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `post_id` bigint(20) NOT NULL COMMENT '帖子id',
+  `visitor_key` varchar(64) NOT NULL DEFAULT '' COMMENT '访客标识（浏览器匿名cookie）',
+  `user_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '登录用户id，游客为0',
+  `referer` varchar(255) NOT NULL DEFAULT '' COMMENT '来源',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '浏览时间',
+  PRIMARY KEY (`view_id`),
+  KEY `idx_view_post` (`post_id`,`create_time`),
+  KEY `idx_view_visitor` (`visitor_key`,`post_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -229,6 +312,29 @@ INSERT INTO `tb_sw_blog_post` (`post_id`,`publish_user_id`,`post_title`,`post_co
 (43,5,'CSS 动画踩坑：要用 transform，而不是改宽度','<p>做展开收起动画时一开始改 width 和 height，结果掉帧、卡顿。换成 transform 之后平滑很多。</p><p>原因是改宽高会触发重排，浏览器要重新计算布局；transform 和 opacity 走合成层，不影响布局，动画更流畅。浮动、位移、缩放都优先用 transform，过渡时长和缓动再统一刻度。</p>',2,'技术分享',1,320,3,2,DATE_SUB(NOW(), INTERVAL 240 HOUR),DATE_SUB(NOW(), INTERVAL 240 HOUR)),
 (44,1,'年终总结征集：这一年你在协会学到了什么','<p>年末想征集一波大家的真实感受：这一年在协会做过什么项目、参加过哪些活动、学会了什么，或者踩过哪些印象深刻的坑。</p><p>可以是一段文字，也可以配一两张截图。我们会整理成一篇年终回顾发到博客，匿名也可以。欢迎在本帖评论区留言，或者直接发私信给活动部。</p>',3,'活动回顾',1,260,3,2,DATE_SUB(NOW(), INTERVAL 255 HOUR),DATE_SUB(NOW(), INTERVAL 255 HOUR)),
 (45,17,'走数据分析方向，Java 需要学到多深？','<p>以后想偏数据分析、后端取数这一块。想问下 Java 要学到什么程度够用？是要把 Spring 那套都掌握，还是会写接口、能操作数据库就行？</p>',5,'问答讨论',1,310,4,2,DATE_SUB(NOW(), INTERVAL 270 HOUR),DATE_SUB(NOW(), INTERVAL 270 HOUR));
+
+/* v3.2.0 演示数据：slug 用 post_id 回填，摘要取正文纯文本前 80 字 */
+UPDATE `tb_sw_blog_post` SET `post_slug` = CONCAT('post-', `post_id`) WHERE `post_slug`='';
+UPDATE `tb_sw_blog_post` SET `post_summary` = LEFT(REPLACE(REPLACE(REPLACE(REPLACE(`post_content`,'<p>',''),'</p>',''),'<h3>',''),'</h3>',''),80) WHERE `post_summary`='';
+
+/* ---------- v3.2.0 标签演示数据 ---------- */
+INSERT INTO `tb_sw_blog_tag` (`tag_name`,`tag_slug`) VALUES
+  ('Java','java'),('Spring Boot','spring-boot'),('前端','frontend'),('算法','algorithm'),
+  ('数据库','database'),('Git','git'),('运维','devops'),('协会活动','event');
+INSERT INTO `tb_sw_blog_post_tag` (`post_id`,`tag_id`) VALUES
+  (6,1),(6,2),(7,6),(8,5),(9,3),(19,1),(19,2),(21,1),(24,2),(27,7),
+  (31,4),(37,1),(39,5),(43,3),(1,8),(2,4),(14,4),(25,3);
+
+/* ---------- v3.2.0 站点配置 ---------- */
+INSERT INTO `tb_sw_blog_site_config` (`config_key`,`config_value`,`config_desc`) VALUES
+  ('site_name','SW-Blog','站点名称'),
+  ('site_subtitle','软件协会官方博客','站点副标题'),
+  ('site_description','信息学院软件协会官方博客，记录技术分享、活动回顾与协会成长','站点SEO描述'),
+  ('site_keywords','软件协会,SW-Blog,Java,Spring Boot,技术分享,校园博客','站点SEO关键词'),
+  ('footer_text','信息学院软件协会官方博客','页脚文案'),
+  ('icp_no','','ICP备案号'),
+  ('comment_audit','0','评论是否先审后发 0否 1是'),
+  ('sensitive_words','广告,兼职,刷单,加群,博彩,赌博,代考,代写','敏感词，英文逗号分隔');
 
 /* ---------- 评论（post_comments 与实际条数一致） ---------- */
 INSERT INTO `tb_post_comment` (`comment_id`,`post_id`,`comment_user_id`,`comment_body`,`parent_comment_user_id`,`comment_create_time`,`is_deleted`) VALUES

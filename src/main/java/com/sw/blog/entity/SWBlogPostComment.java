@@ -16,9 +16,18 @@ public class SWBlogPostComment {
 
     private Long parentCommentUserId;
 
+    /** v3.2.0 父评论id，支持楼中楼多层 */
+    private Long parentCommentId;
+
     private Date commentCreateTime;
 
     private Byte isDeleted;
+
+    /** v3.2.0 0待审 1通过 2垃圾 */
+    private Byte commentStatus;
+
+    /** v3.2.0 最后编辑时间 */
+    private Date editTime;
 
     public Long getCommentId() {
         return commentId;
@@ -58,6 +67,30 @@ public class SWBlogPostComment {
 
     public void setParentCommentUserId(Long parentCommentUserId) {
         this.parentCommentUserId = parentCommentUserId;
+    }
+
+    public Long getParentCommentId() {
+        return parentCommentId;
+    }
+
+    public void setParentCommentId(Long parentCommentId) {
+        this.parentCommentId = parentCommentId;
+    }
+
+    public Byte getCommentStatus() {
+        return commentStatus;
+    }
+
+    public void setCommentStatus(Byte commentStatus) {
+        this.commentStatus = commentStatus;
+    }
+
+    public Date getEditTime() {
+        return editTime;
+    }
+
+    public void setEditTime(Date editTime) {
+        this.editTime = editTime;
     }
 
     public Date getCommentCreateTime() {

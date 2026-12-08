@@ -6,7 +6,9 @@ import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
 import com.sw.blog.service.SWBlogNotificationService;
 import com.sw.blog.service.SWBlogPostCommentService;
+import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.util.BeanUtil;
+import com.sw.blog.util.SensitiveWordUtil;
 import com.sw.blog.util.PageQueryUtil;
 import com.sw.blog.util.PageResult;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,9 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
     @Autowired
     private SWBlogNotificationService notificationService;
 
+    @Autowired
+    private SWBlogSiteConfigService siteConfigService;
+
     @Override
     @Transactional
     public Boolean addPostComment(SWBlogPostComment postComment) {
@@ -49,11 +54,20 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
             //账号已被封禁
             return false;
         }
+        // v3.2.0 敏感词过滤：命中则替换为 *
+        String[] words = siteConfigService.sensitiveWords();
+        String body = SensitiveWordUtil.replace(postComment.getCommentBody(), words);
+        postComment.setCommentBody(body);
+        // v3.2.0 评论先审后发：开启时新评论进入待审（status=0），默认直接通过（status=1）
+        boolean audit = siteConfigService.commentAuditEnabled();
+        postComment.setCommentStatus((byte) (audit ? 0 : 1));
+
         swBlogPost.setPostComments(swBlogPost.getPostComments() + 1);
 
         boolean ok = swBlogPostCommentMapper.insertSelective(postComment) > 0
                 && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
-        if (ok) {
+        if (ok && !audit) {
+            // 待审评论不触发通知，审核通过后再通知
             sendCommentNotification(swBlogPost, swBlogUser, postComment);
         }
         return ok;
@@ -212,5 +226,47 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
     @Override
     public int getNumComment() {
         return swBlogPostCommentMapper.getNumComment();
+    }
+
+    @Override
+    public Boolean editComment(Long commentId, Long userId, String newBody) {
+        if (commentId == null || userId == null || newBody == null || newBody.trim().isEmpty()) {
+            return false;
+        }
+        if (newBody.trim().length() > 200) {
+            return false;
+        }
+        SWBlogPostComment comment = swBlogPostCommentMapper.selectByPrimaryKey(commentId);
+        if (comment == null || !userId.equals(comment.getCommentUserId())) {
+            return false; // 仅作者本人可编辑
+        }
+        SWBlogUser user = swBlogUserMapper.selectByPrimaryKey(userId);
+        if (user == null || user.isMuted() || user.isBanned()) {
+            return false;
+        }
+        String[] words = siteConfigService.sensitiveWords();
+        comment.setCommentBody(SensitiveWordUtil.replace(newBody, words));
+        comment.setEditTime(new java.util.Date());
+        return swBlogPostCommentMapper.updateByPrimaryKeySelective(comment) > 0;
+    }
+
+    @Override
+    public List<SWBlogPostComment> findCommentsForAdmin(Byte status, Integer start, Integer limit) {
+        return swBlogPostCommentMapper.findCommentsForAdmin(status, start, limit);
+    }
+
+    @Override
+    public int countCommentsForAdmin(Byte status) {
+        return swBlogPostCommentMapper.countCommentsForAdmin(status);
+    }
+
+    @Override
+    public boolean updateCommentStatus(Long commentId, Byte status) {
+        return swBlogPostCommentMapper.updateCommentStatus(commentId, status) > 0;
+    }
+
+    @Override
+    public int countPending() {
+        return swBlogPostCommentMapper.countPending();
     }
 }

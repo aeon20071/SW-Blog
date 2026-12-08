@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogTagMapper">
+    <resultMap id="BaseResultMap" type="com.sw.blog.entity.SWBlogTag">
+        <id column="tag_id" jdbcType="BIGINT" property="tagId"/>
+        <result column="tag_name" jdbcType="VARCHAR" property="tagName"/>
+        <result column="tag_slug" jdbcType="VARCHAR" property="tagSlug"/>
+        <result column="post_count" jdbcType="INTEGER" property="postCount"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">tag_id, tag_name, tag_slug, create_time</sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from tb_sw_blog_tag order by tag_id
+    </select>
+
+    <select id="findAllWithCount" resultMap="BaseResultMap">
+        select t.tag_id, t.tag_name, t.tag_slug, t.create_time,
+               (select count(*) from tb_sw_blog_post_tag pt
+                  join tb_sw_blog_post p on p.post_id = pt.post_id and p.post_status = 1
+                 where pt.tag_id = t.tag_id) as post_count
+        from tb_sw_blog_tag t order by post_count desc, t.tag_id
+    </select>
+
+    <select id="selectByTagName" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from tb_sw_blog_tag where tag_name = #{tagName}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from tb_sw_blog_tag where tag_id = #{tagId}
+    </select>
+
+    <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogTag" useGeneratedKeys="true" keyProperty="tagId">
+        insert into tb_sw_blog_tag (tag_name, tag_slug)
+        values (#{tagName}, #{tagSlug})
+    </insert>
+
+    <select id="findTagNamesByPostId" resultType="string">
+        select t.tag_name from tb_sw_blog_tag t
+          join tb_sw_blog_post_tag pt on pt.tag_id = t.tag_id
+        where pt.post_id = #{postId} order by t.tag_id
+    </select>
+
+    <select id="findPostIdsByTagName" resultType="java.lang.Long">
+        select pt.post_id from tb_sw_blog_post_tag pt
+          join tb_sw_blog_tag t on t.tag_id = pt.tag_id
+          join tb_sw_blog_post p on p.post_id = pt.post_id and p.post_status = 1
+        where t.tag_name = #{tagName}
+    </select>
+
+    <delete id="deletePostTags">
+        delete from tb_sw_blog_post_tag where post_id = #{postId}
+    </delete>
+
+    <insert id="insertPostTag">
+        insert ignore into tb_sw_blog_post_tag (post_id, tag_id) values (#{postId}, #{tagId})
+    </insert>
+</mapper>

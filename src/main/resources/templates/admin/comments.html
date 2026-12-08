@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('评论管理 · SW-Blog 后台')"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <div th:replace="admin/common/nav_Component::nav('comments')"></div>
+    <div class="admin-main">
+        <div th:replace="admin/common/top2_Component::top('评论管理', '审核评论、清理垃圾评论')"></div>
+
+        <main class="admin-content">
+            <div class="admin-page-head">
+                <div>
+                    <h1>评论管理</h1>
+                    <p>待审评论 <span th:text="${pendingCount}">0</span> 条 · 开启「先审后发」后新评论进入待审队列</p>
+                </div>
+            </div>
+            <div class="admin-filter-bar">
+                <a th:href="@{/admin/toComments}" th:classappend="${status == null} ? 'is-active' : ''">全部</a>
+                <a th:href="@{/admin/toComments(status=0)}" th:classappend="${status != null and status == 0} ? 'is-active' : ''">待审</a>
+                <a th:href="@{/admin/toComments(status=1)}" th:classappend="${status != null and status == 1} ? 'is-active' : ''">通过</a>
+                <a th:href="@{/admin/toComments(status=2)}" th:classappend="${status != null and status == 2} ? 'is-active' : ''">垃圾</a>
+            </div>
+            <section class="admin-card">
+                <table class="admin-table is-compact">
+                    <thead><tr><th>ID</th><th>帖子</th><th>评论者</th><th>内容</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${comments}">
+                        <td th:text="${c.commentId}">1</td>
+                        <td th:text="|#${c.postId}|">#1</td>
+                        <td th:text="${c.commentUserId}">1</td>
+                        <td th:text="${c.commentBody}">内容</td>
+                        <td th:text="${#dates.format(c.commentCreateTime, 'yyyy-MM-dd HH:mm')}">2026-12-08</td>
+                        <td>
+                            <span class="admin-badge" th:classappend="${c.commentStatus == 0} ? 'is-accent' : (${c.commentStatus == 2} ? 'is-danger' : '')"
+                                  th:text="${c.commentStatus == 0 ? '待审' : (c.commentStatus == 2 ? '垃圾' : '通过')}">通过</span>
+                        </td>
+                        <td class="admin-actions">
+                            <form th:action="@{'/admin/auditComment/'+${c.commentId}+'/1'}" method="post" style="display:inline">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button type="submit" class="admin-btn is-mini">通过</button>
+                            </form>
+                            <form th:action="@{'/admin/auditComment/'+${c.commentId}+'/2'}" method="post" style="display:inline">
+                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                <button type="submit" class="admin-btn is-mini is-danger">垃圾</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(comments)}">
+                        <td colspan="7" class="admin-empty">暂无评论</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

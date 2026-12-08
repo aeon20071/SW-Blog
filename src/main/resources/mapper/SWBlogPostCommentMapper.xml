@@ -7,17 +7,20 @@
     <result column="comment_user_id" jdbcType="BIGINT" property="commentUserId" />
     <result column="comment_body" jdbcType="VARCHAR" property="commentBody" />
     <result column="parent_comment_user_id" jdbcType="BIGINT" property="parentCommentUserId" />
+    <result column="parent_comment_id" jdbcType="BIGINT" property="parentCommentId" />
     <result column="comment_create_time" jdbcType="TIMESTAMP" property="commentCreateTime" />
     <result column="is_deleted" jdbcType="TINYINT" property="isDeleted" />
+    <result column="comment_status" jdbcType="TINYINT" property="commentStatus" />
+    <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
   </resultMap>
   <sql id="Base_Column_List">
-    comment_id, post_id, comment_user_id, comment_body, parent_comment_user_id, comment_create_time, 
-    is_deleted
+    comment_id, post_id, comment_user_id, comment_body, parent_comment_user_id, parent_comment_id,
+    comment_create_time, is_deleted, comment_status, edit_time
   </sql>
   <select id="findCommentList" parameterType="Map" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
-    from tb_post_comment where is_deleted = 0
+    from tb_post_comment where is_deleted = 0 and (comment_status is null or comment_status = 1)
     <if test="postId!=null and postId!=''">
       and post_id = #{postId}
     </if>
@@ -38,7 +41,7 @@
   </select>
   <select id="getTotalComments" parameterType="Map" resultType="int">
     select count(*)
-    from tb_post_comment where is_deleted = 0
+    from tb_post_comment where is_deleted = 0 and (comment_status is null or comment_status = 1)
     <if test="postId!=null and postId!=''">
       and post_id = #{postId}
     </if>
@@ -80,11 +83,17 @@
       <if test="parentCommentUserId != null">
         parent_comment_user_id,
       </if>
+      <if test="parentCommentId != null">
+        parent_comment_id,
+      </if>
       <if test="commentCreateTime != null">
         comment_create_time,
       </if>
       <if test="isDeleted != null">
         is_deleted,
+      </if>
+      <if test="commentStatus != null">
+        comment_status,
       </if>
     </trim>
     <trim prefix="values (" suffix=")" suffixOverrides=",">
@@ -103,11 +112,17 @@
       <if test="parentCommentUserId != null">
         #{parentCommentUserId,jdbcType=BIGINT},
       </if>
+      <if test="parentCommentId != null">
+        #{parentCommentId,jdbcType=BIGINT},
+      </if>
       <if test="commentCreateTime != null">
         #{commentCreateTime,jdbcType=TIMESTAMP},
       </if>
       <if test="isDeleted != null">
         #{isDeleted,jdbcType=TINYINT},
+      </if>
+      <if test="commentStatus != null">
+        #{commentStatus,jdbcType=TINYINT},
       </if>
     </trim>
   </insert>
@@ -132,6 +147,12 @@
       <if test="isDeleted != null">
         is_deleted = #{isDeleted,jdbcType=TINYINT},
       </if>
+      <if test="commentStatus != null">
+        comment_status = #{commentStatus,jdbcType=TINYINT},
+      </if>
+      <if test="editTime != null">
+        edit_time = #{editTime,jdbcType=TIMESTAMP},
+      </if>
     </set>
     where comment_id = #{commentId,jdbcType=BIGINT}
   </update>
@@ -148,5 +169,36 @@
 
   <select id="getNumComment" resultType="java.lang.Integer">
     select count(1) from tb_post_comment
+  </select>
+
+  <!-- v3.2.0 后台评论治理 -->
+  <select id="findCommentsForAdmin" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from tb_post_comment
+    <where>
+      <if test="status != null">
+        comment_status = #{status}
+      </if>
+    </where>
+    order by comment_id desc limit #{start},#{limit}
+  </select>
+  <select id="countCommentsForAdmin" resultType="int">
+    select count(*) from tb_post_comment
+    <where>
+      <if test="status != null">
+        comment_status = #{status}
+      </if>
+    </where>
+  </select>
+  <update id="updateCommentStatus">
+    update tb_post_comment set comment_status = #{status} where comment_id = #{commentId}
+  </update>
+  <select id="findChildren" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/> from tb_post_comment
+    where parent_comment_id = #{parentCommentId} and is_deleted = 0
+      and (comment_status is null or comment_status = 1)
+    order by comment_id asc
+  </select>
+  <select id="countPending" resultType="int">
+    select count(*) from tb_post_comment where comment_status = 0 and is_deleted = 0
   </select>
 </mapper>

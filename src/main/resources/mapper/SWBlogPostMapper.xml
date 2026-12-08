@@ -5,6 +5,10 @@
         <id column="post_id" jdbcType="BIGINT" property="postId"/>
         <result column="publish_user_id" jdbcType="BIGINT" property="publishUserId"/>
         <result column="post_title" jdbcType="VARCHAR" property="postTitle"/>
+        <result column="post_summary" jdbcType="VARCHAR" property="postSummary"/>
+        <result column="post_cover" jdbcType="VARCHAR" property="postCover"/>
+        <result column="post_slug" jdbcType="VARCHAR" property="postSlug"/>
+        <result column="scheduled_time" jdbcType="TIMESTAMP" property="scheduledTime"/>
         <result column="post_category_id" jdbcType="INTEGER" property="postCategoryId"/>
         <result column="post_category_name" jdbcType="VARCHAR" property="postCategoryName"/>
         <result column="post_status" jdbcType="TINYINT" property="postStatus"/>
@@ -19,8 +23,9 @@
         <result column="post_content" jdbcType="LONGVARCHAR" property="postContent"/>
     </resultMap>
     <sql id="Base_Column_List">
-    post_id, publish_user_id, post_title, post_category_id, post_category_name,
-    post_status, post_views, post_comments, post_collects, last_update_time,
+    post_id, publish_user_id, post_title, post_summary, post_cover, post_slug,
+    post_category_id, post_category_name, post_status, scheduled_time,
+    post_views, post_comments, post_collects, last_update_time,
     create_time
     </sql>
     <sql id="Blob_Column_List">
@@ -67,7 +72,9 @@
             and post_category_id = #{categoryId}
         </if>
         <if test="keyword!=null and keyword!=''">
-            and post_title like CONCAT('%',#{keyword},'%')
+            and (post_title like CONCAT('%',#{keyword},'%')
+                 or post_summary like CONCAT('%',#{keyword},'%')
+                 or post_content like CONCAT('%',#{keyword},'%'))
         </if>
         <choose>
             <!-- 周榜 -->
@@ -123,7 +130,9 @@
             and post_category_id = #{categoryId}
         </if>
         <if test="keyword!=null and keyword!=''">
-            and post_title like CONCAT('%',#{keyword},'%')
+            and (post_title like CONCAT('%',#{keyword},'%')
+                 or post_summary like CONCAT('%',#{keyword},'%')
+                 or post_content like CONCAT('%',#{keyword},'%'))
         </if>
         <choose>
             <!-- 周榜 -->
@@ -146,17 +155,21 @@
     </delete>
     <insert id="insert" parameterType="com.sw.blog.entity.SWBlogPost">
         insert into tb_sw_blog_post (post_id, publish_user_id, post_title,
+                                 post_summary, post_cover, post_slug,
                                  post_category_id, post_category_name,
-                                 post_status, post_views, post_comments,
+                                 post_status, scheduled_time, post_views, post_comments,
                                  post_collects, last_update_time,
                                  create_time, post_content)
         values (#{postId,jdbcType=BIGINT}, #{publishUserId,jdbcType=BIGINT}, #{postTitle,jdbcType=VARCHAR},
+                #{postSummary,jdbcType=VARCHAR}, #{postCover,jdbcType=VARCHAR}, #{postSlug,jdbcType=VARCHAR},
                 #{postCategoryId,jdbcType=INTEGER}, #{postCategoryName,jdbcType=VARCHAR},
-                #{postStatus,jdbcType=TINYINT}, #{postViews,jdbcType=BIGINT}, #{postComments,jdbcType=BIGINT},
+                #{postStatus,jdbcType=TINYINT}, #{scheduledTime,jdbcType=TIMESTAMP},
+                #{postViews,jdbcType=BIGINT}, #{postComments,jdbcType=BIGINT},
                 #{postCollects,jdbcType=BIGINT}, #{lastUpdateTime,jdbcType=TIMESTAMP},
                 #{createTime,jdbcType=TIMESTAMP}, #{postContent,jdbcType=LONGVARCHAR})
     </insert>
-    <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogPost">
+    <insert id="insertSelective" parameterType="com.sw.blog.entity.SWBlogPost"
+            useGeneratedKeys="true" keyProperty="postId">
         insert into tb_sw_blog_post
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="postId != null">
@@ -168,6 +181,15 @@
             <if test="postTitle != null">
                 post_title,
             </if>
+            <if test="postSummary != null">
+                post_summary,
+            </if>
+            <if test="postCover != null">
+                post_cover,
+            </if>
+            <if test="postSlug != null">
+                post_slug,
+            </if>
             <if test="postCategoryId != null">
                 post_category_id,
             </if>
@@ -176,6 +198,9 @@
             </if>
             <if test="postStatus != null">
                 post_status,
+            </if>
+            <if test="scheduledTime != null">
+                scheduled_time,
             </if>
             <if test="postViews != null">
                 post_views,
@@ -206,6 +231,15 @@
             <if test="postTitle != null">
                 #{postTitle,jdbcType=VARCHAR},
             </if>
+            <if test="postSummary != null">
+                #{postSummary,jdbcType=VARCHAR},
+            </if>
+            <if test="postCover != null">
+                #{postCover,jdbcType=VARCHAR},
+            </if>
+            <if test="postSlug != null">
+                #{postSlug,jdbcType=VARCHAR},
+            </if>
             <if test="postCategoryId != null">
                 #{postCategoryId,jdbcType=INTEGER},
             </if>
@@ -214,6 +248,9 @@
             </if>
             <if test="postStatus != null">
                 #{postStatus,jdbcType=TINYINT},
+            </if>
+            <if test="scheduledTime != null">
+                #{scheduledTime,jdbcType=TIMESTAMP},
             </if>
             <if test="postViews != null">
                 #{postViews,jdbcType=BIGINT},
@@ -244,6 +281,15 @@
             <if test="postTitle != null">
                 post_title = #{postTitle,jdbcType=VARCHAR},
             </if>
+            <if test="postSummary != null">
+                post_summary = #{postSummary,jdbcType=VARCHAR},
+            </if>
+            <if test="postCover != null">
+                post_cover = #{postCover,jdbcType=VARCHAR},
+            </if>
+            <if test="postSlug != null">
+                post_slug = #{postSlug,jdbcType=VARCHAR},
+            </if>
             <if test="postCategoryId != null">
                 post_category_id = #{postCategoryId,jdbcType=INTEGER},
             </if>
@@ -252,6 +298,9 @@
             </if>
             <if test="postStatus != null">
                 post_status = #{postStatus,jdbcType=TINYINT},
+            </if>
+            <if test="scheduledTime != null">
+                scheduled_time = #{scheduledTime,jdbcType=TIMESTAMP},
             </if>
             <if test="postViews != null">
                 post_views = #{postViews,jdbcType=BIGINT},
@@ -324,5 +373,71 @@
     <select id="getAllTitle" resultType="com.sw.blog.entity.SWBlogTitle">
         select * from tb_sw_blog_title order by tid desc
     </select>
-    
+
+    <!-- v3.2.0 全文搜索：复用与主列表相同的筛选与排序，仅关键字已改为标题+摘要+正文 -->
+    <select id="findSWBlogPostListByFullText" parameterType="Map" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from tb_sw_blog_post where post_status = 1
+        <if test="categoryId!=null and categoryId!=''">
+            and post_category_id = #{categoryId}
+        </if>
+        <if test="keyword!=null and keyword!=''">
+            and (post_title like CONCAT('%',#{keyword},'%')
+                 or post_summary like CONCAT('%',#{keyword},'%')
+                 or post_content like CONCAT('%',#{keyword},'%'))
+        </if>
+        <choose>
+            <when test="orderBy!=null and orderBy=='new'">order by post_id desc</when>
+            <when test="orderBy!=null and orderBy=='comment'">order by post_comments desc</when>
+            <otherwise>order by last_update_time desc, post_views desc, post_comments desc</otherwise>
+        </choose>
+        <if test="start!=null and limit!=null">limit #{start},#{limit}</if>
+    </select>
+    <select id="getTotalSWBlogPostsByFullText" parameterType="Map" resultType="int">
+        select count(*) from tb_sw_blog_post where post_status = 1
+        <if test="categoryId!=null and categoryId!=''">
+            and post_category_id = #{categoryId}
+        </if>
+        <if test="keyword!=null and keyword!=''">
+            and (post_title like CONCAT('%',#{keyword},'%')
+                 or post_summary like CONCAT('%',#{keyword},'%')
+                 or post_content like CONCAT('%',#{keyword},'%'))
+        </if>
+    </select>
+
+    <!-- v3.2.0 相关文章：同分类的其他已发布文章 -->
+    <select id="findRelatedPosts" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from tb_sw_blog_post
+        where post_status = 1 and post_id != #{postId}
+          and post_category_id = #{categoryId}
+          and (scheduled_time is null or scheduled_time &lt;= now())
+        order by post_views desc limit #{limit}
+    </select>
+
+    <select id="selectBySlug" resultMap="ResultMapWithBLOBs">
+        select <include refid="Base_Column_List"/>, <include refid="Blob_Column_List"/>
+        from tb_sw_blog_post
+        where post_slug = #{slug} and post_status = 1
+        limit 1
+    </select>
+
+    <update id="increaseViews">
+        update tb_sw_blog_post set post_views = post_views + 1 where post_id = #{postId}
+    </update>
+
+    <select id="findLatestPublished" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from tb_sw_blog_post
+        where post_status = 1 and (scheduled_time is null or scheduled_time &lt;= now())
+        order by create_time desc limit #{limit}
+    </select>
+
+    <select id="findAllPublishedForSitemap" resultMap="BaseResultMap">
+        select post_id, last_update_time
+        from tb_sw_blog_post
+        where post_status = 1 and (scheduled_time is null or scheduled_time &lt;= now())
+        order by post_id
+    </select>
+
 </mapper>
