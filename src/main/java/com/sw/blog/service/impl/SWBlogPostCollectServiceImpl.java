@@ -35,7 +35,7 @@ public class SWBlogPostCollectServiceImpl implements SWBlogPostCollectService {
 
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return false;
         }
@@ -67,7 +67,7 @@ public class SWBlogPostCollectServiceImpl implements SWBlogPostCollectService {
 
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return false;
         }

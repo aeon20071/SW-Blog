@@ -8,8 +8,11 @@ package com.sw.blog.service.impl;
 
 import com.sw.blog.common.Constants;
 import com.sw.blog.common.ServiceResultEnum;
+import com.sw.blog.common.SWBlogPermission;
+import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.SWBlogUser;
+import com.sw.blog.service.SWBlogAuditLogService;
 import com.sw.blog.service.SWBlogUserService;
 import com.sw.blog.util.MD5Util;
 import com.sw.blog.util.SystemUtil;
@@ -23,28 +26,29 @@ import java.util.List;
 @Service
 public class SWBlogUserServiceImpl implements SWBlogUserService {
 
+    private static final String AUDIT_TARGET_USER = "user";
+
     @Autowired
     private SWBlogUserMapper swBlogUserMapper;
+
+    @Autowired
+    private SWBlogAuditLogService auditLogService;
 
     @Override
     public String register(String loginName, String password, String nickName) {
         if (swBlogUserMapper.selectByLoginName(loginName) != null) {
             return ServiceResultEnum.SAME_LOGIN_NAME_EXIST.getResult();
         }
-        //注册用户（一律为普通会员，管理员角色只能由数据库授予）
+        // 注册用户一律最低级会员；任何高等级角色只能由后台高等级账号授予
         SWBlogUser registerUser = new SWBlogUser();
         registerUser.setLoginName(loginName);
         registerUser.setNickName(nickName);
-        registerUser.setUserRole((byte) 0);
-        //默认头像
+        registerUser.setUserRole(SWBlogRole.MEMBER.getCode());
         registerUser.setHeadImgUrl("/images/avatar/default.png");
-        //默认介绍
         registerUser.setIntroduce("这个人很懒，什么都没留下~");
-        //居住地
         registerUser.setLocation("未知");
         registerUser.setGender("未知");
-        String passwordMD5 = MD5Util.MD5Encode(password, "UTF-8");
-        registerUser.setPasswordMd5(passwordMD5);
+        registerUser.setPasswordMd5(MD5Util.MD5Encode(password, "UTF-8"));
         if (swBlogUserMapper.insertSelective(registerUser) > 0) {
             return ServiceResultEnum.SUCCESS.getResult();
         }
@@ -54,9 +58,14 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Override
     public String login(String loginName, String passwordMD5, HttpSession httpSession) {
         SWBlogUser user = swBlogUserMapper.selectByLoginNameAndPasswd(loginName, passwordMD5);
-        if (user != null && httpSession != null) {
+        if (user == null) {
+            return ServiceResultEnum.LOGIN_ERROR.getResult();
+        }
+        if (user.isBanned()) {
+            return "账号已被封禁，无法登录";
+        }
+        if (httpSession != null) {
             httpSession.setAttribute(Constants.USER_SESSION_KEY, user);
-            //修改最近登录时间
             user.setLastLoginTime(new Date());
             swBlogUserMapper.updateByPrimaryKeySelective(user);
             return ServiceResultEnum.SUCCESS.getResult();
@@ -68,7 +77,6 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     public Boolean updateUserInfo(SWBlogUser swBlogUser, HttpSession httpSession) {
         SWBlogUser userTemp = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
         SWBlogUser userFromDB = swBlogUserMapper.selectByPrimaryKey(userTemp.getUserId());
-        //当前用户非空且状态正常才可以进行更改
         if (userFromDB != null && userFromDB.getUserStatus().intValue() == 0) {
             userFromDB.setIntroduce(SystemUtil.cleanString(swBlogUser.getIntroduce()));
             userFromDB.setLocation(SystemUtil.cleanString(swBlogUser.getLocation()));
@@ -85,7 +93,6 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Override
     public Boolean updateUserHeadImg(SWBlogUser swBlogUser, HttpSession httpSession) {
         SWBlogUser userFromDB = swBlogUserMapper.selectByPrimaryKey(swBlogUser.getUserId());
-        //当前用户非空且状态正常才可以进行更改
         if (userFromDB != null && userFromDB.getUserStatus().intValue() == 0) {
             userFromDB.setHeadImgUrl(swBlogUser.getHeadImgUrl());
             if (swBlogUserMapper.updateByPrimaryKeySelective(userFromDB) > 0) {
@@ -104,16 +111,12 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     @Override
     public Boolean updatePassword(Long userId, String originalPassword, String newPassword) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
-        //当前用户非空且状态正常才可以进行更改
         if (swBlogUser != null && swBlogUser.getUserStatus().intValue() == 0) {
             String originalPasswordMd5 = MD5Util.MD5Encode(originalPassword, "UTF-8");
             String newPasswordMd5 = MD5Util.MD5Encode(newPassword, "UTF-8");
-            //比较原密码是否正确
             if (originalPasswordMd5.equals(swBlogUser.getPasswordMd5())) {
-                //设置新密码并修改
                 swBlogUser.setPasswordMd5(newPasswordMd5);
                 if (swBlogUserMapper.updateByPrimaryKeySelective(swBlogUser) > 0) {
-                    //修改成功则返回true
                     return true;
                 }
             }
@@ -127,36 +130,73 @@ public class SWBlogUserServiceImpl implements SWBlogUserService {
     }
 
     @Override
-    public int changeUserState(Long userId) {
-        SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
-        // 管理员账号不允许被禁言，避免后台管理权限被误操作锁死
-        if (swBlogUser == null || swBlogUser.isAdmin()) {
-            return 0;
+    public boolean changeUserStatus(HttpSession session, Long userId, int status, String ip) {
+        SWBlogUser operator = operatorOf(session, SWBlogPermission.USER_MANAGE);
+        SWBlogUser target = operator == null ? null : swBlogUserMapper.selectByPrimaryKey(userId);
+        if (target == null || !operator.canManage(target) || status < 0 || status > 2) {
+            return false;
         }
-        Byte userStatus = swBlogUser.getUserStatus();
-        int i = userStatus.intValue();
-        int pojo;
-        if (i==0){
-            pojo=1;
-        }else {
-            pojo=0;
+        int updated = swBlogUserMapper.changeUserState(userId, status);
+        if (updated > 0) {
+            String statusLabel = status == 0 ? "正常" : (status == 1 ? "禁言" : "封禁");
+            auditLogService.record(session, ip, "user_status", AUDIT_TARGET_USER, userId,
+                    "将 " + target.getNickName() + " 的状态改为「" + statusLabel + "」");
         }
-        swBlogUserMapper.changeUserState(userId,pojo);
-        return 0;
+        return updated > 0;
     }
 
     @Override
-    public int delUser(Long userId) {
-        SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
-        // 管理员账号不允许被删除
-        if (swBlogUser == null || swBlogUser.isAdmin()) {
-            return 0;
+    public boolean changeUserRole(HttpSession session, Long userId, Byte role, String ip) {
+        SWBlogUser operator = operatorOf(session, SWBlogPermission.ROLE_ASSIGN);
+        SWBlogUser target = operator == null ? null : swBlogUserMapper.selectByPrimaryKey(userId);
+        if (target == null || !operator.canManage(target) || !SWBlogRole.isValidCode(role)) {
+            return false;
         }
-        return swBlogUserMapper.delUser(userId);
+        SWBlogRole newRole = SWBlogRole.fromCode(role);
+        SWBlogRole operatorRole = operator.getRole();
+        // 等级严格低于自己；管理级角色（编辑/管理员）只有站长可授予
+        if (!operatorRole.canManage(newRole)) {
+            return false;
+        }
+        if (newRole.atLeast(SWBlogRole.EDITOR) && !operator.hasPermission(SWBlogPermission.ROLE_ASSIGN_STAFF)) {
+            return false;
+        }
+        String oldRoleLabel = target.getRoleLabel();
+        target.setUserRole(role);
+        int updated = swBlogUserMapper.updateByPrimaryKeySelective(target);
+        if (updated > 0) {
+            auditLogService.record(session, ip, "role_change", AUDIT_TARGET_USER, userId,
+                    "将 " + target.getNickName() + " 的角色由「" + oldRoleLabel
+                            + "」改为「" + newRole.getLabel() + "」");
+        }
+        return updated > 0;
+    }
+
+    @Override
+    public boolean delUser(HttpSession session, Long userId, String ip) {
+        SWBlogUser operator = operatorOf(session, SWBlogPermission.USER_MANAGE);
+        SWBlogUser target = operator == null ? null : swBlogUserMapper.selectByPrimaryKey(userId);
+        if (target == null || !operator.canManage(target)) {
+            return false;
+        }
+        int deleted = swBlogUserMapper.delUser(userId);
+        if (deleted > 0) {
+            auditLogService.record(session, ip, "user_delete", AUDIT_TARGET_USER, userId,
+                    "删除会员 " + target.getNickName());
+        }
+        return deleted > 0;
     }
 
     @Override
     public List<SWBlogUser> getUserBySearch(String value) {
         return swBlogUserMapper.getUserBySearch(value);
+    }
+
+    private SWBlogUser operatorOf(HttpSession session, String permission) {
+        if (session == null) {
+            return null;
+        }
+        SWBlogUser operator = (SWBlogUser) session.getAttribute(Constants.USER_SESSION_KEY);
+        return operator != null && operator.hasPermission(permission) ? operator : null;
     }
 }

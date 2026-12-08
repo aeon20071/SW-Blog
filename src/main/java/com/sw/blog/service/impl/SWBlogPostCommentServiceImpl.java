@@ -45,7 +45,7 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
         }
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(postComment.getCommentUserId());
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return false;
         }
@@ -107,7 +107,7 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
 
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return false;
         }

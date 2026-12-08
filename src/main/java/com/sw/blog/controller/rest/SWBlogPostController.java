@@ -2,6 +2,8 @@ package com.sw.blog.controller.rest;
 
 import com.sw.blog.common.Constants;
 import com.sw.blog.common.ServiceResultEnum;
+import com.sw.blog.common.SWBlogPermission;
+import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.entity.SWBlogCommentListEntity;
 import com.sw.blog.entity.SWBlogPost;
 import com.sw.blog.entity.SWBlogPostCategory;
@@ -116,8 +118,8 @@ public class SWBlogPostController {
         if (swBlogPost == null) {
             return "error/error_404";
         }
-        if (!swBlogUser.getUserId().equals(swBlogPost.getPublishUserId())) {
-            request.setAttribute("message", "非本人发帖，无权限修改");
+        if (!canEditPost(swBlogUser, swBlogPost)) {
+            request.setAttribute("message", "非本人发帖且无编辑权限，无法修改");
             return "error/error";
         }
         request.setAttribute("swBlogPost", swBlogPost);
@@ -173,6 +175,10 @@ public class SWBlogPostController {
         swBlogPost.setPostContent(postContent);
         swBlogPost.setPostCategoryId(postCategoryId);
         swBlogPost.setPostCategoryName(swBlogPostCategory.getCategoryName());
+        // v3.0.0：认证作者及以上免审直接发布，会员投稿仍需后台审核
+        SWBlogRole fresh = roleOf(swBlogUser.getUserId());
+        swBlogPost.setPostStatus((byte) (fresh != null
+                && fresh.atLeast(SWBlogRole.AUTHOR) ? 1 : 0));
         if (swBlogPostService.savePost(swBlogPost) > 0) {
             httpSession.removeAttribute(Constants.VERIFY_CODE_KEY);//清空session中的验证码信息
             return ResultGenerator.genSuccessResult();
@@ -212,8 +218,8 @@ public class SWBlogPostController {
         if (temp == null) {
             return ResultGenerator.genFailResult("postId参数错误");
         }
-        if (!swBlogUser.getUserId().equals(temp.getPublishUserId())) {
-            return ResultGenerator.genFailResult("非本人发帖，无权限修改");
+        if (!canEditPost(swBlogUser, temp)) {
+            return ResultGenerator.genFailResult("非本人发帖且无编辑权限，无法修改");
         }
         if (!StringUtils.hasLength(postTitle)) {
             return ResultGenerator.genFailResult("postTitle参数错误");
@@ -249,5 +255,21 @@ public class SWBlogPostController {
         } else {
             return ResultGenerator.genFailResult("请求失败，请检查参数及账号是否有操作权限");
         }
+    }
+
+    /** 作者本人可改自己的文章；编辑及以上可改任意文章。角色按库中最新值判断。 */
+    private boolean canEditPost(SWBlogUser currentUser, SWBlogPost post) {
+        if (currentUser == null || post == null) {
+            return false;
+        }
+        SWBlogUser latest = swBlogUserService.getUserById(currentUser.getUserId());
+        return latest != null && (latest.getUserId().equals(post.getPublishUserId())
+                || latest.hasPermission(SWBlogPermission.POST_EDIT_ANY));
+    }
+
+    /** 发帖权限按库中最新角色判断，防止会话里的旧等级越权。 */
+    private SWBlogRole roleOf(Long userId) {
+        SWBlogUser latest = swBlogUserService.getUserById(userId);
+        return latest == null ? null : latest.getRole();
     }
 }

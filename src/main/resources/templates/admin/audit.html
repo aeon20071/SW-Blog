@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('操作审计 · SW-Blog 后台')"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <div th:replace="admin/common/nav_Component::nav('audit')"></div>
+    <div class="admin-main">
+        <div th:replace="admin/common/top2_Component::top('操作审计', '最近 100 条敏感操作记录')"></div>
+
+        <main class="admin-content">
+            <div class="admin-page-head">
+                <div>
+                    <h1>操作审计</h1>
+                    <p>文章审核、公告管理、会员状态与角色变更均留痕，记录不可在后台修改</p>
+                </div>
+            </div>
+            <section class="admin-card">
+                <table class="admin-table is-compact">
+                    <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th><th>来源 IP</th></tr></thead>
+                    <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${#dates.format(log.getCreateTime(), 'yyyy-MM-dd HH:mm')}">2026-12-08 10:00</td>
+                        <td th:text="${log.getOperatorName()}">系统</td>
+                        <td><span class="admin-badge is-accent" th:text="${log.getAction()}">role_change</span></td>
+                        <td th:text="|${log.getTargetType()} #${log.getTargetId()}|">user #0</td>
+                        <td th:text="${log.getDetail()}">—</td>
+                        <td th:text="${log.getIp()}">127.0.0.1</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}">
+                        <td colspan="6" class="admin-empty">暂无审计记录，执行 SW-SQL-upgrade-v5.sql 后开始记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

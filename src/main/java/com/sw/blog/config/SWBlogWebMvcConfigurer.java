@@ -35,7 +35,7 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/fonts/**",
                         "/layui/**", "/admin/css/**", "/admin/js/**", "/admin/fonts/**", "/upload/**");
-        // 后台权限保护：统一账号体系，仅管理员角色可进入（入口路由自身放行，由控制器分流）
+        // 后台权限保护：统一账号 + v3.0.0 分级，编辑及以上可进入，敏感路由按权限点校验（入口路由自身放行，由控制器分流）
         registry.addInterceptor(swBlogAdminInterceptor)
                 .addPathPatterns("/admin/**")
                 .excludePathPatterns("/admin/toAdmin", "/admin/tologin",

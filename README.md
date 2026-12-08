@@ -37,8 +37,9 @@ This is a Java web blog for a university software association, adapted from an o
 - **站点概览**：注册会员、文章总数、评论总数、待审核文章四张统计卡片。
 - **文章审核**：文章通过 / 驳回、一键通过全部待审文章。
 - **公告管理**：首页公告的发布与删除。
-- **会员管理**：会员搜索、禁言 / 解禁、删除会员；管理员账号受保护，不可禁言或删除。
-- **统一账号与权限**：前后台共用同一账号体系，`user_role=1` 的管理员登录后从头像菜单直达后台；普通会员访问 `/admin/**` 返回 403，未登录跳转统一登录页。
+- **会员管理**：会员搜索、禁言 / 解禁、封禁 / 解封、删除会员、分配角色；等级严格低于自己的账号才可操作，同级与更高等级受保护。
+- **统一账号与五级权限**：前后台共用同一账号，`user_role` 0=会员、1=认证作者、2=编辑、3=管理员、4=站长，连同未登录游客构成六级访问层。编辑及以上可进后台，管理员及以上可管会员与查看审计，站长独有授予管理级角色的权限。
+- **操作审计**：文章审核、公告增删、会员状态变更、角色分配与删除账号写入 `tb_sw_blog_audit_log`，后台「操作审计」页展示最近 100 条记录（管理员及以上）。
 
 ### 2.3 外观与主题 Appearance
 
@@ -58,7 +59,7 @@ This is a Java web blog for a university software association, adapted from an o
    ▼
 拦截器链 Interceptor Chain
    ├─ SWBlogAutoLoginInterceptor    「记住我」cookie 恢复 session
-   ├─ SWBlogAdminInterceptor        后台角色校验（/admin/**，仅管理员）
+   ├─ SWBlogAdminInterceptor        后台分级鉴权（/admin/**，按权限点校验）
    └─ SWBlogLoginInterceptor        前台登录态校验
    ▼
 Controller  ── 页面路由 / REST 接口 / 统一 Result 返回
@@ -91,11 +92,11 @@ MySQL 8  ──  sw_blog_db
 
 ### 3.3 数据库设计 Database Design
 
-数据库 `sw_blog_db`，共 8 张表：
+数据库 `sw_blog_db`，共 9 张业务表（升级脚本另建 1 张迁移标记表）：
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
-| `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台管理员） | `user_id`、`login_name`、`password_md5`、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`、`user_role`（0 会员 / 1 管理员）、`last_login_time` |
+| `tb_sw_blog_user` | 全站统一账号（前台会员 + 后台各级角色） | `user_id`、`login_name`、`password_md5`、`nick_name`、`head_img_url`、`gender`、`location`、`introduce`、`user_status`（0 正常 / 1 禁言 / 2 封禁）、`user_role`（0 会员 / 1 认证作者 / 2 编辑 / 3 管理员 / 4 站长）、`last_login_time` |
 | `tb_sw_blog_post` | 帖子 | `post_id`、`publish_user_id`、`post_title`、`post_content`、`post_category_id`、`post_category_name`（冗余）、`post_status`（0 待审 / 1 通过 / 2 驳回）、`post_views`、`post_comments`、`post_collects` |
 | `tb_post_category` | 文章分类 | `category_id`、`category_name`、`category_rank`、`is_deleted` |
 | `tb_post_comment` | 评论 / 回复 | `comment_id`、`post_id`、`comment_user_id`、`comment_body`、`parent_comment_user_id`（回复对象）、`is_deleted` |
@@ -103,6 +104,7 @@ MySQL 8  ──  sw_blog_db
 | `tb_sw_blog_reaction` | 点赞 / 分享 / 评论点赞统一记录表 | `record_id`、`target_type`（`post_like` / `post_share` / `comment_like`）、`target_id`、`user_id`；唯一键 `(target_type, target_id, user_id)` |
 | `tb_sw_blog_notification` | 站内通知 | `notification_id`、`receiver_id`、`sender_id`（0 为系统）、`type`（`post_approved` / `post_reply` / `comment_reply`）、`post_id`、`comment_id`、`content`、`read_status` |
 | `tb_sw_blog_title` | 首页协会公告 | `tid`、`title`、`turl` |
+| `tb_sw_blog_audit_log` | 敏感操作审计（v3.0.0） | `log_id`、`operator_id`、`operator_name`、`action`、`target_type`、`target_id`、`detail`、`ip`、`create_time` |
 
 设计要点：
 
@@ -118,11 +120,17 @@ MySQL 8  ──  sw_blog_db
 - 令牌格式为 `userId:expiresAtMillis:HmacSHA256(payload)`，HMAC 密钥由服务端常量与用户密码 MD5 共同组成；修改密码后旧令牌立即失效。
 - `SWBlogAutoLoginInterceptor` 注册在前台登录校验之前：session 失效但 cookie 有效时，按 userId 查库、校验签名与有效期并恢复 session；令牌过期、伪造或账号封禁时清除 cookie。
 
-**后台鉴权（v2.9.0 统一账号）**
+**账号分级与权限点（v3.0.0）**
 
-- 前后台共用 `session.swBlogUser`，无独立管理员会话。`SWBlogAdminInterceptor` 注册在自动登录之后、拦截 `/admin/**`：未登录跳 `/login?redirect=/admin/toindex`；已登录则按库中最新 `user_role` 与 `user_status` 校验，非管理员或已禁言返回 403 错误页。
+- 六级访问层：未登录游客 → 会员 0 → 认证作者 1 → 编辑 2 → 管理员 3 → 站长 4。角色只表达等级与「能管理谁」，具体能力由 `SWBlogPermission` 权限点 + `SWBlogRolePermissions` 映射表决定：
+  - 编辑及以上：进入后台、审核文章、一键通过、公告 / 分类管理、编辑他人文章；
+  - 管理员及以上：会员搜索、禁言 / 封禁 / 删除、分配低级角色、查看审计；
+  - 站长独有：授予编辑 / 管理员等管理级角色、站点设置权限点（预留）。
+- 作者及以上发帖免审直接发布（`post_status=1`），会员投稿仍为待审（`post_status=0`）；认证作者可编辑自己的文章，编辑可编辑任意文章。
+- `SWBlogAdminInterceptor` 注册在自动登录之后、拦截 `/admin/**`：未登录跳统一登录页；每次按库中最新 `user_role` 与 `user_status` 校验，等级不足或已封禁返回 403。后台路由按前缀映射到权限点二次校验，不能靠隐藏菜单绕过。
+- 三条硬规则：注册一律最低级会员；禁止管理等级大于或等于自己的账号（不允许操作自己）；角色变更写审计且立即生效（拦截器每次查库，旧会话角色不会越权）。
+- `user_status` 拆为 0 正常 / 1 禁言 / 2 封禁：禁言只禁发帖评论等写入，封禁直接禁止登录且自动登录令牌失效。
 - 后台入口 `/admin/toAdmin` 做同样分流；旧 `/admin/login` 地址重定向到入口。后台「退出」即全站退出（`/logout`，同时清除记住我 cookie）。
-- 注册账号一律 `user_role=0`；管理员角色仅能通过数据库授予。禁言 / 删除接口对管理员账号直接拒绝。
 
 **互动计数**
 
@@ -264,7 +272,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 8 张表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时先执行 `SW-SQL-upgrade-v3.sql`（表名迁移），再执行 `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、授予管理员、删除独立管理员表）。
+2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 8 张表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）。三个脚本均可重复执行。
 3. 构建并运行：
 
    ```bash
@@ -278,12 +286,15 @@ The member manager searches users, shows a profile card, and supports mute / unm
 
 ### 演示账号 Demo Accounts
 
-| 角色 | 账号 | 密码 |
-| --- | --- | --- |
-| 管理员（可登录后台） | `swa@swa.edu.cn` | `123456` |
-| 普通会员 | 见 `tb_sw_blog_user`（如 `teacher@swa.edu.cn`） | `123456` |
+| 角色 | 账号 | 密码 | 可做什么 |
+| --- | --- | --- | --- |
+| 站长（4） | `swa@swa.edu.cn` | `123456` | 全部权限，含授予管理级角色、审计 |
+| 管理员（3） | `president@swa.edu.cn` | `123456` | 会员管理、分配会员/作者、审计 |
+| 编辑（2） | `teacher@swa.edu.cn` | `123456` | 进后台、审文章、管公告、编辑任意文章 |
+| 认证作者（1） | `zhou@swa.edu.cn` | `123456` | 免审发布、编辑自己的文章 |
+| 会员（0） | 其余账号（如 `man@swa.edu.cn`） | `123456` | 投稿待审、评论、点赞、收藏 |
 
-前后台统一从 `/login` 登录；管理员登录后头像菜单出现「后台管理」入口。
+前后台统一从 `/login` 登录；编辑及以上登录后头像菜单出现「后台管理」入口。封禁账号无法登录，禁言账号仍可浏览但不能发帖评论。
 
 ### 常见问题 Notes
 
@@ -301,7 +312,8 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `src/main/resources/mapper` | MyBatis Mapper XML |
 | `SW-SQL.sql` | 全新安装：建库、建表与演示数据 |
 | `SW-SQL-upgrade-v3.sql` | 旧库到新表结构的迁移脚本（完整复制数据、旧库保留、可重复执行） |
-| `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、授予管理员、删除独立管理员表（可重复执行） |
+| `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、删除独立管理员表（可重复执行） |
+| `SW-SQL-upgrade-v5.sql` | 权限分级升级：审计 / 迁移标记表、角色映射、演示角色分配（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -480,6 +492,16 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 管理员账号保护：注册一律普通会员，角色仅能由数据库授予；禁言 / 删除接口对管理员直接拒绝，会员管理页对管理员隐藏相应按钮并新增「角色」列与角色徽章。
 - 后台「退出」即全站退出（清 session 与记住我 cookie）；旧 `/admin/login` 地址保留重定向兼容。
 - 新增 `SW-SQL-upgrade-v4.sql` 幂等升级脚本（加列、授权、迁移旧管理员邮箱账号、删表）；`SW-SQL.sql` 同步更新为 8 张表。
+
+### v3.0.0 · 账号权限分级与操作审计（2026-12-08）
+
+- 角色模型由「会员 / 管理员」两级扩为五级账号 `user_role` 0=会员、1=认证作者、2=编辑、3=管理员、4=站长，加未登录游客共六级访问层；新增 `SWBlogRole`、`SWBlogPermission`、`SWBlogRolePermissions`，把能力从角色数字中拆出，业务统一按权限点判断。
+- 后台准入放宽到编辑及以上，并按路由二次校验权限点：内容审核 / 公告给编辑，会员管理与审计给管理员；作者免审发布、编辑可编辑任意文章，会员投稿仍需审核。
+- 会员管理页新增角色分配下拉、封禁 / 解封、`canManage()` 等级保护；角色只能分配给自己等级以下的账号，编辑 / 管理员等管理级角色仅站长可授予，任何角色变更都写审计。
+- `user_status` 拆为 0 正常 / 1 禁言 / 2 封禁：禁言只阻止写入，封禁禁止登录并使自动登录令牌失效；帖子、评论、收藏的写入校验同步覆盖封禁状态。
+- 新增 `tb_sw_blog_audit_log` 与后台「操作审计」页，记录审核、公告增删、状态变更、角色分配与删除会员（最近 100 条，管理员及以上可见）。
+- 新增 `SW-SQL-upgrade-v5.sql`（幂等迁移旧管理员与演示角色），`SW-SQL.sql` 同步为 9 张业务表；README 功能、架构、数据库与演示账号说明同步更新。
+- 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；五级账号后台路由 **25/25** 通过，分级业务（越权拦截、角色分配、禁言 / 封禁、审计）**12/12** 通过；作者发帖 `post_status=1`、会员发帖 `post_status=0` 实测正确，测试数据已清理。
 
 ## 8. 许可证 License
 

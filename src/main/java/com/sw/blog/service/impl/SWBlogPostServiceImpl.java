@@ -35,7 +35,7 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     @Override
     public int savePost(SWBlogPost swBlogPost) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(swBlogPost.getPublishUserId());
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return 0;
         }
@@ -67,7 +67,7 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     public int updateSWBlogPost(SWBlogPost swBlogPost) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(swBlogPost.getPublishUserId());
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return 0;
         }
@@ -85,7 +85,7 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     public int delSWBlogPost(Long userId, Long postId) {
         SWBlogUser swBlogUser = swBlogUserMapper.selectByPrimaryKey(userId);
 
-        if (swBlogUser == null || swBlogUser.getUserStatus().intValue() == 1) {
+        if (swBlogUser == null || swBlogUser.isMuted() || swBlogUser.isBanned()) {
             //账号已被封禁
             return 0;
         }

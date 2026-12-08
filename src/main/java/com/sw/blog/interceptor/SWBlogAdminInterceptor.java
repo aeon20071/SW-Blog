@@ -1,6 +1,14 @@
+/**
+ * SW-Blog · 软件协会官方博客
+ * Copyright (c) 2026 aeon20071 all rights reserved.
+ * Author: aeon20071  |  https://github.com/aeon20071/SW-Blog
+ * 版权所有，侵权必究！
+ */
 package com.sw.blog.interceptor;
 
 import com.sw.blog.common.Constants;
+import com.sw.blog.common.SWBlogPermission;
+import com.sw.blog.common.SWBlogRolePermissions;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.SWBlogUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,11 +20,11 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 /**
- * 后台权限保护（v2.9.0 统一账号体系）：
- * 前后台共用同一账号与登录入口，仅 user_role=1 的管理员可进入后台。
- * - 未登录：跳到统一登录页，登录成功后回跳后台；
- * - 已登录但非管理员（或已被禁言）：返回 403 错误页。
- * 角色与状态每次按库中最新值校验，避免会话里的旧角色越权。
+ * 后台权限保护（v3.0.0 账号权限分级）：
+ * - 编辑及以上才能进入后台，未登录跳统一登录页；
+ * - 后台路由按权限点二次校验：内容审核 / 公告管理给编辑，会员与角色、审计给管理员；
+ * - 角色与状态每次按库中最新值校验，避免会话里的旧角色越权；
+ * - 回写最新资料到 session，供顶栏与模板展示最新角色。
  */
 @Component
 public class SWBlogAdminInterceptor implements HandlerInterceptor {
@@ -34,14 +42,39 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
             return false;
         }
         SWBlogUser latest = swBlogUserService.getUserById(sessionUser.getUserId());
-        boolean allowed = latest != null && latest.isAdmin()
-                && latest.getUserStatus() != null && latest.getUserStatus() == 0;
-        if (!allowed) {
+        if (latest == null || !latest.canEnterAdmin()) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return false;
         }
-        // 回写最新资料（昵称/头像/角色），后台顶栏展示与库一致
+
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String required = requiredPermission(path);
+        if (required != null && !latest.hasPermission(required)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return false;
+        }
+
         session.setAttribute(Constants.USER_SESSION_KEY, latest);
         return true;
+    }
+
+    /** 后台路由 → 权限点；未列出的路由只要求能进入后台。 */
+    private String requiredPermission(String path) {
+        if (path.startsWith("/admin/toUserAdmin") || path.startsWith("/admin/changeUserState/")
+                || path.startsWith("/admin/changeUserStatus/") || path.startsWith("/admin/deluser/")
+                || path.startsWith("/admin/changeUserRole/")) {
+            return SWBlogPermission.USER_MANAGE;
+        }
+        if (path.startsWith("/admin/auditLog")) {
+            return SWBlogPermission.AUDIT_VIEW;
+        }
+        if (path.startsWith("/admin/toBlogs") || path.startsWith("/admin/changPost")
+                || path.startsWith("/admin/approveAll")) {
+            return SWBlogPermission.POST_REVIEW;
+        }
+        if (path.startsWith("/admin/addTitle") || path.startsWith("/admin/delTile/")) {
+            return SWBlogPermission.NOTICE_MANAGE;
+        }
+        return SWBlogPermission.BACKEND_ACCESS;
     }
 }

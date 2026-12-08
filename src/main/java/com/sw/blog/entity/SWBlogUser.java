@@ -1,5 +1,9 @@
 package com.sw.blog.entity;
 
+import com.sw.blog.common.SWBlogPermission;
+import com.sw.blog.common.SWBlogRole;
+import com.sw.blog.common.SWBlogRolePermissions;
+
 import java.util.Date;
 
 /**
@@ -24,7 +28,7 @@ public class SWBlogUser {
 
     private Byte userStatus;
 
-    /** 角色：0=普通会员，1=管理员（可登录后台） */
+    /** 角色（v3.0.0）：0=会员 1=认证作者 2=编辑 3=管理员 4=站长 */
     private Byte userRole;
 
     private Date lastLoginTime;
@@ -111,9 +115,46 @@ public class SWBlogUser {
         this.userRole = userRole;
     }
 
-    /** 是否管理员（可进入后台） */
+    /** 当前账号的角色对象；空值/未知值按最低级会员处理。 */
+    public SWBlogRole getRole() {
+        return SWBlogRole.fromCode(userRole);
+    }
+
+    /** 角色中文名，供模板与审计展示。 */
+    public String getRoleLabel() {
+        return getRole().getLabel();
+    }
+
+    /** 是否拥有某项能力，业务判断统一走这里。 */
+    public boolean hasPermission(String permission) {
+        return SWBlogRolePermissions.allows(getRole(), permission);
+    }
+
+    /** 是否可进入管理后台（编辑及以上）。 */
+    public boolean canEnterAdmin() {
+        return hasPermission(SWBlogPermission.BACKEND_ACCESS) && !isBanned();
+    }
+
+    /** 兼容旧调用的「管理级账号」判断：管理员与站长都算管理级。 */
     public boolean isAdmin() {
-        return userRole != null && userRole.intValue() == 1;
+        return getRole().atLeast(SWBlogRole.ADMIN);
+    }
+
+    /** 是否封禁：封禁账号不能登录，也不能被自动登录恢复。 */
+    public boolean isBanned() {
+        return userStatus != null && userStatus.intValue() == 2;
+    }
+
+    /** 是否禁言：禁言账号可登录浏览，但不能发帖、评论。 */
+    public boolean isMuted() {
+        return userStatus != null && userStatus.intValue() == 1;
+    }
+
+    /** 等级严格高于目标账号才可以管理对方；不允许操作自己。 */
+    public boolean canManage(SWBlogUser target) {
+        return target != null && target.getUserId() != null
+                && !target.getUserId().equals(this.userId)
+                && getRole().canManage(target.getRole());
     }
 
     public Date getLastLoginTime() {

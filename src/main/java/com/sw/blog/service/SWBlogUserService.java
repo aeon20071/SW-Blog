@@ -13,66 +13,30 @@ import java.util.List;
 
 public interface SWBlogUserService {
 
-    /**
-     * 用户注册
-     *
-     * @param loginName
-     * @param password
-     * @return
-     */
+    /** 用户注册：一律最低级会员。 */
     String register(String loginName, String password, String nickName);
 
-    /**
-     * 登录
-     *
-     * @param loginName
-     * @param passwordMD5
-     * @param httpSession
-     * @return
-     */
+    /** 登录：封禁账号拒绝登录。 */
     String login(String loginName, String passwordMD5, HttpSession httpSession);
 
-    /**
-     * 修改用户信息
-     *
-     * @param swBlogUser
-     * @param httpSession
-     * @return
-     */
     Boolean updateUserInfo(SWBlogUser swBlogUser, HttpSession httpSession);
 
-    /**
-     * 修改用户头像
-     *
-     * @param swBlogUser
-     * @return
-     */
     Boolean updateUserHeadImg(SWBlogUser swBlogUser, HttpSession httpSession);
 
-    /**
-     * 获取用户详情
-     *
-     * @param userId
-     * @return
-     */
     SWBlogUser getUserById(Long userId);
 
-    /**
-     * 修改密码
-     *
-     * @param userId
-     * @param originalPassword
-     * @param newPassword
-     * @return
-     */
     Boolean updatePassword(Long userId, String originalPassword, String newPassword);
 
     List<SWBlogUser> getAllUser();
 
-    int changeUserState(Long userId);
+    /** 设置账号状态：0 正常 / 1 禁言 / 2 封禁，含角色与等级校验并写审计。 */
+    boolean changeUserStatus(HttpSession session, Long userId, int status, String ip);
 
-    int delUser(Long userId);
+    /** 分配角色，含等级校验（只能分配低于自己的角色）并写审计。 */
+    boolean changeUserRole(HttpSession session, Long userId, Byte role, String ip);
+
+    /** 删除账号，含等级校验并写审计。 */
+    boolean delUser(HttpSession session, Long userId, String ip);
 
     List<SWBlogUser> getUserBySearch(String value);
-
 }

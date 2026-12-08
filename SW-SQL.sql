@@ -2,8 +2,9 @@
  SW-Blog 初始化脚本 · 信息学院软件协会官方博客
  数据按「大学软件协会」定位重制：协会公告 / 技术分享 / 活动回顾 / 学习资源 / 问答讨论 / 项目展示 / 招新纳新
  时间统一用 DATE_SUB(NOW(), INTERVAL n HOUR) 生成，保证任意时间导入后「本周热议」「周榜」都有内容。
- 账号密码（v2.9.0 统一账号）：前后台共用 tb_sw_blog_user，密码统一 123456（MD5）；
- 管理员为 swa@swa.edu.cn（user_role=1），登录后从头像菜单进入后台，其余账号为普通会员。
+ 账号密码（v3.0.0 权限分级）：前后台共用 tb_sw_blog_user，密码统一 123456（MD5）；
+ 角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长（未登录游客为第六级访问层）。
+ swa 为站长，president 为管理员，teacher 为编辑，zhou 为认证作者，其余为会员。
 */
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -45,8 +46,8 @@ CREATE TABLE `tb_sw_blog_user` (
   `gender` varchar(4) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '性别',
   `location` varchar(4) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '居住地',
   `introduce` varchar(32) CHARACTER SET utf8 NOT NULL DEFAULT '' COMMENT '个人简介',
-  `user_status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '用户状态 0=正常 1=禁言',
-  `user_role` tinyint(1) NOT NULL DEFAULT '0' COMMENT '账号角色 0=普通会员 1=管理员(可登录后台)',
+  `user_status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '用户状态 0=正常 1=禁言 2=封禁',
+  `user_role` tinyint(1) NOT NULL DEFAULT '0' COMMENT '账号角色 0=会员 1=认证作者 2=编辑 3=管理员 4=站长',
   `last_login_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '最新登录时间',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
   PRIMARY KEY (`user_id`) USING BTREE
@@ -112,6 +113,23 @@ CREATE TABLE `tb_sw_blog_notification` (
   KEY `idx_notice_receiver` (`receiver_id`,`read_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+/* ---------- v3.0.0 操作审计：审核 / 会员管理 / 角色变更留痕 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_audit_log`;
+CREATE TABLE `tb_sw_blog_audit_log` (
+  `log_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '审计主键',
+  `operator_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '操作人id，0 为系统',
+  `operator_name` varchar(32) NOT NULL DEFAULT '' COMMENT '操作人昵称快照',
+  `action` varchar(64) NOT NULL DEFAULT '' COMMENT '动作：post_approve / user_status / role_change 等',
+  `target_type` varchar(32) NOT NULL DEFAULT '' COMMENT '对象类型：post / user / title',
+  `target_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '对象id',
+  `detail` varchar(255) NOT NULL DEFAULT '' COMMENT '操作详情',
+  `ip` varchar(64) NOT NULL DEFAULT '' COMMENT '操作来源 IP',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+  PRIMARY KEY (`log_id`),
+  KEY `idx_audit_time` (`create_time`),
+  KEY `idx_audit_operator` (`operator_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 /* ---------- 分类 ---------- */
@@ -148,8 +166,11 @@ INSERT INTO `tb_sw_blog_user` (`user_id`,`login_name`,`password_md5`,`nick_name`
 (19,'cheng@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','产品阿澄','/images/avatar/6.png','女','信院','大三·产品与文档',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
 (20,'juzi@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','考研橘子','/images/avatar/00.jpg','女','信院','大四·备考中',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR));
 
-/* ---------- 管理员授权（v2.9.0 统一账号：user_role=1 可登录后台，其余默认普通会员） ---------- */
-UPDATE `tb_sw_blog_user` SET `user_role`=1 WHERE `user_id`=1;
+/* ---------- v3.0.0 角色授权：站长 / 管理员 / 编辑 / 认证作者 ---------- */
+UPDATE `tb_sw_blog_user` SET `user_role`=4 WHERE `login_name`='swa@swa.edu.cn';
+UPDATE `tb_sw_blog_user` SET `user_role`=3 WHERE `login_name`='president@swa.edu.cn';
+UPDATE `tb_sw_blog_user` SET `user_role`=2 WHERE `login_name`='teacher@swa.edu.cn';
+UPDATE `tb_sw_blog_user` SET `user_role`=1 WHERE `login_name`='zhou@swa.edu.cn';
 
 /* ---------- 协会公告（首页右栏） ---------- */
 INSERT INTO `tb_sw_blog_title` (`tid`,`title`,`turl`) VALUES
