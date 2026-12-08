@@ -626,6 +626,12 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **相关阅读**：`findRelatedByTags` 按共同标签推荐正文末尾相关阅读，规避 `ONLY_FULL_GROUP_BY` 限制。
 - **验证**：新增 `MarkdownRendererTest`（4 例）、`MentionUtilTest`（3 例）、`SWBlogP1IntegrationTest`（7 例）；全量 `mvn test` **56/56 通过**，`mvn clean package` 成功，应用日志 0 ERROR，首页 / 订阅页 200，未登录访问详情与后台正确 302。数据库升级前已备份至 `backups/`。
 
+### v3.7.1 · 审核台待审评论查询修复（2026-12-08）
+
+- 修复 `SWBlogModerationLogMapper.findPending` 误用 `c.create_time`：评论表的时间列实际为 `comment_create_time`，导致站长进入 `/admin/toModeration` 时 500。
+- 新增回归测试 `moderationConsoleRendersPendingComment`，插入待审评论后直接断言审核台渲染出该评论，避免「状态码 200 但页面是错误页」的漏检。
+- 全量 `mvn test` **57/57 通过**；已用站长账号实测 `/admin/toModeration` 返回 200 且正常渲染。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。

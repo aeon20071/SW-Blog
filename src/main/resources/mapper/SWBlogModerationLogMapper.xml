@@ -72,7 +72,7 @@
       from tb_sw_blog_post p where p.post_status = 0
       union all
       select 'comment' as target_type, c.comment_id as target_id, c.comment_user_id as author_id,
-             '' as title, c.comment_body as content, c.create_time as create_time
+             '' as title, c.comment_body as content, c.comment_create_time as create_time
       from tb_post_comment c where c.comment_status = 0
     ) t
     order by target_id desc

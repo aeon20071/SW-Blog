@@ -176,6 +176,23 @@ class SWBlogModerationIntegrationTest {
         mvc.perform(get("/admin/toModeration").session(memberSession)).andExpect(status().isForbidden());
     }
 
+    /** 回归：待审评论必须使用 comment_create_time 列，且能渲染到审核台。 */
+    @Test
+    void moderationConsoleRendersPendingComment() throws Exception {
+        String body = "自动审核集成测试待审评论渲染";
+        Long anyPostId = jdbc.queryForObject("select min(post_id) from tb_sw_blog_post", Long.class);
+        jdbc.update("insert into tb_post_comment (post_id, comment_user_id, comment_body, comment_status) "
+                + "values (?, ?, ?, 0)", anyPostId, memberId, body);
+
+        SWBlogUser owner = userMapper.selectByLoginName("swa@swa.edu.cn");
+        MvcResult result = mvc.perform(get("/admin/toModeration").session(session(owner)))
+                .andExpect(status().isOk()).andReturn();
+        String html = result.getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(html.contains("待审内容（最近 20 条）"), "审核台应渲染待审内容区");
+        assertTrue(html.contains(body), "审核台应展示待审评论内容");
+        assertFalse(html.contains("Whitelabel Error Page"), "审核台不应落入错误页");
+    }
+
     @Test
     void switchOffFallsBackToLegacyRoleRule() throws Exception {
         siteConfigService.save("auto_mod_enabled", "0", "");
