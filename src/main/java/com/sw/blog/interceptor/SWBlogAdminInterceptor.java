@@ -88,6 +88,11 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
                 || path.startsWith("/admin/restore")) {
             return SWBlogPermission.DATA_BACKUP;
         }
+        // v3.5.0：自动审核规则、日志与待审重审仅站长
+        if (path.startsWith("/admin/toModeration") || path.startsWith("/admin/saveModerationConfig")
+                || path.startsWith("/admin/recheckPending")) {
+            return SWBlogPermission.MODERATION_MANAGE;
+        }
         return SWBlogPermission.BACKEND_ACCESS;
     }
 }

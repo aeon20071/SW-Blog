@@ -31,6 +31,7 @@ public final class SWBlogRolePermissions {
             case SWBlogPermission.ROLE_ASSIGN_STAFF:
             case SWBlogPermission.SITE_SETTINGS:
             case SWBlogPermission.DATA_BACKUP:
+            case SWBlogPermission.MODERATION_MANAGE:
                 return role.atLeast(SWBlogRole.WEBMASTER);
             default:
                 return false;
@@ -65,6 +66,8 @@ public final class SWBlogRolePermissions {
                 return "站点设置";
             case SWBlogPermission.DATA_BACKUP:
                 return "数据备份与恢复";
+            case SWBlogPermission.MODERATION_MANAGE:
+                return "自动审核管理";
             default:
                 return "该操作";
         }

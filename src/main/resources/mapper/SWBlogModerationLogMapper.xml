@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogModerationLogMapper">
+
+  <resultMap id="BaseResultMap" type="com.sw.blog.entity.SWBlogModerationLog">
+    <id column="log_id" jdbcType="BIGINT" property="logId" />
+    <result column="target_type" jdbcType="VARCHAR" property="targetType" />
+    <result column="target_id" jdbcType="BIGINT" property="targetId" />
+    <result column="author_id" jdbcType="BIGINT" property="authorId" />
+    <result column="decision" jdbcType="TINYINT" property="decision" />
+    <result column="score" jdbcType="INTEGER" property="score" />
+    <result column="reasons" jdbcType="VARCHAR" property="reasons" />
+    <result column="sample" jdbcType="VARCHAR" property="sample" />
+    <result column="rule_version" jdbcType="VARCHAR" property="ruleVersion" />
+    <result column="cost_ms" jdbcType="INTEGER" property="costMs" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+
+  <resultMap id="TargetResultMap" type="com.sw.blog.entity.SWBlogModerationTarget">
+    <result column="target_type" jdbcType="VARCHAR" property="targetType" />
+    <result column="target_id" jdbcType="BIGINT" property="targetId" />
+    <result column="author_id" jdbcType="BIGINT" property="authorId" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+
+  <insert id="insert" parameterType="com.sw.blog.entity.SWBlogModerationLog"
+          useGeneratedKeys="true" keyProperty="logId">
+    insert into tb_sw_blog_moderation_log
+      (target_type, target_id, author_id, decision, score, reasons, sample, rule_version, cost_ms)
+    values
+      (#{targetType}, #{targetId}, #{authorId}, #{decision}, #{score}, #{reasons}, #{sample}, #{ruleVersion}, #{costMs})
+  </insert>
+
+  <select id="findRecent" resultMap="BaseResultMap">
+    select log_id, target_type, target_id, author_id, decision, score, reasons, sample,
+           rule_version, cost_ms, create_time
+    from tb_sw_blog_moderation_log
+    order by log_id desc
+    limit #{limit}
+  </select>
+
+  <select id="countToday" resultType="java.lang.Long">
+    select count(1) from tb_sw_blog_moderation_log
+    where date(create_time) = curdate()
+    <if test="decision >= 0">
+      and decision = #{decision}
+    </if>
+  </select>
+
+  <select id="countPending" resultType="java.lang.Long">
+    <choose>
+      <when test="targetType == 'post'">
+        select count(1) from tb_sw_blog_post where post_status = 0
+      </when>
+      <otherwise>
+        select count(1) from tb_post_comment where comment_status = 0
+      </otherwise>
+    </choose>
+  </select>
+
+  <select id="countRejectedByAuthor" resultType="java.lang.Long">
+    select count(1) from tb_sw_blog_moderation_log
+    where author_id = #{authorId} and decision = 2
+  </select>
+
+  <select id="findPending" resultMap="TargetResultMap">
+    select target_type, target_id, author_id, title, content, create_time from (
+      select 'post' as target_type, p.post_id as target_id, p.publish_user_id as author_id,
+             p.post_title as title, p.post_content as content, p.create_time as create_time
+      from tb_sw_blog_post p where p.post_status = 0
+      union all
+      select 'comment' as target_type, c.comment_id as target_id, c.comment_user_id as author_id,
+             '' as title, c.comment_body as content, c.create_time as create_time
+      from tb_post_comment c where c.comment_status = 0
+    ) t
+    order by target_id desc
+    limit #{limit}
+  </select>
+
+</mapper>

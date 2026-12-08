@@ -53,6 +53,7 @@ This is a Java web blog for a university software association, adapted from an o
 - **举报管理**：查看评论举报，选择删除评论或忽略；重复举报由唯一键拦截（v3.2.0）。
 - **站点配置**：站长可改站名 / 副标题 / SEO 描述与关键词 / 页脚 / 备案号 / 评论审核开关 / 敏感词，前台与 SEO 输出即时生效（v3.2.0）；v3.4.0 增加 SMTP 邮件参数与总开关。
 - **数据备份与恢复**：站长专属「数据备份」页，一键导出全部业务表的建表语句与数据为 UTF-8 SQL 文件，或上传 ≤10MB 的 SQL 脚本恢复；危险语句（`DROP DATABASE` / `GRANT` / `INTO OUTFILE`）被拒绝，导出与恢复均写操作审计（v3.4.0）。
+- **内容自动审核**：发文与评论按可解释的风险评分自动分流——硬拒绝词直接拒绝（可信角色也不豁免），普通敏感词 / 外链密度 / 联系方式 / 重复字符 / 内容过短 / 新账号 / 历史被拒等加权计分，高分拒绝、中分转人工、低分自动放行；草稿与定时发布不受影响，垃圾评论静默丢弃；站长后台可配置 13 项规则、查看今日审核统计与决策日志，并可按新规则批量重审待审内容（v3.5.0）。
 
 ### 2.3 外观与主题 Appearance
 
@@ -108,7 +109,7 @@ MySQL 8  ──  sw_blog_db
 
 ### 3.3 数据库设计 Database Design
 
-数据库 `sw_blog_db`，共 15 张业务表（升级脚本另建 1 张迁移标记表）：
+数据库 `sw_blog_db`，共 19 张业务表（升级脚本另建 1 张迁移标记表）：
 
 | 表名 | 说明 | 关键字段 |
 | --- | --- | --- |
@@ -126,6 +127,9 @@ MySQL 8  ──  sw_blog_db
 | `tb_sw_blog_comment_report` | 评论举报（v3.2.0） | `report_id`、`comment_id`、`reporter_id`、`reason`、`status`；`(comment_id, reporter_id)` 唯一键 |
 | `tb_sw_blog_site_config` | 站点配置（v3.2.0） | `config_key`、`config_value`、`config_desc`；站名 / 备案号 / 评论审核 / 敏感词等 |
 | `tb_sw_blog_post_view` | 文章浏览记录（v3.2.0） | `view_id`、`post_id`、`visitor_key`、`user_id`、`referer`、`create_time` |
+| `tb_sw_blog_follow` | 关注 / 粉丝（v3.4.0） | `follower_id`、`following_id` 唯一键，禁止自关注 |
+| `tb_sw_blog_badge` / `tb_sw_blog_user_badge` | 勋章定义与授予（v3.4.0） | `badge_code` 唯一；用户勋章按条件幂等授予 |
+| `tb_sw_blog_moderation_log` | 自动审核决策日志（v3.5.0） | `target_type`（`post` / `comment`）、`target_id`、`author_id`、`decision`（0 通过 / 1 待审 / 2 拒绝）、`score`、`reasons`、`sample`、`rule_version`、`cost_ms` |
 
 设计要点：
 
@@ -309,7 +313,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 18 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）→ `SW-SQL-upgrade-v7.sql`（P1 标配能力：摘要 / 封面 / slug / 定时、标签、版本、评论治理、站点配置、浏览记录）→ `SW-SQL-upgrade-v8.sql`（P2 社区与运维：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置）。六个脚本均可重复执行。
+2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 19 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）→ `SW-SQL-upgrade-v7.sql`（P1 标配能力：摘要 / 封面 / slug / 定时、标签、版本、评论治理、站点配置、浏览记录）→ `SW-SQL-upgrade-v8.sql`（P2 社区与运维：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置）→ `SW-SQL-upgrade-v9.sql`（P0 自动审核：决策日志表与 13 项规则配置）。七个脚本均可重复执行。
 3. 构建并运行：
 
    ```bash
@@ -354,6 +358,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v6.sql` | 安全修复升级：密码摘要列扩至 varchar(128)、新增 `deleted` 软删除标记（可重复执行） |
 | `SW-SQL-upgrade-v7.sql` | P1 标配能力升级：文章新字段 / 标签 / 版本 / 评论治理 / 站点配置 / 浏览记录（可重复执行） |
 | `SW-SQL-upgrade-v8.sql` | P2 社区与运维升级：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置（可重复执行） |
+| `SW-SQL-upgrade-v9.sql` | P0 自动审核升级：决策日志表与 13 项规则配置（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -584,6 +589,15 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **邮件通知兜底**：新增 `spring-boot-starter-mail`；站点配置增加 SMTP 总开关与服务器 / 端口 / 账号 / 授权码 / 发件人 / SSL 参数（默认关闭），个人设置新增「通知」页签可自主开启邮件通知；站内通知写入成功后按配置发送 HTML 邮件并打 `email_sent` 标记，发信失败静默降级不影响站内链路。
 - **署名清理**：`util/` 8 个类与 `SWBlogLoginInterceptor` 的 Javadoc 原作者署名统一替换为 `@author aeon20071`，移除原作者 QQ 群与邮箱；LICENSE 与第三方库版权头按协议保留原样。
 - 新增幂等 `SW-SQL-upgrade-v8.sql`，`SW-SQL.sql` 同步为 18 张业务表；README 功能、架构、数据库与快速开始说明同步更新。
+
+### v3.5.0 · 内容自动审核（2026-12-08）
+
+- **审核决策**：新增 `SWBlogModerationService` 与纯函数规则引擎 `ContentRiskAnalyzer`，输出「自动通过 / 转人工 / 自动拒绝」三态结论、0–100 风险分、命中原因与匹配词；硬拒绝词命中直接拒绝且可信角色不豁免，可信角色可抵扣 20 分并直通低风险内容。
+- **内容分流**：普通敏感词（每个 +12，最多 +36）、外链超量（每多一条 +10，最多 +30）、手机号 / 社群引导（+18）、长串重复字符（+15）、连续感叹号（+8）、正文过短（文章 +25 / 评论 +10）、纯数字（+10）；作者维度叠加历史被拒次数（+25）、新账号（+8）、低积分（+6）。阈值与全部规则均可在后台调整。
+- **落地方式**：文章在角色判定前调用审核，草稿与定时发布跳过；硬拒绝直接返回原因且不入库，中风险进入待审队列，低风险按原积分 / 通知流程发布。评论先按原文审核再打码存储，垃圾评论静默丢弃，原「先审后发」开关可叠加。
+- **审计与运维**：新增 `tb_sw_blog_moderation_log` 记录每次决策的类型 / 对象 / 分数 / 原因 / 摘要 / 耗时；站长专属权限点 `moderation.manage` 与后台「自动审核」页提供 6 项统计、13 项规则表单、待审队列与「按当前规则重审 50 条」，配置与重审均写操作审计；审核日志写入失败不影响内容发布主流程。
+- 新增幂等 `SW-SQL-upgrade-v9.sql`（含 `SET NAMES utf8mb4`），`SW-SQL.sql` 同步为 19 张业务表；README 功能、数据库与快速开始说明同步更新。
+- 验证：新增 `ContentRiskAnalyzerTest`（5 个规则单元测试）与 `SWBlogModerationIntegrationTest`（5 个端到端用例：违禁词文章拒绝并留痕、正常文章自动通过、垃圾评论丢弃、审核台权限、开关关闭回退）；`mvn test` 全量通过，测试数据自清理。
 
 ## 8. 许可证 License
 

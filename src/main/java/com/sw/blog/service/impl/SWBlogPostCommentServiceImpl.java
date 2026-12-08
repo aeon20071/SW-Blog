@@ -1,9 +1,11 @@
 package com.sw.blog.service.impl;
 
+import com.sw.blog.common.SWBlogModerationDecision;
 import com.sw.blog.dao.SWBlogPostCommentMapper;
 import com.sw.blog.dao.SWBlogPostMapper;
 import com.sw.blog.dao.SWBlogUserMapper;
 import com.sw.blog.entity.*;
+import com.sw.blog.service.SWBlogModerationService;
 import com.sw.blog.service.SWBlogNotificationService;
 import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogPostCommentService;
@@ -45,6 +47,9 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
     @Autowired
     private SWBlogPointsService pointsService;
 
+    @Autowired
+    private SWBlogModerationService moderationService;
+
     @Override
     @Transactional
     public Boolean addPostComment(SWBlogPostComment postComment) {
@@ -58,18 +63,32 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
             //账号已被封禁
             return false;
         }
-        // v3.2.0 敏感词过滤：命中则替换为 *
+        // v3.2.0 敏感词过滤：命中则替换为 *；审核必须使用替换前的原文
         String[] words = siteConfigService.sensitiveWords();
-        String body = SensitiveWordUtil.replace(postComment.getCommentBody(), words);
+        String originalBody = postComment.getCommentBody();
+        String body = SensitiveWordUtil.replace(originalBody, words);
         postComment.setCommentBody(body);
-        // v3.2.0 评论先审后发：开启时新评论进入待审（status=0），默认直接通过（status=1）
+        // v3.2.0 评论先审后发开关 + v3.5.0 自动审核结论
         boolean audit = siteConfigService.commentAuditEnabled();
+        SWBlogModerationResult moderationResult = null;
+        if (moderationService.isCommentAutoEnabled()) {
+            moderationResult = moderationService.reviewComment(swBlogUser, originalBody);
+            if (moderationResult.getDecision() == SWBlogModerationDecision.REJECT) {
+                // 垃圾评论静默丢弃，记录决策供后台统计与追溯
+                moderationService.record("comment", 0L, swBlogUser.getUserId(), moderationResult);
+                return false;
+            }
+            audit = audit || moderationResult.getDecision() == SWBlogModerationDecision.PENDING;
+        }
         postComment.setCommentStatus((byte) (audit ? 0 : 1));
 
         swBlogPost.setPostComments(swBlogPost.getPostComments() + 1);
 
         boolean ok = swBlogPostCommentMapper.insertSelective(postComment) > 0
                 && swBlogPostMapper.updateByPrimaryKeySelective(swBlogPost) > 0;
+        if (ok && moderationResult != null) {
+            moderationService.record("comment", postComment.getCommentId(), swBlogUser.getUserId(), moderationResult);
+        }
         if (ok && !audit) {
             // 待审评论不触发通知，审核通过后再通知
             sendCommentNotification(swBlogPost, swBlogUser, postComment);

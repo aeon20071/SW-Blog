@@ -256,6 +256,26 @@ CREATE TABLE `tb_sw_blog_user_badge` (
   KEY `idx_user_badge_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+/* ---------- v3.5.0 自动审核决策日志 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_moderation_log`;
+CREATE TABLE `tb_sw_blog_moderation_log` (
+  `log_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '审核日志主键',
+  `target_type` varchar(16) NOT NULL COMMENT '对象类型 post/comment',
+  `target_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '对象id；拒绝且未入库时为0',
+  `author_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '作者id',
+  `decision` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0自动通过 1转人工 2自动拒绝',
+  `score` int(11) NOT NULL DEFAULT 0 COMMENT '风险分0-100，越高越危险',
+  `reasons` varchar(500) NOT NULL DEFAULT '' COMMENT '命中规则说明，分号分隔',
+  `sample` varchar(300) NOT NULL DEFAULT '' COMMENT '被审核内容摘要，便于追溯',
+  `rule_version` varchar(16) NOT NULL DEFAULT 'v3.5.0' COMMENT '规则版本',
+  `cost_ms` int(11) NOT NULL DEFAULT 0 COMMENT '审核耗时毫秒',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '审核时间',
+  PRIMARY KEY (`log_id`),
+  KEY `idx_mod_target` (`target_type`,`target_id`),
+  KEY `idx_mod_time` (`create_time`),
+  KEY `idx_mod_decision` (`decision`,`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /* ---------- v3.4.0 迁移标记 ---------- */
 DROP TABLE IF EXISTS `tb_sw_blog_schema_meta`;
 CREATE TABLE `tb_sw_blog_schema_meta` (
@@ -392,7 +412,20 @@ INSERT INTO `tb_sw_blog_site_config` (`config_key`,`config_value`,`config_desc`)
   ('mail_username','','SMTP 登录账号'),
   ('mail_password','','SMTP 授权码（不在页面明文回显）'),
   ('mail_from','','发件人邮箱，留空则使用 mail_username'),
-  ('mail_ssl','1','是否使用 SSL/TLS 1是 0否');
+  ('mail_ssl','1','是否使用 SSL/TLS 1是 0否'),
+  ('auto_mod_enabled','1','自动审核总开关 0关闭 1开启'),
+  ('auto_mod_post_enabled','1','文章自动审核开关 0关闭 1开启'),
+  ('auto_mod_comment_enabled','1','评论自动审核开关 0关闭 1开启'),
+  ('auto_mod_block_words','博彩,赌博,代考,代写,刷单,办证,发票,裸聊,违禁品','硬拒绝词，命中即拒绝，英文逗号分隔'),
+  ('auto_mod_reject_score','80','风险分达到该值自动拒绝'),
+  ('auto_mod_pending_score','40','风险分达到该值转人工审核'),
+  ('auto_mod_min_post_length','30','文章正文少于该字符数增加风险分'),
+  ('auto_mod_min_comment_length','4','评论正文少于该字符数增加风险分'),
+  ('auto_mod_max_links','3','正文允许的最大链接数，超出增加风险分'),
+  ('auto_mod_trust_role','2','角色等级达到该值直接通过 0会员 1作者 2编辑 3管理员 4站长'),
+  ('auto_mod_trust_points','60','积分达到该值降低风险分'),
+  ('auto_mod_trust_days','7','注册满该天数降低风险分'),
+  ('auto_mod_reject_history','2','历史被拒次数达到该值强制转人工');
 
 /* ---------- v3.4.0 勋章定义 ---------- */
 INSERT INTO `tb_sw_blog_badge` (`badge_code`,`badge_name`,`badge_desc`,`badge_icon`,`badge_color`) VALUES

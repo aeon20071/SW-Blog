@@ -8,6 +8,7 @@ package com.sw.blog.controller.rest;
 
 import com.sw.blog.common.Constants;
 import com.sw.blog.common.ServiceResultEnum;
+import com.sw.blog.common.SWBlogModerationDecision;
 import com.sw.blog.common.SWBlogPermission;
 import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.entity.*;
@@ -56,6 +57,8 @@ public class SWBlogPostController {
     private SWBlogPostViewService viewService;
     @Resource
     private SWBlogSiteConfigService siteConfigService;
+    @Resource
+    private SWBlogModerationService moderationService;
 
     @GetMapping("detail/{postId}")
     public String postDetail(HttpServletRequest request, HttpServletResponse response,
@@ -237,7 +240,8 @@ public class SWBlogPostController {
         swBlogPost.setPostSlug(buildSlug(postTitle));
         swBlogPost.setPostVersion(1);
 
-        // v3.2.0 状态判定：草稿优先；其次定时发布；否则按角色免审/待审
+        // v3.5.0 状态判定：草稿优先；其次定时发布；自动审核开启时按风险结论，否则按角色免审/待审
+        SWBlogModerationResult moderationResult = null;
         if (saveDraft) {
             swBlogPost.setPostStatus((byte) 3);
         } else {
@@ -246,13 +250,23 @@ public class SWBlogPostController {
             Date scheduled = parseScheduled(scheduledTime);
             if (scheduled != null) {
                 swBlogPost.setScheduledTime(scheduled);
-                swBlogPost.setPostStatus((byte) 4); // 定时发布
+                swBlogPost.setPostStatus((byte) 4); // 定时发布，到点后由访问触发发布
+            } else if (moderationService.isPostAutoEnabled()) {
+                moderationResult = moderationService.reviewPost(swBlogUser, postTitle, safeContent);
+                if (moderationResult.getDecision() == SWBlogModerationDecision.REJECT) {
+                    moderationService.record("post", 0L, swBlogUser.getUserId(), moderationResult);
+                    return ResultGenerator.genFailResult("内容未通过自动审核：" + moderationResult.reasonText());
+                }
+                swBlogPost.setPostStatus((byte) (moderationResult.getDecision() == SWBlogModerationDecision.PASS ? 1 : 0));
             } else {
                 swBlogPost.setPostStatus((byte) (direct ? 1 : 0));
             }
         }
 
         if (swBlogPostService.savePost(swBlogPost) > 0) {
+            if (moderationResult != null) {
+                moderationService.record("post", swBlogPost.getPostId(), swBlogUser.getUserId(), moderationResult);
+            }
             swBlogTagService.syncPostTags(swBlogPost.getPostId(), tags);
             httpSession.removeAttribute(Constants.VERIFY_CODE_KEY);
             return ResultGenerator.genSuccessResult();

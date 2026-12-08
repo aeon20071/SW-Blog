@@ -31,6 +31,8 @@ public final class SWBlogPermission {
     public static final String SITE_SETTINGS = "site.settings";
     /** 数据备份与恢复（仅站长，v3.4.0 P2） */
     public static final String DATA_BACKUP = "data.backup";
+    /** 自动审核规则与审核日志（仅站长，v3.5.0） */
+    public static final String MODERATION_MANAGE = "moderation.manage";
 
     private SWBlogPermission() {
     }

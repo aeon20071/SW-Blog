@@ -7,14 +7,18 @@
 package com.sw.blog.controller.rest;
 
 import com.sw.blog.common.Constants;
+import com.sw.blog.common.SWBlogModerationDecision;
 import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.entity.SWBlogCommentReport;
+import com.sw.blog.entity.SWBlogModerationResult;
+import com.sw.blog.entity.SWBlogModerationTarget;
 import com.sw.blog.entity.SWBlogPost;
 import com.sw.blog.entity.SWBlogPostComment;
 import com.sw.blog.entity.SWBlogSiteConfig;
 import com.sw.blog.entity.SWBlogTitle;
 import com.sw.blog.entity.SWBlogUser;
 import com.sw.blog.service.SWBlogAuditLogService;
+import com.sw.blog.service.SWBlogModerationService;
 import com.sw.blog.service.SWBlogCommentReportService;
 import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.service.SWBlogPostCommentService;
@@ -32,7 +36,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
@@ -58,6 +65,17 @@ public class SWBlogAdminController {
 
     @Autowired
     SWBlogCommentReportService reportService;
+
+    @Autowired
+    SWBlogModerationService moderationService;
+
+    /** v3.5.0 自动审核可配置项白名单 */
+    private static final List<String> MODERATION_KEYS = Arrays.asList(
+            "auto_mod_enabled", "auto_mod_post_enabled", "auto_mod_comment_enabled",
+            "auto_mod_block_words", "auto_mod_reject_score", "auto_mod_pending_score",
+            "auto_mod_min_post_length", "auto_mod_min_comment_length", "auto_mod_max_links",
+            "auto_mod_trust_role", "auto_mod_trust_points", "auto_mod_trust_days",
+            "auto_mod_reject_history");
 
     /**
      * v3.0.0 统一账号 + 分级：编辑及以上用前台同一账号登录后直达控制台；
@@ -357,6 +375,84 @@ public class SWBlogAdminController {
                     "SQL 恢复失败: " + e.getMessage());
             return "redirect:/admin/toBackup?error=fail";
         }
+    }
+
+    /** v3.5.0 自动审核控制台（仅站长） */
+    @RequestMapping("/toModeration")
+    public String toModeration(Model model) {
+        Map<String, String> configs = new LinkedHashMap<>();
+        List<SWBlogSiteConfig> all = siteConfigService.findAll();
+        if (all != null) {
+            for (SWBlogSiteConfig c : all) {
+                if (c.getConfigKey() != null && c.getConfigKey().startsWith("auto_mod_")) {
+                    configs.put(c.getConfigKey(), c.getConfigValue());
+                }
+            }
+        }
+        for (String key : MODERATION_KEYS) {
+            if (!configs.containsKey(key)) {
+                configs.put(key, siteConfigService.get(key, ""));
+            }
+        }
+        model.addAttribute("modConfigs", configs);
+        model.addAttribute("modStats", moderationService.stats());
+        model.addAttribute("modLogs", moderationService.recentLogs(50));
+        model.addAttribute("modPending", moderationService.pendingTargets(20));
+        model.addAttribute("active", "moderation");
+        return "admin/moderation";
+    }
+
+    /** 保存自动审核规则，仅接受白名单配置项 */
+    @PostMapping("/saveModerationConfig")
+    public String saveModerationConfig(@RequestParam Map<String, String> params,
+                                       HttpServletRequest request) {
+        int saved = 0;
+        for (String key : MODERATION_KEYS) {
+            String value = params.get(key);
+            if (value != null) {
+                siteConfigService.save(key, value.trim(), "");
+                saved++;
+            }
+        }
+        auditLogService.record(request.getSession(), ipOf(request), "auto_mod_config", "moderation", 0L,
+                "修改自动审核配置 " + saved + " 项");
+        return "redirect:/admin/toModeration?ok=" + saved;
+    }
+
+    /** 规则调整后批量重审当前待审内容 */
+    @PostMapping("/recheckPending")
+    public String recheckPending(HttpServletRequest request) {
+        int pass = 0, reject = 0, stillPending = 0;
+        for (SWBlogModerationTarget target : moderationService.pendingTargets(50)) {
+            boolean post = "post".equals(target.getTargetType());
+            Long id = target.getTargetId() == null ? 0L : target.getTargetId();
+            SWBlogUser author = target.getAuthorId() == null
+                    ? null : swBlogUserService.getUserById(target.getAuthorId());
+            SWBlogModerationResult result = post
+                    ? moderationService.reviewPost(author, target.getTitle(), target.getContent())
+                    : moderationService.reviewComment(author, target.getContent());
+            moderationService.record(target.getTargetType(), id, target.getAuthorId(), result);
+            if (result.getDecision() == SWBlogModerationDecision.PASS) {
+                if (post) {
+                    swBlogPostService.changePostState(1, id);
+                } else {
+                    commentService.updateCommentStatus(id, (byte) 1);
+                }
+                pass++;
+            } else if (result.getDecision() == SWBlogModerationDecision.REJECT) {
+                if (post) {
+                    swBlogPostService.changePostState(2, id);
+                } else {
+                    commentService.updateCommentStatus(id, (byte) 2);
+                }
+                reject++;
+            } else {
+                stillPending++;
+            }
+        }
+        auditLogService.record(request.getSession(), ipOf(request), "auto_mod_recheck", "moderation", 0L,
+                "批量重审待审内容：通过 " + pass + " / 拒绝 " + reject + " / 仍待审 " + stillPending);
+        return "redirect:/admin/toModeration?rechecked=" + (pass + reject + stillPending);
     }
 
     private String ipOf(HttpServletRequest request) {
