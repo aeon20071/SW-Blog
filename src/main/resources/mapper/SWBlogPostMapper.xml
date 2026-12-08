@@ -440,4 +440,39 @@
         order by post_id
     </select>
 
+    <!-- v3.6.0 P0 搜索：默认只扫标题/摘要/标签，正文搜索由站长开关控制，避免大字段 LIKE 全表扫描 -->
+    <sql id="SearchWhere">
+        from tb_sw_blog_post where post_status = 1
+        <if test="categoryId != null and categoryId > 0">
+            and post_category_id = #{categoryId}
+        </if>
+        <foreach collection="terms" item="term">
+            and (post_title like CONCAT('%',#{term},'%')
+                 or post_summary like CONCAT('%',#{term},'%')
+                 or exists (select 1 from tb_sw_blog_post_tag pt
+                            join tb_sw_blog_tag t on t.tag_id = pt.tag_id
+                            where pt.post_id = tb_sw_blog_post.post_id
+                              and t.tag_name like CONCAT('%',#{term},'%'))
+                 <if test="includeContent">or post_content like CONCAT('%',#{term},'%')</if>)
+        </foreach>
+    </sql>
+
+    <select id="searchPosts" parameterType="Map" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        <include refid="SearchWhere"/>
+        <choose>
+            <when test="sort != null and sort == 'new'">order by post_id desc</when>
+            <when test="sort != null and sort == 'hot'">order by post_views desc, post_comments desc</when>
+            <otherwise>
+                order by (case when post_title like CONCAT('%',#{terms[0]},'%') then 2 else 0 end
+                         + case when post_summary like CONCAT('%',#{terms[0]},'%') then 1 else 0 end) desc,
+                         post_id desc
+            </otherwise>
+        </choose>
+        <if test="start != null and limit != null">limit #{start},#{limit}</if>
+    </select>
+
+    <select id="countSearchPosts" parameterType="Map" resultType="int">
+        select count(1) <include refid="SearchWhere"/>
+    </select>
 </mapper>

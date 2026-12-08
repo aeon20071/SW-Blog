@@ -85,7 +85,7 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
         }
         // v3.4.0 P2：数据备份与恢复仅站长
         if (path.startsWith("/admin/toBackup") || path.startsWith("/admin/backup")
-                || path.startsWith("/admin/restore")) {
+                || path.startsWith("/admin/restore") || path.startsWith("/admin/snapshot")) {
             return SWBlogPermission.DATA_BACKUP;
         }
         // v3.5.0：自动审核规则、日志与待审重审仅站长

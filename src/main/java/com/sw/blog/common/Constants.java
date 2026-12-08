@@ -12,6 +12,9 @@ public class Constants {
     //public final static String FILE_UPLOAD_DIC = "/opt/image/upload/";//上传文件的默认url前缀，根据部署设置自行修改
     public final static String FILE_UPLOAD_DIC = "D:\\upload\\";//上传文件的默认url前缀，根据部署设置自行修改
 
+    /** v3.6.0 P0：数据库恢复前自动快照目录（相对应用工作目录） */
+    public final static String BACKUP_DIC = "backups";
+
     public final static String USER_SESSION_KEY = "swBlogUser";//session中user的key
 
     public final static String VERIFY_CODE_KEY = "userVerifyCode";//验证码key

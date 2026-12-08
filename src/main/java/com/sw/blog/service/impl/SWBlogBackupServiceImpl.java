@@ -6,25 +6,48 @@
  */
 package com.sw.blog.service.impl;
 
+import com.sw.blog.common.Constants;
+import com.sw.blog.entity.SWBlogSnapshot;
 import com.sw.blog.service.SWBlogBackupService;
+import com.sw.blog.service.SWBlogBackupSqlGuard;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
-/** 数据备份与恢复：基于 JdbcTemplate 的纯 JDBC 实现，不依赖 mysqldump。 */
+/** 数据备份与恢复：基于 JdbcTemplate 的纯 JDBC 实现，v3.6.0 增加恢复前快照与自动回滚。 */
 @Service
 public class SWBlogBackupServiceImpl implements SWBlogBackupService {
 
+    private static final Logger log = LoggerFactory.getLogger(SWBlogBackupServiceImpl.class);
+
     /** 业务表前缀：v2.5 前的 tb_post_* 与品牌统一后的 tb_sw_blog_* 都要备份。 */
     private static final String[] TABLE_PREFIXES = {"tb_sw_blog_", "tb_post_"};
+
+    /** 最多保留 5 份快照，避免磁盘无限增长 */
+    private static final int MAX_SNAPSHOTS = 5;
+
+    private static final Pattern SNAPSHOT_NAME =
+            Pattern.compile("snapshot_\\d{8}_\\d{6}_\\d{3}_[a-z]+\\.sql");
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -55,7 +78,7 @@ public class SWBlogBackupServiceImpl implements SWBlogBackupService {
     public String exportSql() {
         StringBuilder sb = new StringBuilder();
         sb.append("-- SW-Blog 数据备份\n");
-        sb.append("-- 生成时间: ").append(new java.util.Date()).append("\n");
+        sb.append("-- 生成时间: ").append(new Date()).append("\n");
         sb.append("SET NAMES utf8mb4;\n\n");
         List<String> tables = listTables();
         if (tables.isEmpty()) {
@@ -89,7 +112,10 @@ public class SWBlogBackupServiceImpl implements SWBlogBackupService {
         StringBuilder cols = new StringBuilder();
         StringBuilder vals = new StringBuilder();
         for (int i = 1; i <= count; i++) {
-            if (i > 1) { cols.append(','); vals.append(','); }
+            if (i > 1) {
+                cols.append(',');
+                vals.append(',');
+            }
             cols.append(quoteIdentifier(meta.getColumnLabel(i)));
             Object value = rs.getObject(i);
             if (value == null) {
@@ -104,7 +130,9 @@ public class SWBlogBackupServiceImpl implements SWBlogBackupService {
     }
 
     private String escapeSql(String value) {
-        if (value == null) { return ""; }
+        if (value == null) {
+            return "";
+        }
         return value.replace("\\", "\\\\")
                 .replace("'", "\\'")
                 .replace("\n", "\\n")
@@ -121,27 +149,149 @@ public class SWBlogBackupServiceImpl implements SWBlogBackupService {
 
     @Override
     public int restore(String sql) {
-        if (sql == null || sql.trim().isEmpty()) {
-            throw new IllegalArgumentException("SQL 内容为空");
+        // 先校验再快照：危险脚本不应该触发一次无意义的回滚
+        SWBlogBackupSqlGuard.validate(sql);
+        String snapshot = createSnapshot("restore");
+        try {
+            int executed = executeSql(sql);
+            verifyCoreTables();
+            return executed;
+        } catch (Exception e) {
+            log.error("SQL 恢复失败，正在回滚到快照 {}", snapshot, e);
+            String rollbackError = null;
+            try {
+                executeSql(readSnapshot(snapshot));
+            } catch (Exception rollback) {
+                rollbackError = rollback.getMessage();
+                log.error("自动回滚失败，快照 {} 已保留，请手动恢复", snapshot, rollback);
+            }
+            throw new IllegalStateException(rollbackError == null
+                    ? "SQL 恢复失败，已自动回滚到恢复前状态"
+                    : "SQL 恢复失败且自动回滚失败，请使用快照 " + snapshot + " 手动恢复", e);
         }
-        // 安全约束：禁止危险语句，避免上传脚本删库或改权限
-        String lower = sql.toLowerCase(Locale.ROOT);
-        if (lower.contains("drop database") || lower.contains("create user")
-                || lower.contains("grant ") || lower.contains("into outfile")) {
-            throw new IllegalArgumentException("SQL 包含不允许执行的语句");
+    }
+
+    @Override
+    public String createSnapshot(String reason) {
+        File dir = new File(Constants.BACKUP_DIC);
+        if (!dir.exists() && !dir.mkdirs() && !dir.exists()) {
+            throw new IllegalStateException("快照目录创建失败：" + dir.getAbsolutePath());
         }
+        String tag = reason == null ? "manual" : reason.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        if (tag.isEmpty()) {
+            tag = "manual";
+        }
+        String name = "snapshot_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS").format(new Date())
+                + "_" + tag + ".sql";
+        try {
+            String sql = "-- reason: " + tag + "\n" + exportSql();
+            Files.write(Paths.get(dir.getPath(), name), sql.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalStateException("创建快照失败", e);
+        }
+        pruneSnapshots();
+        return name;
+    }
+
+    @Override
+    public List<SWBlogSnapshot> listSnapshots() {
+        File dir = new File(Constants.BACKUP_DIC);
+        File[] files = dir.listFiles((d, n) -> SNAPSHOT_NAME.matcher(n).matches());
+        List<SWBlogSnapshot> result = new ArrayList<>();
+        if (files == null) {
+            return result;
+        }
+        for (File file : files) {
+            SWBlogSnapshot item = new SWBlogSnapshot();
+            item.setFileName(file.getName());
+            item.setCreateTime(file.lastModified());
+            item.setSize(file.length());
+            item.setReason("manual");
+            try (java.io.BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
+                String first = reader.readLine();
+                if (first != null && first.startsWith("-- reason:")) {
+                    item.setReason(first.substring("-- reason:".length()).trim());
+                }
+            } catch (IOException ignored) {
+                // 快照元信息读取失败不影响列表展示
+            }
+            result.add(item);
+        }
+        result.sort(Comparator.comparingLong(SWBlogSnapshot::getCreateTime).reversed());
+        return result;
+    }
+
+    @Override
+    public int restoreSnapshot(String fileName) {
+        File file = safeSnapshotFile(fileName);
+        String sql = readSnapshot(file);
+        SWBlogBackupSqlGuard.validate(sql);
+        int executed = executeSql(sql);
+        verifyCoreTables();
+        return executed;
+    }
+
+    @Override
+    public boolean deleteSnapshot(String fileName) {
+        File file = safeSnapshotFile(fileName);
+        return file.delete();
+    }
+
+    private File safeSnapshotFile(String fileName) {
+        if (fileName == null || !SNAPSHOT_NAME.matcher(fileName).matches()) {
+            throw new IllegalArgumentException("非法的快照文件名");
+        }
+        return new File(Constants.BACKUP_DIC, fileName);
+    }
+
+    private String readSnapshot(String fileName) {
+        return readSnapshot(safeSnapshotFile(fileName));
+    }
+
+    private String readSnapshot(File file) {
+        if (!file.exists() || !file.isFile()) {
+            throw new IllegalArgumentException("快照不存在");
+        }
+        try {
+            return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("读取快照失败", e);
+        }
+    }
+
+    private void pruneSnapshots() {
+        List<SWBlogSnapshot> snapshots = listSnapshots();
+        for (int i = MAX_SNAPSHOTS; i < snapshots.size(); i++) {
+            File old = new File(Constants.BACKUP_DIC, snapshots.get(i).getFileName());
+            // noinspection ResultOfMethodCallIgnored
+            old.delete();
+        }
+    }
+
+    private int executeSql(String sql) {
         final int[] executed = {0};
         jdbcTemplate.execute((Statement statement) -> {
-            // 用分号切分，逐条执行，避免 MyBatis 多语句开关依赖
-            for (String part : sql.split(";")) {
-                String stmt = part.trim();
-                if (!stmt.isEmpty() && !stmt.startsWith("--")) {
-                    statement.execute(stmt);
-                    executed[0]++;
-                }
+            for (String stmt : SWBlogBackupSqlGuard.split(sql)) {
+                statement.execute(stmt);
+                executed[0]++;
             }
             return null;
         });
         return executed[0];
+    }
+
+    /** 恢复后必须仍有完整的核心表与非空用户，否则视为恢复失败并回滚 */
+    private void verifyCoreTables() {
+        Integer count = jdbcTemplate.queryForObject(
+                "select count(1) from information_schema.tables where table_schema = database() "
+                        + "and table_name in ('tb_sw_blog_user','tb_sw_blog_post','tb_sw_blog_site_config')",
+                Integer.class);
+        if (count == null || count < 3) {
+            throw new IllegalStateException("恢复后核心表缺失");
+        }
+        Long users = jdbcTemplate.queryForObject("select count(1) from tb_sw_blog_user", Long.class);
+        if (users == null || users == 0) {
+            throw new IllegalStateException("恢复后用户表为空，已判定为异常备份");
+        }
     }
 }

@@ -16,6 +16,9 @@
             </div>
 
             <div th:if="${param.ok}" class="admin-notice is-success" th:text="|恢复成功，执行 ${param.ok[0]} 条语句|">恢复成功</div>
+            <div th:if="${param.snapshot}" class="admin-notice is-success" th:text="|快照已创建：${param.snapshot[0]}|">快照已创建</div>
+            <div th:if="${param.rolledBack}" class="admin-notice is-success" th:text="|已回滚到快照：${param.rolledBack[0]}|">已回滚</div>
+            <div th:if="${param.deleted}" class="admin-notice is-success">快照已删除</div>
             <div th:if="${param.error}" class="admin-notice is-danger" th:text="|操作失败：${param.error[0]}|">操作失败</div>
 
             <section class="admin-card">
@@ -37,13 +40,50 @@
 
             <section class="admin-card" style="margin-top:18px">
                 <h2>从 SQL 脚本恢复</h2>
-                <p class="admin-hint">仅接受 UTF-8 编码、10MB 以内的 .sql 文件。危险语句（DROP DATABASE / GRANT / INTO OUTFILE 等）会被拒绝。</p>
+                <p class="admin-hint">仅接受 UTF-8 编码、10MB 以内的 .sql 文件。危险语句（删库 / 改权限 / TRUNCATE / ALTER TABLE / 无 IF EXISTS 的 DROP TABLE 等）会被拒绝；恢复前自动创建快照，失败或核心表校验异常时自动回滚。</p>
                 <form th:action="@{/admin/restore}" method="post" enctype="multipart/form-data"
                       onsubmit="return confirm('恢复会覆盖同名表，确定继续吗？');">
                     <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
                     <input type="file" name="sqlFile" accept=".sql,text/plain" required>
                     <button type="submit" class="admin-btn is-danger">执行恢复</button>
                 </form>
+            </section>
+
+            <section class="admin-card" style="margin-top:18px">
+                <h2>恢复快照</h2>
+                <p class="admin-hint">恢复前会自动生成快照，最多保留最近 5 份。回滚同样需要 CSRF 令牌与站长权限。</p>
+                <form th:action="@{/admin/snapshot/create}" method="post" style="margin-bottom:12px">
+                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                    <button type="submit" class="admin-btn">立即创建快照</button>
+                </form>
+                <div th:if="${#lists.isEmpty(snapshots)}" class="admin-hint">暂无快照。</div>
+                <div class="admin-table-wrap" th:unless="${#lists.isEmpty(snapshots)}">
+                    <table class="admin-table is-compact">
+                        <thead><tr><th>快照文件</th><th>创建时间</th><th>来源</th><th>大小</th><th>操作</th></tr></thead>
+                        <tbody>
+                        <tr th:each="snap : ${snapshots}">
+                            <td><code th:text="${snap.fileName}">snapshot.sql</code></td>
+                            <td th:text="${#dates.format(snap.createTime, 'yyyy-MM-dd HH:mm:ss')}">时间</td>
+                            <td th:text="${snap.reason}">restore</td>
+                            <td th:text="|${snap.size} 字节|">0 字节</td>
+                            <td>
+                                <form th:action="@{/admin/snapshot/rollback}" method="post" style="display:inline"
+                                      onsubmit="return confirm('回滚会覆盖当前数据，确定继续吗？');">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <input type="hidden" name="fileName" th:value="${snap.fileName}">
+                                    <button type="submit" class="admin-btn is-danger">回滚到此快照</button>
+                                </form>
+                                <form th:action="@{/admin/snapshot/delete}" method="post" style="display:inline"
+                                      onsubmit="return confirm('确定删除该快照？');">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <input type="hidden" name="fileName" th:value="${snap.fileName}">
+                                    <button type="submit" class="admin-btn">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>

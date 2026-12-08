@@ -11,6 +11,7 @@ import com.sw.blog.interceptor.SWBlogAdminInterceptor;
 import com.sw.blog.interceptor.SWBlogAutoLoginInterceptor;
 import com.sw.blog.interceptor.SWBlogCsrfInterceptor;
 import com.sw.blog.interceptor.SWBlogLoginInterceptor;
+import com.sw.blog.interceptor.SWBlogUploadSecurityInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -32,7 +33,12 @@ public class SWBlogWebMvcConfigurer implements WebMvcConfigurer {
     @Autowired
     private SWBlogCsrfInterceptor swBlogCsrfInterceptor;
 
+    @Autowired
+    private SWBlogUploadSecurityInterceptor swBlogUploadSecurityInterceptor;
+
     public void addInterceptors(InterceptorRegistry registry) {
+        // v3.6.0 P0：上传目录禁止嗅探与脚本执行
+        registry.addInterceptor(swBlogUploadSecurityInterceptor).addPathPatterns("/upload/**");
         // v2.9.0：先跑自动登录（读取「记住我」cookie 恢复 session），后台/前台校验都依赖它。
         // 静态资源不需要登录态，直接跳过以免每个 css/js 都查一次库。
         registry.addInterceptor(swBlogAutoLoginInterceptor)

@@ -338,6 +338,7 @@ public class SWBlogAdminController {
     @RequestMapping("/toBackup")
     public String toBackup(Model model) {
         model.addAttribute("tables", backupService.listTables());
+        model.addAttribute("snapshots", backupService.listSnapshots());
         return "admin/backup";
     }
 
@@ -368,12 +369,57 @@ public class SWBlogAdminController {
             String sql = new String(sqlFile.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
             int executed = backupService.restore(sql);
             auditLogService.record(request.getSession(), ipOf(request), "restore", "backup", 0L,
-                    "执行 SQL 恢复脚本，共 " + executed + " 条语句");
+                    "执行 SQL 恢复脚本，共 " + executed + " 条语句（恢复前已自动快照）");
             return "redirect:/admin/toBackup?ok=" + executed;
         } catch (Exception e) {
             auditLogService.record(request.getSession(), ipOf(request), "restore_fail", "backup", 0L,
                     "SQL 恢复失败: " + e.getMessage());
-            return "redirect:/admin/toBackup?error=fail";
+            return "redirect:/admin/toBackup?error="
+                    + java.net.URLEncoder.encode(String.valueOf(e.getMessage()), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** 手动创建快照（v3.6.0 P0） */
+    @PostMapping("/snapshot/create")
+    public String createSnapshot(HttpServletRequest request) {
+        try {
+            String name = backupService.createSnapshot("manual");
+            auditLogService.record(request.getSession(), ipOf(request), "snapshot_create", "backup", 0L,
+                    "创建数据库快照 " + name);
+            return "redirect:/admin/toBackup?snapshot=" + name;
+        } catch (Exception e) {
+            return "redirect:/admin/toBackup?error="
+                    + java.net.URLEncoder.encode(String.valueOf(e.getMessage()), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** 从快照回滚（v3.6.0 P0） */
+    @PostMapping("/snapshot/rollback")
+    public String rollbackSnapshot(@RequestParam("fileName") String fileName, HttpServletRequest request) {
+        try {
+            int executed = backupService.restoreSnapshot(fileName);
+            auditLogService.record(request.getSession(), ipOf(request), "snapshot_rollback", "backup", 0L,
+                    "回滚到快照 " + fileName + "，共 " + executed + " 条语句");
+            return "redirect:/admin/toBackup?rolledBack=" + fileName;
+        } catch (Exception e) {
+            auditLogService.record(request.getSession(), ipOf(request), "snapshot_rollback_fail", "backup", 0L,
+                    "回滚失败: " + e.getMessage());
+            return "redirect:/admin/toBackup?error="
+                    + java.net.URLEncoder.encode(String.valueOf(e.getMessage()), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** 删除快照（v3.6.0 P0） */
+    @PostMapping("/snapshot/delete")
+    public String deleteSnapshot(@RequestParam("fileName") String fileName, HttpServletRequest request) {
+        try {
+            boolean ok = backupService.deleteSnapshot(fileName);
+            auditLogService.record(request.getSession(), ipOf(request), "snapshot_delete", "backup", 0L,
+                    "删除快照 " + fileName);
+            return "redirect:/admin/toBackup?deleted=" + ok;
+        } catch (Exception e) {
+            return "redirect:/admin/toBackup?error="
+                    + java.net.URLEncoder.encode(String.valueOf(e.getMessage()), java.nio.charset.StandardCharsets.UTF_8);
         }
     }
 

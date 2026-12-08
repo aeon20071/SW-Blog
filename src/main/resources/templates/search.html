@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="header::head-fragment('搜索 · SW-Blog')"></head>
+<body>
+<div th:replace="header::header-fragment"></div>
+
+<div class="layui-container sw-search-page">
+    <div class="fly-panel sw-search-head">
+        <h1>搜索文章</h1>
+        <form class="sw-search-form" method="get" th:action="@{/search}">
+            <input type="search" name="keyword" th:value="${keyword}" placeholder="输入关键词，空格分隔可组合多个词" required>
+            <input type="hidden" th:if="${categoryId != null}" name="categoryId" th:value="${categoryId}">
+            <button type="submit" class="layui-btn md3-filled-button">搜索</button>
+        </form>
+        <p class="sw-search-hint" th:if="${not #lists.isEmpty(terms)}">
+            找到 <strong th:text="${pageResult.totalCount}">0</strong> 篇与
+            <strong th:text="${keyword}">关键词</strong> 相关的文章
+        </p>
+        <p class="sw-search-hint is-warn" th:if="${tooShort}">关键词至少需要 2 个字符，请重新输入。</p>
+    </div>
+
+    <div class="sw-search-toolbar">
+        <div class="sw-search-filters">
+            <a th:href="@{/search(keyword=${keyword},sort=${sort})}">全部分类</a>
+            <th:block th:each="c : ${swBlogPostCategories}">
+                <a th:classappend="${categoryId != null and categoryId == c.categoryId} ? 'is-active' : ''"
+                   th:href="@{/search(keyword=${keyword},categoryId=${c.categoryId},sort=${sort})}"
+                   th:text="${c.categoryName}">分类</a>
+            </th:block>
+        </div>
+        <div class="sw-search-sorts">
+            <a th:classappend="${sort == null or sort == ''} ? 'is-active' : ''"
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId})}">相关度</a>
+            <a th:classappend="${sort == 'new'} ? 'is-active' : ''"
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='new')}">最新</a>
+            <a th:classappend="${sort == 'hot'} ? 'is-active' : ''"
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='hot')}">热门</a>
+        </div>
+    </div>
+
+    <div class="fly-panel sw-search-results" th:if="${not #lists.isEmpty(pageResult.list)}">
+        <ul class="fly-list">
+            <li th:each="item : ${pageResult.list}">
+                <a th:href="@{${'/userCenter/'+item.publishUserId}}" class="fly-avatar">
+                    <img th:src="${item.headImgUrl != null and item.headImgUrl != '' ? item.headImgUrl : '/images/sw-blog-icon.png'}"
+                         th:alt="${item.nickName != null ? item.nickName : 'SW-Blog 会员'}">
+                </a>
+                <h2>
+                    <a href="##" class="layui-badge" th:text="${item.postCategoryName}">分类</a>
+                    <a th:href="@{${'/detail/'+item.postId}}" th:utext="${item.postTitle}">文章标题</a>
+                </h2>
+                <p class="sw-search-summary" th:utext="${item.postSummary}">摘要</p>
+                <div class="fly-list-info">
+                    <cite th:text="${item.nickName != null ? item.nickName : 'SW-Blog 会员'}">会员</cite>
+                    <span th:text="${#dates.format(item.createTime, 'yyyy-MM-dd')}">日期</span>
+                    <span th:text="|阅读 ${item.postViews}|">阅读 0</span>
+                    <span th:text="|评论 ${item.postComments}|">评论 0</span>
+                </div>
+            </li>
+        </ul>
+        <div class="sw-search-pager" th:if="${pageResult.totalPage > 1}">
+            <a th:if="${pageResult.currPage > 1}"
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage-1})}">上一页</a>
+            <th:block th:each="p : ${pageResult.pageItems}">
+                <span th:if="${p.ellipsis}">…</span>
+                <a th:unless="${p.ellipsis}" th:classappend="${p.page == pageResult.currPage} ? 'is-active' : ''"
+                   th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${p.page})}"
+                   th:text="${p.page}">1</a>
+            </th:block>
+            <a th:if="${pageResult.currPage < pageResult.totalPage}"
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage+1})}">下一页</a>
+        </div>
+    </div>
+
+    <div class="fly-panel sw-search-empty" th:if="${#lists.isEmpty(pageResult.list) and not #lists.isEmpty(terms)}">
+        没有找到匹配的文章，试试更简短的关键词。
+    </div>
+</div>
+</body>
+</html>

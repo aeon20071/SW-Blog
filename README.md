@@ -54,6 +54,9 @@ This is a Java web blog for a university software association, adapted from an o
 - **站点配置**：站长可改站名 / 副标题 / SEO 描述与关键词 / 页脚 / 备案号 / 评论审核开关 / 敏感词，前台与 SEO 输出即时生效（v3.2.0）；v3.4.0 增加 SMTP 邮件参数与总开关。
 - **数据备份与恢复**：站长专属「数据备份」页，一键导出全部业务表的建表语句与数据为 UTF-8 SQL 文件，或上传 ≤10MB 的 SQL 脚本恢复；危险语句（`DROP DATABASE` / `GRANT` / `INTO OUTFILE`）被拒绝，导出与恢复均写操作审计（v3.4.0）。
 - **内容自动审核**：发文与评论按可解释的风险评分自动分流——硬拒绝词直接拒绝（可信角色也不豁免），普通敏感词 / 外链密度 / 联系方式 / 重复字符 / 内容过短 / 新账号 / 历史被拒等加权计分，高分拒绝、中分转人工、低分自动放行；草稿与定时发布不受影响，垃圾评论静默丢弃；站长后台可配置 13 项规则、查看今日审核统计与决策日志，并可按新规则批量重审待审内容（v3.5.0）。
+- **上传安全加固**：仅允许 JPG / PNG / GIF / WEBP / BMP，同时校验扩展名、MIME 与文件头魔数，杜绝把脚本改成图片上传；单文件 ≤5MB，文件名改为时间戳 + UUID，批量上传部分失败会回滚已落盘文件；上传目录返回 `X-Content-Type-Options: nosniff` 与 `Content-Security-Policy: sandbox` 响应头（v3.6.0）。
+- **独立搜索**：`/search` 页面支持空格分隔的多关键词 AND 检索、相关度 / 最新 / 热门排序、分类筛选与分页；命中词先 HTML 转义再用 `<mark>` 高亮，杜绝摘要 XSS；默认只搜标题 / 摘要 / 标签以避免大字段全表扫描，站长可在 `application.properties` 设置 `blog.search.include-content=true` 开启正文搜索（v3.6.0）。
+- **恢复快照与回滚**：每次 SQL 恢复前自动生成当前库快照（最多保留 5 份），核心表缺失或用户表为空即判定异常并自动回滚；黑名单扩展到删库 / 改权限 / TRUNCATE / ALTER TABLE / 无 `IF EXISTS` 的 DROP TABLE 等，SQL 按引号状态正确切分，避免正文分号截断语句；站长可在「数据备份」页手动创建快照、回滚或删除，全部写操作审计（v3.6.0）。
 
 ### 2.3 外观与主题 Appearance
 
@@ -598,6 +601,13 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **审计与运维**：新增 `tb_sw_blog_moderation_log` 记录每次决策的类型 / 对象 / 分数 / 原因 / 摘要 / 耗时；站长专属权限点 `moderation.manage` 与后台「自动审核」页提供 6 项统计、13 项规则表单、待审队列与「按当前规则重审 50 条」，配置与重审均写操作审计；审核日志写入失败不影响内容发布主流程。
 - 新增幂等 `SW-SQL-upgrade-v9.sql`（含 `SET NAMES utf8mb4`），`SW-SQL.sql` 同步为 19 张业务表；README 功能、数据库与快速开始说明同步更新。
 - 验证：新增 `ContentRiskAnalyzerTest`（5 个规则单元测试）与 `SWBlogModerationIntegrationTest`（5 个端到端用例：违禁词文章拒绝并留痕、正常文章自动通过、垃圾评论丢弃、审核台权限、开关关闭回退）；`mvn test` 全量通过，测试数据自清理。
+
+### v3.6.0 · P0 安全与体验补齐（2026-12-08）
+
+- **文件上传**：`UploadGuard` 统一做扩展名白名单、MIME 校验、文件头魔数校验、5MB 上限与文件名净化；移除原生的 `substring(lastIndexOf("."))`，无扩展名不再抛异常；批量上传失败回滚已写文件，上传目录增加 nosniff / CSP sandbox / X-Frame-Options 响应头。
+- **搜索**：新增 `SWBlogSearchService`、独立 `/search` 页与 `SearchHighlighter`；多关键词 AND 匹配标题 / 摘要 / 标签，按标题与摘要命中加权排序，先转义再高亮；结果带作者头像昵称、分类筛选、三种排序与分页；深分页限制 20 页，正文搜索默认关闭、可通过 `blog.search.include-content=true` 打开。
+- **备份回滚**：`SWBlogBackupSqlGuard` 提供纯静态危险语句检测与引号感知的 SQL 切分；恢复前自动写快照文件至 `backups/`（保留最近 5 份），恢复后校验核心表与用户表，异常自动回滚；新增站长快照管理接口与后台页面，权限走 `data.backup`，CSRF 与审计齐全。
+- **验证**：新增 `UploadGuardTest`（6 例）、`SearchHighlighterTest`（4 例）、`SWBlogSearchIntegrationTest`（4 例）、`BackupSafetyTest`（5 例）与 `SWBlogSnapshotIntegrationTest`（4 例）；全量 `mvn test` 通过，测试自清理不污染演示数据。
 
 ## 8. 许可证 License
 

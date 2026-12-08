@@ -66,4 +66,9 @@ public interface SWBlogPostMapper {
 
     /** v3.2.0 sitemap 用：全部已发布文章id与更新时间 */
     List<SWBlogPost> findAllPublishedForSitemap();
+
+    /** v3.6.0 P0 搜索：多关键词 AND 匹配，按相关度排序 */
+    List<SWBlogPost> searchPosts(PageQueryUtil pageUtil);
+
+    int countSearchPosts(PageQueryUtil pageUtil);
 }
