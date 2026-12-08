@@ -2706,3 +2706,27 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     .sw-search-summary { margin-left: 0; }
     .sw-search-toolbar { flex-direction: column; }
 }
+
+/* ============================================================
+   v3.7.0 P1：相关阅读 / 评论排序 / 折叠 / @提及 / 编辑器切换
+   ============================================================ */
+.md3-related-inline { margin-top: 16px; }
+.md3-related-list { list-style: none; margin: 0; padding: 4px 0; }
+.md3-related-list li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--md-outline-variant);
+}
+.md3-related-list li:last-child { border-bottom: 0; }
+.md3-related-list a { color: var(--md-primary); text-decoration: none; font-weight: 600; }
+.md3-related-list span { color: var(--md-on-surface-variant); font-size: 12px; white-space: nowrap; }
+.md3-comment-sort a { color: var(--md-on-surface-variant); text-decoration: none; }
+.md3-comment-sort a.is-active, .md3-comment-sort a:hover { color: var(--md-primary); font-weight: 600; }
+.md3-fold-hidden { display: none !important; }
+.md3-fold-hint {
+    padding: 12px 14px; margin-bottom: 8px; border-radius: 12px;
+    background: var(--md-surface-container); color: var(--md-on-surface-variant);
+    font-size: 13px; cursor: pointer;
+}
+.md3-fold-hint:hover { background: var(--md-surface-container-high); }
+.md3-mention-line { color: var(--md-primary); font-size: 12px; margin-top: 6px; }
+.md3-editor-tabs .md3-mini-btn.is-active { background: var(--md-primary-container); color: var(--md-on-primary-container); }

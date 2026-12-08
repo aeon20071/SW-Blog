@@ -12,10 +12,12 @@
     <result column="is_deleted" jdbcType="TINYINT" property="isDeleted" />
     <result column="comment_status" jdbcType="TINYINT" property="commentStatus" />
     <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
+    <result column="mention_user_ids" jdbcType="VARCHAR" property="mentionUserIds" />
+    <result column="folded" jdbcType="TINYINT" property="folded" />
   </resultMap>
   <sql id="Base_Column_List">
     comment_id, post_id, comment_user_id, comment_body, parent_comment_user_id, parent_comment_id,
-    comment_create_time, is_deleted, comment_status, edit_time
+    comment_create_time, is_deleted, comment_status, edit_time, mention_user_ids, folded
   </sql>
   <select id="findCommentList" parameterType="Map" resultMap="BaseResultMap">
     select
@@ -24,7 +26,15 @@
     <if test="postId!=null and postId!=''">
       and post_id = #{postId}
     </if>
-    order by comment_id desc
+    <choose>
+      <when test="sort != null and sort == 'hot'">
+        order by (select count(*) from tb_sw_blog_reaction r
+                  where r.target_type = 'comment_like' and r.target_id = comment_id) desc, comment_id desc
+      </when>
+      <otherwise>
+        order by comment_id desc
+      </otherwise>
+    </choose>
     <if test="start!=null and limit!=null">
       limit #{start},#{limit}
     </if>
@@ -95,6 +105,12 @@
       <if test="commentStatus != null">
         comment_status,
       </if>
+      <if test="mentionUserIds != null">
+        mention_user_ids,
+      </if>
+      <if test="folded != null">
+        folded,
+      </if>
     </trim>
     <trim prefix="values (" suffix=")" suffixOverrides=",">
       <if test="commentId != null">
@@ -123,6 +139,12 @@
       </if>
       <if test="commentStatus != null">
         #{commentStatus,jdbcType=TINYINT},
+      </if>
+      <if test="mentionUserIds != null">
+        #{mentionUserIds,jdbcType=VARCHAR},
+      </if>
+      <if test="folded != null">
+        #{folded,jdbcType=TINYINT},
       </if>
     </trim>
   </insert>

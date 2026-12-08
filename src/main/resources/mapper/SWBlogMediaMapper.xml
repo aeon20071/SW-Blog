@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogMediaMapper">
+  <resultMap id="BaseResultMap" type="com.sw.blog.entity.SWBlogMedia">
+    <id column="media_id" property="mediaId" jdbcType="BIGINT"/>
+    <result column="file_name" property="fileName" jdbcType="VARCHAR"/>
+    <result column="original_name" property="originalName" jdbcType="VARCHAR"/>
+    <result column="file_url" property="fileUrl" jdbcType="VARCHAR"/>
+    <result column="mime_type" property="mimeType" jdbcType="VARCHAR"/>
+    <result column="file_size" property="fileSize" jdbcType="BIGINT"/>
+    <result column="uploader_id" property="uploaderId" jdbcType="BIGINT"/>
+    <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    <result column="uploader_name" property="uploaderName" jdbcType="VARCHAR"/>
+  </resultMap>
+  <sql id="SelectColumns">
+    m.media_id, m.file_name, m.original_name, m.file_url, m.mime_type, m.file_size,
+    m.uploader_id, m.create_time,
+    case when u.nick_name is null or u.nick_name = '' then '系统' else u.nick_name end as uploader_name
+  </sql>
+  <insert id="insert" parameterType="com.sw.blog.entity.SWBlogMedia" useGeneratedKeys="true" keyProperty="mediaId">
+    insert into tb_sw_blog_media (file_name, original_name, file_url, mime_type, file_size, uploader_id)
+    values (#{fileName}, #{originalName}, #{fileUrl}, #{mimeType}, #{fileSize}, #{uploaderId})
+  </insert>
+  <select id="findPage" resultMap="BaseResultMap">
+    select <include refid="SelectColumns"/>
+    from tb_sw_blog_media m
+    left join tb_sw_blog_user u on u.user_id = m.uploader_id
+    order by m.media_id desc
+    limit #{start}, #{limit}
+  </select>
+  <select id="countAll" resultType="int">
+    select count(*) from tb_sw_blog_media
+  </select>
+  <select id="selectByFileName" resultMap="BaseResultMap">
+    select <include refid="SelectColumns"/>
+    from tb_sw_blog_media m
+    left join tb_sw_blog_user u on u.user_id = m.uploader_id
+    where m.file_name = #{fileName}
+  </select>
+  <select id="selectById" resultMap="BaseResultMap">
+    select <include refid="SelectColumns"/>
+    from tb_sw_blog_media m
+    left join tb_sw_blog_user u on u.user_id = m.uploader_id
+    where m.media_id = #{mediaId}
+  </select>
+  <delete id="deleteById">
+    delete from tb_sw_blog_media where media_id = #{mediaId}
+  </delete>
+  <select id="storage" resultType="map">
+    select count(*) as cnt, ifnull(sum(file_size), 0) as totalSize from tb_sw_blog_media
+  </select>
+</mapper>

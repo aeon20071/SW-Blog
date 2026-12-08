@@ -11,6 +11,7 @@ import com.sw.blog.service.SWBlogPointsService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.util.BeanUtil;
+import com.sw.blog.util.MentionUtil;
 import com.sw.blog.util.SensitiveWordUtil;
 import com.sw.blog.util.PageQueryUtil;
 import com.sw.blog.util.PageResult;
@@ -82,6 +83,20 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
         }
         postComment.setCommentStatus((byte) (audit ? 0 : 1));
 
+        // v3.7.0 P1：解析 @提及并落库，通过审核后通知被提及者
+        List<String> mentionNames = MentionUtil.parse(originalBody);
+        List<Long> mentionUserIds = new ArrayList<>();
+        for (String nick : mentionNames) {
+            for (SWBlogUser candidate : swBlogUserMapper.getUserBySearch(nick)) {
+                if (nick.equals(candidate.getNickName()) && !mentionUserIds.contains(candidate.getUserId())
+                        && !candidate.getUserId().equals(postComment.getCommentUserId())) {
+                    mentionUserIds.add(candidate.getUserId());
+                }
+            }
+        }
+        postComment.setMentionUserIds(MentionUtil.joinUserIds(mentionUserIds));
+        postComment.setFolded((byte) 0);
+
         swBlogPost.setPostComments(swBlogPost.getPostComments() + 1);
 
         boolean ok = swBlogPostCommentMapper.insertSelective(postComment) > 0
@@ -92,6 +107,7 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
         if (ok && !audit) {
             // 待审评论不触发通知，审核通过后再通知
             sendCommentNotification(swBlogPost, swBlogUser, postComment);
+            sendMentionNotifications(swBlogPost, swBlogUser, postComment, mentionUserIds);
             // v3.4.0 通过的评论 +5 积分
             pointsService.addPoints(postComment.getCommentUserId(), SWBlogPointsService.POINTS_COMMENT);
         }
@@ -131,6 +147,27 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
             notification.setCommentId(comment.getCommentId());
             notification.setContent("评论了你的帖子：" + summary);
             notificationService.notify(notification);
+        }
+    }
+
+    /** v3.7.0 P1：@提及通知（去重，不通知自己） */
+    private void sendMentionNotifications(SWBlogPost post, SWBlogUser commenter,
+                                          SWBlogPostComment comment, List<Long> mentionedUserIds) {
+        if (mentionedUserIds == null || mentionedUserIds.isEmpty()) {
+            return;
+        }
+        for (Long uid : mentionedUserIds) {
+            if (uid == null || uid.equals(commenter.getUserId())) {
+                continue;
+            }
+            SWBlogNotification n = new SWBlogNotification();
+            n.setReceiverId(uid);
+            n.setSenderId(commenter.getUserId());
+            n.setType(SWBlogNotificationService.TYPE_COMMENT_REPLY);
+            n.setPostId(post.getPostId());
+            n.setCommentId(comment.getCommentId());
+            n.setContent("在评论中提到了你：" + (comment.getCommentBody() == null ? "" : comment.getCommentBody()));
+            notificationService.notify(n);
         }
     }
 
@@ -174,10 +211,16 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
 
     @Override
     public PageResult getCommentsByPostId(Long postId, int commentPage) {
+        return getCommentsByPostId(postId, commentPage, "new");
+    }
+
+    @Override
+    public PageResult getCommentsByPostId(Long postId, int commentPage, String sort) {
         Map params = new HashMap();
         params.put("postId", postId);
         params.put("page", commentPage);
         params.put("limit", 6);//每页展示6条评论
+        params.put("sort", "hot".equals(sort) ? "hot" : "new");
         PageQueryUtil pageUtil = new PageQueryUtil(params);
         //查询评论数据
         int total = swBlogPostCommentMapper.getTotalComments(pageUtil);
@@ -217,7 +260,26 @@ public class SWBlogPostCommentServiceImpl implements SWBlogPostCommentService {
                 }
             }
 
-
+            // v3.7.0 P1：把 @提及用户 id 还原成昵称展示（折叠在控制器按点赞数判定）
+            for (int i = 0; i < swBlogCommentListEntities.size(); i++) {
+                SWBlogCommentListEntity dto = swBlogCommentListEntities.get(i);
+                SWBlogPostComment raw = commentList.get(i);
+                List<Long> mentioned = MentionUtil.parseUserIds(raw.getMentionUserIds());
+                if (!mentioned.isEmpty()) {
+                    // 补全提及用户昵称（可能不在本页评论者里）
+                    List<SWBlogUser> mentionedUsers = swBlogUserMapper.selectByPrimaryKeys(mentioned);
+                    StringBuilder sb = new StringBuilder();
+                    if (mentionedUsers != null) {
+                        for (SWBlogUser u : mentionedUsers) {
+                            if (sb.length() > 0) {
+                                sb.append(' ');
+                            }
+                            sb.append('@').append(u.getNickName());
+                        }
+                    }
+                    dto.setMentionNames(sb.toString());
+                }
+            }
         }
         PageResult pageResult = new PageResult(swBlogCommentListEntities, total, pageUtil.getLimit(), pageUtil.getPage());
         return pageResult;

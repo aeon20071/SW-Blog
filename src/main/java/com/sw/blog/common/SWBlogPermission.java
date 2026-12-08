@@ -33,6 +33,10 @@ public final class SWBlogPermission {
     public static final String DATA_BACKUP = "data.backup";
     /** 自动审核规则与审核日志（仅站长，v3.5.0） */
     public static final String MODERATION_MANAGE = "moderation.manage";
+    /** 站点数据分析（管理员及以上，v3.7.0 P1） */
+    public static final String ANALYTICS_VIEW = "analytics.view";
+    /** 媒体库管理（编辑及以上，v3.7.0 P1） */
+    public static final String MEDIA_MANAGE = "media.manage";
 
     private SWBlogPermission() {
     }

@@ -41,6 +41,9 @@ public interface SWBlogPostCommentService {
      */
     PageResult getCommentsByPostId(Long postId, int commentPage);
 
+    /** v3.7.0 P1：评论排序（new 最新 / hot 按点赞数） */
+    PageResult getCommentsByPostId(Long postId, int commentPage, String sort);
+
     /**
      * 个人中心-最近评论列表
      *

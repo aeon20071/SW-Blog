@@ -24,6 +24,7 @@ import com.sw.blog.service.SWBlogSiteConfigService;
 import com.sw.blog.service.SWBlogPostCommentService;
 import com.sw.blog.service.SWBlogPostService;
 import com.sw.blog.service.SWBlogReactionService;
+import com.sw.blog.service.SWBlogSubscriptionService;
 import com.sw.blog.service.SWBlogUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -68,6 +69,9 @@ public class SWBlogAdminController {
 
     @Autowired
     SWBlogModerationService moderationService;
+
+    @Autowired
+    SWBlogSubscriptionService subscriptionService;
 
     /** v3.5.0 自动审核可配置项白名单 */
     private static final List<String> MODERATION_KEYS = Arrays.asList(
@@ -145,6 +149,7 @@ public class SWBlogAdminController {
         for (SWBlogPost post : swBlogPostService.getAllPost()) {
             if (post.getPostStatus() != null && post.getPostStatus() == 0) {
                 swBlogPostService.changePostState(1, post.getPostId());
+                subscriptionService.notifyNewPost(post.getPostId(), post.getPostTitle(), post.getPostSummary());
                 count++;
             }
         }
@@ -202,6 +207,10 @@ public class SWBlogAdminController {
     @PostMapping("/changPostOne/{pid}")
     public String changPostOne(@PathVariable("pid") Long pid, HttpServletRequest request) {
         swBlogPostService.changePostState(1, pid);
+        SWBlogPost approved = swBlogPostService.getSWBlogPostById(pid);
+        if (approved != null) {
+            subscriptionService.notifyNewPost(pid, approved.getPostTitle(), approved.getPostSummary());
+        }
         auditLogService.record(request.getSession(), ipOf(request), "post_approve", "post", pid, "审核通过");
         return "redirect:/admin/toBlogs";
     }

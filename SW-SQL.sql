@@ -22,6 +22,8 @@ CREATE TABLE `tb_sw_blog_post` (
   `post_cover` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '文章封面图URL',
   `post_slug` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT 'SEO友好URL别名',
   `post_content` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '帖子内容',
+  `post_format` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0富文本 1Markdown',
+  `post_source` mediumtext COMMENT 'Markdown 原文（post_format=1 时有值）',
   `post_category_id` int(11) NOT NULL COMMENT '帖子分类id',
   `post_category_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '帖子分类(冗余字段)',
   `post_status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0-待审 1-通过 2-驳回 3-草稿 4-定时发布',
@@ -87,11 +89,13 @@ CREATE TABLE `tb_post_comment` (
   `post_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '关联的帖子主键',
   `comment_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '评论者id',
   `comment_body` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '评论内容',
+  `mention_user_ids` varchar(255) NOT NULL DEFAULT '' COMMENT '@提及用户id，逗号分隔',
   `parent_comment_user_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '所回复的上一级评论的userId',
   `parent_comment_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '父评论id，支持楼中楼多层',
   `comment_create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
   `is_deleted` tinyint(4) DEFAULT '0' COMMENT '是否删除 0-未删除 1-已删除',
   `comment_status` tinyint(4) NOT NULL DEFAULT '1' COMMENT '0待审 1通过 2垃圾',
+  `folded` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0正常 1折叠',
   `edit_time` datetime DEFAULT NULL COMMENT '最后编辑时间',
   PRIMARY KEY (`comment_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
@@ -108,6 +112,36 @@ CREATE TABLE `tb_sw_blog_reaction` (
   UNIQUE KEY `uk_reaction` (`target_type`,`target_id`,`user_id`),
   KEY `idx_reaction_target` (`target_type`,`target_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+/* ---------- v3.7.0 P1 媒体库 / 邮件订阅 ---------- */
+DROP TABLE IF EXISTS `tb_sw_blog_media`;
+CREATE TABLE `tb_sw_blog_media` (
+  `media_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '媒体主键',
+  `file_name` varchar(191) NOT NULL COMMENT '磁盘文件名',
+  `original_name` varchar(255) NOT NULL DEFAULT '' COMMENT '原始文件名',
+  `file_url` varchar(500) NOT NULL DEFAULT '' COMMENT '公开访问 URL',
+  `mime_type` varchar(100) NOT NULL DEFAULT '' COMMENT 'MIME 类型',
+  `file_size` bigint(20) NOT NULL DEFAULT 0 COMMENT '字节数',
+  `uploader_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '上传者id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+  PRIMARY KEY (`media_id`),
+  UNIQUE KEY `uk_media_file` (`file_name`),
+  KEY `idx_media_uploader` (`uploader_id`,`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `tb_sw_blog_subscriber`;
+CREATE TABLE `tb_sw_blog_subscriber` (
+  `subscriber_id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '订阅主键',
+  `email` varchar(191) NOT NULL COMMENT '订阅邮箱',
+  `token` varchar(64) NOT NULL COMMENT '确认/退订令牌',
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '0待确认 1已订阅 2已退订',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '订阅时间',
+  `confirm_time` datetime DEFAULT NULL COMMENT '确认时间',
+  PRIMARY KEY (`subscriber_id`),
+  UNIQUE KEY `uk_subscriber_email` (`email`),
+  UNIQUE KEY `uk_subscriber_token` (`token`),
+  KEY `idx_subscriber_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /* ---------- v2.8.0 站内通知：审核通过 / 帖子被评论 / 评论被回复 ---------- */
 DROP TABLE IF EXISTS `tb_sw_blog_notification`;
@@ -425,7 +459,10 @@ INSERT INTO `tb_sw_blog_site_config` (`config_key`,`config_value`,`config_desc`)
   ('auto_mod_trust_role','2','角色等级达到该值直接通过 0会员 1作者 2编辑 3管理员 4站长'),
   ('auto_mod_trust_points','60','积分达到该值降低风险分'),
   ('auto_mod_trust_days','7','注册满该天数降低风险分'),
-  ('auto_mod_reject_history','2','历史被拒次数达到该值强制转人工');
+  ('auto_mod_reject_history','2','历史被拒次数达到该值强制转人工'),
+  ('subscription_enabled','0','读者邮件订阅开关 0关闭 1开启（需同时配置 SMTP 邮件）'),
+  ('comment_fold_threshold','0','评论点赞数低于该值自动折叠（默认0不折叠）'),
+  ('analytics_enabled','1','站点数据分析开关 0关闭 1开启');
 
 /* ---------- v3.4.0 勋章定义 ---------- */
 INSERT INTO `tb_sw_blog_badge` (`badge_code`,`badge_name`,`badge_desc`,`badge_icon`,`badge_color`) VALUES
@@ -437,7 +474,8 @@ INSERT INTO `tb_sw_blog_badge` (`badge_code`,`badge_name`,`badge_desc`,`badge_ic
   ('followers_10','人气伙伴','获得 10 位关注者','♥','#AD1457'),
   ('old_timer','元老成员','加入协会博客满 180 天','◆','#4527A0');
 
-INSERT INTO `tb_sw_blog_schema_meta` (`meta_key`,`meta_value`) VALUES ('p2_v8_migrated','v3.4.0');
+INSERT INTO `tb_sw_blog_schema_meta` (`meta_key`,`meta_value`) VALUES
+  ('p2_v8_migrated','v3.4.0'),('p3_v9_migrated','v3.5.0'),('p3_v10_migrated','v3.7.0');
 
 /* ---------- 评论（post_comments 与实际条数一致） ---------- */
 INSERT INTO `tb_post_comment` (`comment_id`,`post_id`,`comment_user_id`,`comment_body`,`parent_comment_user_id`,`comment_create_time`,`is_deleted`) VALUES

@@ -37,6 +37,11 @@ This is a Java web blog for a university software association, adapted from an o
 - **SEO 分发**：`/sitemap.xml`、`/robots.txt`、`/rss.xml`，详情页 canonical / Open Graph / JSON-LD 结构化数据（v3.2.0）。
 - **可信统计**：同一访客当天对同一文章只记一次有效浏览（匿名 cookie 去重），浏览记录保留来源与登录用户（v3.2.0）。
 - **评论治理**：敏感词替换、可配置先审后发、评论编辑留痕、楼中楼回复与举报入口（v3.2.0）。
+- **站点数据分析**：后台「数据分析」页按浏览记录汇总今日 / 近 7 天 / 累计 PV 与 UV，展示近 7 天趋势、来源分布与热门文章 TOP 10；管理员及以上可见（v3.7.0）。
+- **Markdown 写作**：发帖 / 编辑页可在富文本与 Markdown 间切换，Markdown 经轻量渲染器转换为 HTML 后再走白名单清洗；wangEditor 已本地化，离线可用。Markdown 原文单独保存，编辑时无损回填（v3.7.0）。
+- **相关阅读**：文章正文末尾按共同标签推荐相关阅读，按标签命中数与阅读量排序（v3.7.0）。
+- **评论增强**：评论支持 `@昵称` 提及并通知被提及者；可按「最新 / 最赞」排序；点赞数低于站长配置阈值的低赞评论默认折叠，点击展开；用户主页分「文章 / 评论 / 收藏」三栏（v3.7.0）。
+- **邮件订阅**：`/subscribe` 页支持读者订阅，双重确认（邮件令牌）后生效，新文章发布时群发通知，每封邮件附带一键退订链接；默认关闭，需站长开启 `subscription_enabled` 并配置 SMTP（v3.7.0）。
 - **侧边栏**：协会公告、本周热议、常用资源三类卡片，样式与间距统一。
 - **错误页**：400 / 404 / 5xx 统一错误页，跟随站点主题。
 
@@ -56,6 +61,7 @@ This is a Java web blog for a university software association, adapted from an o
 - **内容自动审核**：发文与评论按可解释的风险评分自动分流——硬拒绝词直接拒绝（可信角色也不豁免），普通敏感词 / 外链密度 / 联系方式 / 重复字符 / 内容过短 / 新账号 / 历史被拒等加权计分，高分拒绝、中分转人工、低分自动放行；草稿与定时发布不受影响，垃圾评论静默丢弃；站长后台可配置 13 项规则、查看今日审核统计与决策日志，并可按新规则批量重审待审内容（v3.5.0）。
 - **上传安全加固**：仅允许 JPG / PNG / GIF / WEBP / BMP，同时校验扩展名、MIME 与文件头魔数，杜绝把脚本改成图片上传；单文件 ≤5MB，文件名改为时间戳 + UUID，批量上传部分失败会回滚已落盘文件；上传目录返回 `X-Content-Type-Options: nosniff` 与 `Content-Security-Policy: sandbox` 响应头（v3.6.0）。
 - **独立搜索**：`/search` 页面支持空格分隔的多关键词 AND 检索、相关度 / 最新 / 热门排序、分类筛选与分页；命中词先 HTML 转义再用 `<mark>` 高亮，杜绝摘要 XSS；默认只搜标题 / 摘要 / 标签以避免大字段全表扫描，站长可在 `application.properties` 设置 `blog.search.include-content=true` 开启正文搜索（v3.6.0）。
+- **媒体库**：编辑及以上可在后台「媒体库」查看所有上传文件，按网格展示缩略图、大小与上传者，支持复制图片地址与删除（同时删除磁盘文件）；展示文件总数与占用容量（v3.7.0）。
 - **恢复快照与回滚**：每次 SQL 恢复前自动生成当前库快照（最多保留 5 份），核心表缺失或用户表为空即判定异常并自动回滚；黑名单扩展到删库 / 改权限 / TRUNCATE / ALTER TABLE / 无 `IF EXISTS` 的 DROP TABLE 等，SQL 按引号状态正确切分，避免正文分号截断语句；站长可在「数据备份」页手动创建快照、回滚或删除，全部写操作审计（v3.6.0）。
 
 ### 2.3 外观与主题 Appearance
@@ -362,6 +368,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v7.sql` | P1 标配能力升级：文章新字段 / 标签 / 版本 / 评论治理 / 站点配置 / 浏览记录（可重复执行） |
 | `SW-SQL-upgrade-v8.sql` | P2 社区与运维升级：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置（可重复执行） |
 | `SW-SQL-upgrade-v9.sql` | P0 自动审核升级：决策日志表与 13 项规则配置（可重复执行） |
+| `SW-SQL-upgrade-v10.sql` | P1 补齐升级：媒体库 / 邮件订阅 / Markdown 与 @提及字段 / 浏览来源索引 / 3 项配置（可重复执行） |
 | `docs/screenshots` | README 项目预览截图 |
 
 ## 7. 版本历史 Changelog
@@ -608,6 +615,16 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **搜索**：新增 `SWBlogSearchService`、独立 `/search` 页与 `SearchHighlighter`；多关键词 AND 匹配标题 / 摘要 / 标签，按标题与摘要命中加权排序，先转义再高亮；结果带作者头像昵称、分类筛选、三种排序与分页；深分页限制 20 页，正文搜索默认关闭、可通过 `blog.search.include-content=true` 打开。
 - **备份回滚**：`SWBlogBackupSqlGuard` 提供纯静态危险语句检测与引号感知的 SQL 切分；恢复前自动写快照文件至 `backups/`（保留最近 5 份），恢复后校验核心表与用户表，异常自动回滚；新增站长快照管理接口与后台页面，权限走 `data.backup`，CSRF 与审计齐全。
 - **验证**：新增 `UploadGuardTest`（6 例）、`SearchHighlighterTest`（4 例）、`SWBlogSearchIntegrationTest`（4 例）、`BackupSafetyTest`（5 例）与 `SWBlogSnapshotIntegrationTest`（4 例）；全量 `mvn test` 通过，测试自清理不污染演示数据。
+
+### v3.7.0 · P1 现代能力补齐（2026-12-08）
+
+- **数据分析**：新增 `SWBlogAnalyticsService` 与 `tb_sw_blog_post_view` 聚合查询，后台「数据分析」页展示 PV/UV 核心指标、近 7 天趋势、来源分布与热门文章；权限点 `analytics.view`（管理员及以上）。
+- **媒体库**：新增 `tb_sw_blog_media` 表，上传成功即登记文件名 / 原文件名 / URL / MIME / 大小 / 上传者；后台网格展示、复制地址、删除（同步删磁盘文件）与容量统计；权限点 `media.manage`（编辑及以上）。
+- **Markdown 写作**：新增纯 Java `MarkdownRenderer`（标题 / 粗体 / 斜体 / 代码 / 引用 / 列表 / 链接 / 图片 / 分割线），输出再经 `HtmlSanitizer` 白名单清洗；文章表新增 `post_format` 与 `post_source`，编辑时回填 Markdown 原文；wangEditor 从 unpkg CDN 改成本地 `static/js/vendor/wangEditor.min.js`，离线可用。
+- **邮件订阅**：新增 `tb_sw_blog_subscriber` 表与 `/subscribe` 页，令牌确认 + 一键退订；新文章发布（含后台审核通过）时向已确认订阅者群发 HTML 邮件；`subscription_enabled` 默认关闭且依赖 SMTP 配置。
+- **评论与主页**：评论表新增 `mention_user_ids` / `folded`，`MentionUtil` 解析 `@昵称` 并通知；`findCommentList` 支持按点赞数排序；`comment_fold_threshold` 控制低赞折叠；用户主页改为文章 / 评论 / 收藏三分栏。
+- **相关阅读**：`findRelatedByTags` 按共同标签推荐正文末尾相关阅读，规避 `ONLY_FULL_GROUP_BY` 限制。
+- **验证**：新增 `MarkdownRendererTest`（4 例）、`MentionUtilTest`（3 例）、`SWBlogP1IntegrationTest`（7 例）；全量 `mvn test` **56/56 通过**，`mvn clean package` 成功，应用日志 0 ERROR，首页 / 订阅页 200，未登录访问详情与后台正确 302。数据库升级前已备份至 `backups/`。
 
 ## 8. 许可证 License
 

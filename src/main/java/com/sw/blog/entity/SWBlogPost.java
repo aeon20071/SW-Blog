@@ -48,6 +48,28 @@ public class  SWBlogPost {
 
     private String postContent;
 
+    /** v3.7.0 P1：0 富文本 1 Markdown */
+    private Byte postFormat;
+
+    /** v3.7.0 P1：Markdown 原文（postFormat=1 时回填编辑） */
+    private String postSource;
+
+    public Byte getPostFormat() {
+        return postFormat;
+    }
+
+    public void setPostFormat(Byte postFormat) {
+        this.postFormat = postFormat;
+    }
+
+    public String getPostSource() {
+        return postSource;
+    }
+
+    public void setPostSource(String postSource) {
+        this.postSource = postSource;
+    }
+
     public String getPostSummary() {
         return postSummary;
     }

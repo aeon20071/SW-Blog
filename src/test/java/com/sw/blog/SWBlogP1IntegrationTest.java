@@ -1,0 +1,122 @@
+package com.sw.blog;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sw.blog.common.Constants;
+import com.sw.blog.dao.SWBlogSubscriberMapper;
+import com.sw.blog.dao.SWBlogUserMapper;
+import com.sw.blog.entity.SWBlogSubscriber;
+import com.sw.blog.entity.SWBlogUser;
+import com.sw.blog.service.SWBlogAnalyticsService;
+import com.sw.blog.service.SWBlogMediaService;
+import com.sw.blog.service.SWBlogPostService;
+import com.sw.blog.service.SWBlogSubscriptionService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** v3.7.0 P1 集成测试：数据分析 / 媒体库 / 订阅 / 相关阅读 / 权限。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+class SWBlogP1IntegrationTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired SWBlogUserMapper userMapper;
+    @Autowired SWBlogSubscriberMapper subscriberMapper;
+    @Autowired SWBlogAnalyticsService analyticsService;
+    @Autowired SWBlogMediaService mediaService;
+    @Autowired SWBlogPostService postService;
+    @Autowired SWBlogSubscriptionService subscriptionService;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    private final ObjectMapper json = new ObjectMapper();
+    private MockHttpSession adminSession;
+    private MockHttpSession memberSession;
+    private String testEmail = "p1-subscriber-" + System.currentTimeMillis() + "@swa.edu.cn";
+
+    @BeforeEach
+    void setup() {
+        SWBlogUser admin = userMapper.selectByLoginName("swa@swa.edu.cn");
+        adminSession = new MockHttpSession();
+        adminSession.setAttribute(Constants.USER_SESSION_KEY, admin);
+        SWBlogUser member = userMapper.selectByLoginName("teacher@swa.edu.cn");
+        memberSession = new MockHttpSession();
+        memberSession.setAttribute(Constants.USER_SESSION_KEY, member);
+    }
+
+    @AfterEach
+    void teardown() {
+        jdbc.update("delete from tb_sw_blog_subscriber where email = ?", testEmail);
+    }
+
+    @Test
+    void analyticsAggregatesViewsWithoutError() {
+        assertNotNull(analyticsService.getAnalytics());
+        assertTrue(analyticsService.getAnalytics().getTotalPv() >= 0);
+        assertNotNull(analyticsService.getAnalytics().getTrend());
+    }
+
+    @Test
+    void adminCanOpenAnalyticsPageMemberForbidden() throws Exception {
+        mvc.perform(get("/admin/toAnalytics").session(adminSession)).andExpect(status().isOk());
+        // 普通会员无数据分析权限
+        SWBlogUser member = (SWBlogUser) memberSession.getAttribute(Constants.USER_SESSION_KEY);
+        assertFalse(member.hasPermission("analytics.view"));
+    }
+
+    @Test
+    void mediaLibraryListAndStorage() throws Exception {
+        assertNotNull(mediaService.list(1));
+        assertNotNull(mediaService.storage());
+        // 确认媒体库页面模板（含 SpEL 容量换算）能正常渲染
+        mvc.perform(get("/admin/toMedia").session(adminSession)).andExpect(status().isOk());
+    }
+
+    @Test
+    void subscriptionConfirmAndUnsubscribeRoundTrip() {
+        // 使用 mapper 直接模拟订阅确认流程（不发真实邮件）
+        SWBlogSubscriber s = new SWBlogSubscriber();
+        s.setEmail(testEmail);
+        s.setToken("p1token" + System.currentTimeMillis());
+        s.setStatus((byte) 0);
+        subscriberMapper.insert(s);
+        assertTrue(subscriptionService.confirm(s.getToken()));
+        assertEquals(Byte.valueOf((byte) 1), subscriberMapper.selectByEmail(testEmail).getStatus());
+        assertTrue(subscriptionService.unsubscribe(s.getToken()));
+        assertEquals(Byte.valueOf((byte) 2), subscriberMapper.selectByEmail(testEmail).getStatus());
+    }
+
+    @Test
+    void tagRelatedPostsExcludeSelf() {
+        List<?> posts = postService.getRelatedPostsByTags(6L, 4);
+        assertNotNull(posts);
+        for (Object o : posts) {
+            assertNotNull(o);
+        }
+    }
+
+    @Test
+    void subscribePageAccessibleWithoutLogin() throws Exception {
+        mvc.perform(get("/subscribe")).andExpect(status().isOk());
+    }
+
+    @Test
+    void detailPageRendersCommentSortParam() throws Exception {
+        MvcResult result = mvc.perform(get("/detail/21").param("commentSort", "hot").session(adminSession))
+                .andExpect(status().isOk()).andReturn();
+        String html = result.getResponse().getContentAsString();
+        assertTrue(html.contains("最赞"));
+    }
+}

@@ -206,6 +206,11 @@ public class SWBlogPostServiceImpl implements SWBlogPostService {
     }
 
     @Override
+    public List<SWBlogPost> getRelatedPostsByTags(Long postId, Integer limit) {
+        return swBlogPostMapper.findRelatedByTags(postId, limit == null ? 5 : limit);
+    }
+
+    @Override
     public int increaseViews(Long postId) {
         return swBlogPostMapper.increaseViews(postId);
     }

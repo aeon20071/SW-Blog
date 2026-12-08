@@ -21,12 +21,14 @@ public final class SWBlogRolePermissions {
             case SWBlogPermission.POST_EDIT_ANY:
             case SWBlogPermission.POST_REVIEW:
             case SWBlogPermission.NOTICE_MANAGE:
+            case SWBlogPermission.MEDIA_MANAGE:
                 return role.atLeast(SWBlogRole.EDITOR);
             case SWBlogPermission.POST_PUBLISH_DIRECT:
                 return role.atLeast(SWBlogRole.AUTHOR);
             case SWBlogPermission.USER_MANAGE:
             case SWBlogPermission.ROLE_ASSIGN:
             case SWBlogPermission.AUDIT_VIEW:
+            case SWBlogPermission.ANALYTICS_VIEW:
                 return role.atLeast(SWBlogRole.ADMIN);
             case SWBlogPermission.ROLE_ASSIGN_STAFF:
             case SWBlogPermission.SITE_SETTINGS:
@@ -68,6 +70,10 @@ public final class SWBlogRolePermissions {
                 return "数据备份与恢复";
             case SWBlogPermission.MODERATION_MANAGE:
                 return "自动审核管理";
+            case SWBlogPermission.ANALYTICS_VIEW:
+                return "站点数据分析";
+            case SWBlogPermission.MEDIA_MANAGE:
+                return "媒体库管理";
             default:
                 return "该操作";
         }

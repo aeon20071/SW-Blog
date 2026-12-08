@@ -14,6 +14,7 @@ import com.sw.blog.common.SWBlogRole;
 import com.sw.blog.entity.*;
 import com.sw.blog.service.*;
 import com.sw.blog.util.HtmlSanitizer;
+import com.sw.blog.util.MarkdownRenderer;
 import com.sw.blog.util.PageResult;
 import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
@@ -59,11 +60,14 @@ public class SWBlogPostController {
     private SWBlogSiteConfigService siteConfigService;
     @Resource
     private SWBlogModerationService moderationService;
+    @Resource
+    private SWBlogSubscriptionService subscriptionService;
 
     @GetMapping("detail/{postId}")
     public String postDetail(HttpServletRequest request, HttpServletResponse response,
                              @PathVariable(value = "postId") Long postId,
-                             @RequestParam(value = "commentPage", required = false, defaultValue = "1") Integer commentPage) {
+                             @RequestParam(value = "commentPage", required = false, defaultValue = "1") Integer commentPage,
+                             @RequestParam(value = "commentSort", required = false, defaultValue = "new") String commentSort) {
         swBlogPostService.publishScheduledPosts();
         List<SWBlogPostCategory> swBlogPostCategories = swBlogPostCategoryService.getSWBlogPostCategories();
         if (CollectionUtils.isEmpty(swBlogPostCategories)) {
@@ -100,10 +104,12 @@ public class SWBlogPostController {
                 + (StringUtils.hasLength(swBlogPost.getPostCover()) ? ",\"image\":" + json(swBlogPost.getPostCover()) : "")
                 + "}";
         request.setAttribute("jsonLd", jsonLd);
+        request.setAttribute("commentSort", "hot".equals(commentSort) ? "hot" : "new");
 
         // v3.2.0 标签与相关文章
         request.setAttribute("postTags", swBlogTagService.tagsOfPost(postId));
         request.setAttribute("relatedPosts", swBlogPostService.getRelatedPosts(postId, swBlogPost.getPostCategoryId(), 5));
+        request.setAttribute("tagRelatedPosts", swBlogPostService.getRelatedPostsByTags(postId, 4));
         request.setAttribute("uniqueVisitors", viewService.countUniqueVisitors(postId));
 
         // 发帖用户信息
@@ -126,7 +132,7 @@ public class SWBlogPostController {
         request.setAttribute("hotTopicSWBlogPostList", swBlogPostService.getHotTopicSWBlogPostList());
         request.setAttribute("allTitle", swBlogPostService.getAllTitle());
 
-        PageResult commentsPage = swBlogPostCommentService.getCommentsByPostId(postId, commentPage);
+        PageResult commentsPage = swBlogPostCommentService.getCommentsByPostId(postId, commentPage, commentSort);
         List<Long> commentIds = new ArrayList<>();
         for (Object item : commentsPage.getList()) {
             if (item instanceof SWBlogCommentListEntity) {
@@ -140,6 +146,11 @@ public class SWBlogPostController {
                 SWBlogCommentListEntity comment = (SWBlogCommentListEntity) item;
                 comment.setLikeCount(commentLikeCounts.getOrDefault(comment.getCommentId(), 0L));
                 comment.setCurrentUserLiked(likedCommentIds.contains(comment.getCommentId()));
+                // v3.7.0 P1：点赞数低于阈值的评论默认折叠（阈值 0 表示不折叠）
+                int foldThreshold = parseInt(siteConfigService.get("comment_fold_threshold", "0"), 0);
+                if (foldThreshold > 0 && comment.getLikeCount() < foldThreshold) {
+                    comment.setFolded(true);
+                }
             }
         }
         request.setAttribute("commentsPage", commentsPage);
@@ -200,6 +211,7 @@ public class SWBlogPostController {
                           @RequestParam(value = "tags", required = false) String tags,
                           @RequestParam(value = "saveDraft", required = false, defaultValue = "false") boolean saveDraft,
                           @RequestParam(value = "scheduledTime", required = false) String scheduledTime,
+                          @RequestParam(value = "postFormat", required = false, defaultValue = "0") Integer postFormat,
                           HttpSession httpSession) {
         if (!StringUtils.hasLength(postTitle)) {
             return ResultGenerator.genFailResult("postTitle参数错误");
@@ -224,7 +236,10 @@ public class SWBlogPostController {
         if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
-        String safeContent = HtmlSanitizer.clean(postContent);
+        // v3.7.0 P1：Markdown 写作——先渲染为 HTML，再统一走白名单清洗，杜绝 XSS
+        boolean markdown = postFormat != null && postFormat == 1;
+        String rendered = markdown ? MarkdownRenderer.render(postContent) : postContent;
+        String safeContent = HtmlSanitizer.clean(rendered);
         if (!StringUtils.hasLength(safeContent) && !saveDraft) {
             return ResultGenerator.genFailResult("正文内容不合法");
         }
@@ -233,6 +248,8 @@ public class SWBlogPostController {
         swBlogPost.setPublishUserId(swBlogUser.getUserId());
         swBlogPost.setPostTitle(postTitle);
         swBlogPost.setPostContent(safeContent);
+        swBlogPost.setPostFormat((byte) (markdown ? 1 : 0));
+        swBlogPost.setPostSource(markdown ? postContent : "");
         swBlogPost.setPostCategoryId(postCategoryId);
         swBlogPost.setPostCategoryName(swBlogPostCategory.getCategoryName());
         swBlogPost.setPostSummary(postSummary == null ? "" : postSummary.trim());
@@ -268,6 +285,10 @@ public class SWBlogPostController {
                 moderationService.record("post", swBlogPost.getPostId(), swBlogUser.getUserId(), moderationResult);
             }
             swBlogTagService.syncPostTags(swBlogPost.getPostId(), tags);
+            // v3.7.0 P1：直接发布的文章通知订阅者
+            if (swBlogPost.getPostStatus() == 1) {
+                subscriptionService.notifyNewPost(swBlogPost.getPostId(), postTitle, postSummary);
+            }
             httpSession.removeAttribute(Constants.VERIFY_CODE_KEY);
             return ResultGenerator.genSuccessResult();
         } else {
@@ -299,6 +320,7 @@ public class SWBlogPostController {
                            @RequestParam(value = "postSummary", required = false) String postSummary,
                            @RequestParam(value = "postCover", required = false) String postCover,
                            @RequestParam(value = "tags", required = false) String tags,
+                           @RequestParam(value = "postFormat", required = false, defaultValue = "0") Integer postFormat,
                            HttpSession httpSession) {
         SWBlogUser swBlogUser = (SWBlogUser) httpSession.getAttribute(Constants.USER_SESSION_KEY);
         if (null == postId || postId < 0) {
@@ -334,7 +356,9 @@ public class SWBlogPostController {
         if (!(savedCode instanceof String) || !verifyCode.trim().equalsIgnoreCase((String) savedCode)) {
             return ResultGenerator.genFailResult(ServiceResultEnum.LOGIN_VERIFY_CODE_ERROR.getResult());
         }
-        String safeContent = HtmlSanitizer.clean(postContent);
+        boolean markdown = postFormat != null && postFormat == 1;
+        String rendered = markdown ? MarkdownRenderer.render(postContent) : postContent;
+        String safeContent = HtmlSanitizer.clean(rendered);
         if (!StringUtils.hasLength(safeContent)) {
             return ResultGenerator.genFailResult("正文内容不合法");
         }
@@ -342,6 +366,8 @@ public class SWBlogPostController {
         revisionService.archive(temp, swBlogUser.getUserId());
         temp.setPostTitle(postTitle);
         temp.setPostContent(safeContent);
+        temp.setPostFormat((byte) (markdown ? 1 : 0));
+        temp.setPostSource(markdown ? postContent : "");
         temp.setPostCategoryId(postCategoryId);
         temp.setPostCategoryName(swBlogPostCategory.getCategoryName());
         temp.setPostSummary(postSummary == null ? "" : postSummary.trim());
@@ -415,6 +441,14 @@ public class SWBlogPostController {
             return u == null ? "软件协会" : u.getNickName();
         } catch (Exception e) {
             return "软件协会";
+        }
+    }
+
+    private static int parseInt(String raw, int fallback) {
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (Exception e) {
+            return fallback;
         }
     }
 

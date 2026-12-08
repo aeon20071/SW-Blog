@@ -33,6 +33,12 @@ public class SWBlogCommentListEntity {
     /** v2.0.0 被回复者昵称（楼层回复展示） */
     private String replyToNickName;
 
+    /** v3.7.0 P1：@提及昵称（逗号分隔，展示用） */
+    private String mentionNames;
+
+    /** v3.7.0 P1：是否折叠（低赞自动折叠） */
+    private Boolean folded = false;
+
     public Long getLikeCount() {
         return likeCount;
     }
@@ -55,6 +61,22 @@ public class SWBlogCommentListEntity {
 
     public void setReplyToNickName(String replyToNickName) {
         this.replyToNickName = replyToNickName;
+    }
+
+    public String getMentionNames() {
+        return mentionNames;
+    }
+
+    public void setMentionNames(String mentionNames) {
+        this.mentionNames = mentionNames;
+    }
+
+    public Boolean getFolded() {
+        return folded;
+    }
+
+    public void setFolded(Boolean folded) {
+        this.folded = folded;
     }
 
     public Long getPostId() {

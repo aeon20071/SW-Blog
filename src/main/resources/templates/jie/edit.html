@@ -66,10 +66,18 @@
                             </div>
                             <div class="layui-form-item layui-form-text">
                                 <div class="layui-input-block">
+                                    <div class="md3-editor-tabs" style="display:flex;gap:8px;margin-bottom:10px">
+                                        <button type="button" class="md3-mini-btn" id="btnEditorRich" onclick="switchEditor('rich')">富文本</button>
+                                        <button type="button" class="md3-mini-btn" id="btnEditorMd" onclick="switchEditor('md')">Markdown</button>
+                                    </div>
                                     <div id="wangEditor" name="postContent" required
                                          placeholder="详细描述"
                                          style="height: auto;" th:utext="${swBlogPost.postContent}"></div>
-                                    <p class="md3-editor-hint">支持富文本排版，图片可直接拖入或点击工具栏上传。</p>
+                                    <textarea id="mdContent" name="mdContent" placeholder="Markdown 原文"
+                                              style="display:none;width:100%;min-height:280px;padding:14px;border-radius:12px;border:1px solid var(--md-outline-variant);background:var(--md-surface);color:var(--md-on-surface);font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7;resize:vertical"
+                                              th:text="${swBlogPost.postSource}"></textarea>
+                                    <input type="hidden" id="postFormat" name="postFormat" th:value="${swBlogPost.postFormat != null and swBlogPost.postFormat == 1} ? '1' : '0'">
+                                    <p class="md3-editor-hint">富文本支持图片直接拖入；Markdown 语法会在保存时转换为安全的 HTML。</p>
                                 </div>
                             </div>
                             <div class="layui-form-item md3-form-row">
@@ -99,13 +107,14 @@
 
 <div class="fly-footer">
     <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
     <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 
 <script th:src="@{/js/public.js}"></script>
 <script th:src="@{/layui/layui.js}"></script>
 <!-- wangEditor -->
-<script type="text/javascript" src="//unpkg.com/wangeditor/dist/wangEditor.min.js"></script>
+<script type="text/javascript" th:src="@{/js/vendor/wangEditor.min.js}"></script>
 
 <script type="text/javascript">
     layui.use(['layer', 'element', 'jquery', 'form'], function () {
@@ -157,6 +166,17 @@
         }
         editorD.create();
 
+        // v3.7.0 P1：进入页面时按文章格式选中编辑器
+        window.switchEditor = function (mode) {
+            var rich = mode === 'rich';
+            document.getElementById('wangEditor').style.display = rich ? '' : 'none';
+            document.getElementById('mdContent').style.display = rich ? 'none' : '';
+            document.getElementById('postFormat').value = rich ? '0' : '1';
+            document.getElementById('btnEditorRich').classList.toggle('is-active', rich);
+            document.getElementById('btnEditorMd').classList.toggle('is-active', !rich);
+        };
+        switchEditor(document.getElementById('postFormat').value === '1' ? 'md' : 'rich');
+
         window.editSWBlogPost = function () {
             var postId = $("#postId").val();
             var postTitle = $("#postTitle").val();
@@ -175,7 +195,8 @@
                 return;
             }
 
-            var postContent = editorD.txt.html();
+            var isMd = document.getElementById('postFormat').value === '1';
+            var postContent = isMd ? document.getElementById('mdContent').value : editorD.txt.html();
 
             if (!validLength(postContent, 100000)) {
                 layer.alert('内容超出长度!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
@@ -188,7 +209,8 @@
                 "postCategoryId": postCategoryId, "postContent": postContent,
                 "postSummary": $("#postSummary").val() || '',
                 "postCover": $("#postCover").val() || '',
-                "tags": $("#tags").val() || ''
+                "tags": $("#tags").val() || '',
+                "postFormat": document.getElementById('postFormat').value
             };
             $.ajax({
                 type: 'POST',//方法类型

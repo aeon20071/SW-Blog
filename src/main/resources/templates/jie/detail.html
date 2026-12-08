@@ -70,6 +70,18 @@
                 </div>
                 <div class="detail-body photos" th:utext="${swBlogPost.postContent}"></div>
 
+                <!-- v3.7.0 P1：正文末尾基于标签的相关阅读 -->
+                <div class="fly-panel detail-box md3-related-inline"
+                     th:if="${tagRelatedPosts != null and !#lists.isEmpty(tagRelatedPosts)}">
+                    <h2 class="md3-section-title">相关阅读 <small>按共同标签推荐</small></h2>
+                    <ul class="md3-related-list">
+                        <li th:each="rp : ${tagRelatedPosts}">
+                            <a th:href="@{'/detail/'+${rp.postId}}" th:text="${rp.postTitle}">相关文章</a>
+                            <span th:text="${rp.postViews} + ' 阅读'">0 阅读</span>
+                        </li>
+                    </ul>
+                </div>
+
                 <!-- v2.0.0 帖子互动条：收藏 / 点赞 / 分享，状态按当前用户回显 -->
                 <div class="md3-action-bar">
                     <button type="button" class="md3-action-btn" id="collectBtn"
@@ -107,16 +119,30 @@
             </div>
 
             <div class="fly-panel detail-box" id="comments">
-                <h2 class="md3-section-title">评论 <small th:text="${swBlogPost.postComments + ' 条'}">条评论</small></h2>
+                <h2 class="md3-section-title">
+                    评论 <small th:text="${swBlogPost.postComments + ' 条'}">条评论</small>
+                    <span class="md3-comment-sort" style="float:right;font-size:13px">
+                        <a th:href="@{'/detail/'+${swBlogPost.postId}+'?commentSort=new#comments'}"
+                           th:classappend="${commentSort != 'hot'} ? 'is-active' : ''">最新</a>
+                        <span> · </span>
+                        <a th:href="@{'/detail/'+${swBlogPost.postId}+'?commentSort=hot#comments'}"
+                           th:classappend="${commentSort == 'hot'} ? 'is-active' : ''">最赞</a>
+                    </span>
+                </h2>
 
                 <ul class="jieda" id="jieda">
                     <th:block th:if="${#lists.isEmpty(commentsPage.list)}">
                         <li class="fly-none">消灭零评论</li>
                     </th:block>
                     <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
-                        <li th:each="c : ${commentsPage.list}" th:attr="data-comment-id=${c.commentId}">
+                        <li th:each="c : ${commentsPage.list}" th:attr="data-comment-id=${c.commentId}"
+                            th:classappend="${c.folded} ? 'md3-comment-folded' : ''">
                             <a th:name="${'item-'+c.commentId}"></a>
-                            <div class="detail-about detail-about-reply">
+                            <div th:if="${c.folded}" class="md3-fold-hint"
+                                 th:attr="data-cid=${c.commentId}" onclick="unfoldComment(this)">
+                                该评论点赞数较低已折叠，点击展开
+                            </div>
+                            <div class="detail-about detail-about-reply" th:classappend="${c.folded} ? 'md3-fold-hidden' : ''">
                                 <a class="fly-avatar" th:href="@{${'/userCenter/'+c.commentUserId}}">
                                     <img th:src="@{${c.headImgUrl}}" th:alt="${c.nickName}">
                                 </a>
@@ -131,11 +157,13 @@
                                     <span th:text="${#dates.format(c.commentCreateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
                                 </div>
                             </div>
-                            <div class="detail-body jieda-body photos">
+                            <div class="detail-body jieda-body photos" th:classappend="${c.folded} ? 'md3-fold-hidden' : ''">
                                 <p th:text="${c.commentBody}">评论内容</p>
+                                <p th:if="${c.mentionNames != null and c.mentionNames != ''}"
+                                   class="md3-mention-line" th:text="${c.mentionNames}">@提及</p>
                             </div>
                             <!-- v2.0.0 评论点赞 + 回复 -->
-                            <div class="jieda-reply md3-comment-actions">
+                            <div class="jieda-reply md3-comment-actions" th:classappend="${c.folded} ? 'md3-fold-hidden' : ''">
                                 <button type="button" class="md3-mini-btn md3-comment-like"
                                         th:attr="data-comment-id=${c.commentId},aria-pressed=${c.currentUserLiked}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
@@ -306,6 +334,7 @@
 
 <div class="fly-footer">
     <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
     <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 
@@ -517,6 +546,16 @@
             });
         };
     });
+
+    // v3.7.0 P1：展开被折叠的低赞评论
+    window.unfoldComment = function (hint) {
+        var li = hint.closest('li');
+        hint.style.display = 'none';
+        var hidden = li.querySelectorAll('.md3-fold-hidden');
+        for (var i = 0; i < hidden.length; i++) {
+            hidden[i].classList.remove('md3-fold-hidden');
+        }
+    };
 </script>
 </body>
 </html>

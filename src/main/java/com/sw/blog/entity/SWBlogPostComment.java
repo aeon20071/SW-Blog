@@ -29,6 +29,12 @@ public class SWBlogPostComment {
     /** v3.2.0 最后编辑时间 */
     private Date editTime;
 
+    /** v3.7.0 P1：@提及用户id，逗号分隔 */
+    private String mentionUserIds;
+
+    /** v3.7.0 P1：0正常 1折叠 */
+    private Byte folded;
+
     public Long getCommentId() {
         return commentId;
     }
@@ -99,6 +105,22 @@ public class SWBlogPostComment {
 
     public void setCommentCreateTime(Date commentCreateTime) {
         this.commentCreateTime = commentCreateTime;
+    }
+
+    public String getMentionUserIds() {
+        return mentionUserIds;
+    }
+
+    public void setMentionUserIds(String mentionUserIds) {
+        this.mentionUserIds = mentionUserIds;
+    }
+
+    public Byte getFolded() {
+        return folded;
+    }
+
+    public void setFolded(Byte folded) {
+        this.folded = folded;
     }
 
     public Byte getIsDeleted() {

@@ -106,6 +106,9 @@ public interface SWBlogPostService {
     /** v3.2.0 相关文章（同分类） */
     List<SWBlogPost> getRelatedPosts(Long postId, Integer categoryId, Integer limit);
 
+    /** v3.7.0 P1：正文末尾相关阅读（按共同标签） */
+    List<SWBlogPost> getRelatedPostsByTags(Long postId, Integer limit);
+
     /** v3.2.0 原子自增阅读量 */
     int increaseViews(Long postId);
 

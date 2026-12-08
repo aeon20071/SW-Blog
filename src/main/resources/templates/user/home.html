@@ -40,10 +40,17 @@
                 style="align-self:flex-start">+ 关注</button>
     </header>
 
-    <div class="layui-row layui-col-space15" style="margin-top:20px">
-        <div class="layui-col-md6" style="margin-bottom:20px">
+    <!-- v3.7.0 P1：文章 / 评论 / 收藏分栏 -->
+    <div class="md3-profile-tabs" style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">
+        <button type="button" class="md3-mini-btn is-active" data-tab="posts" onclick="switchProfileTab('posts')">文章</button>
+        <button type="button" class="md3-mini-btn" data-tab="comments" onclick="switchProfileTab('comments')">评论</button>
+        <button type="button" class="md3-mini-btn" data-tab="collects" onclick="switchProfileTab('collects')">收藏</button>
+    </div>
+
+    <div class="layui-row layui-col-space15" style="margin-top:20px" data-profile-panel="posts">
+        <div class="layui-col-md12" style="margin-bottom:20px">
             <section class="md3-user-card">
-                <h2 th:text="|${swBlogUser.nickName} · 近期发布的帖子|">近期发布的帖子</h2>
+                <h2 th:text="|${swBlogUser.nickName} · 发布的文章|">发布的文章</h2>
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentPostList)}">
                     <li th:each="swBlogPost : ${recentPostList}">
                         <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}"
@@ -57,7 +64,10 @@
                 <div class="md3-user-empty" th:if="${#lists.isEmpty(recentPostList)}">没有发布任何帖子</div>
             </section>
         </div>
-        <div class="layui-col-md6" style="margin-bottom:20px">
+    </div>
+
+    <div class="layui-row layui-col-space15" style="margin-top:20px;display:none" data-profile-panel="comments">
+        <div class="layui-col-md12" style="margin-bottom:20px">
             <section class="md3-user-card">
                 <h2 th:text="|${swBlogUser.nickName} · 最近的评论|">最近的评论</h2>
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentCommentList)}">
@@ -76,11 +86,40 @@
             </section>
         </div>
     </div>
+
+    <div class="layui-row layui-col-space15" style="margin-top:20px;display:none" data-profile-panel="collects">
+        <div class="layui-col-md12" style="margin-bottom:20px">
+            <section class="md3-user-card">
+                <h2 th:text="|${swBlogUser.nickName} · 收藏的文章|">收藏的文章</h2>
+                <ul class="md3-user-list" th:if="${not #lists.isEmpty(collectedPostList)}">
+                    <li th:each="p : ${collectedPostList}">
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+p.postId}}" th:text="${p.postTitle}">收藏文章</a>
+                        <span class="md3-user-item-meta"
+                              th:text="${#dates.format(p.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
+                        <span class="md3-user-item-meta" th:text="|${p.postViews} 阅读|">0 阅读</span>
+                    </li>
+                </ul>
+                <div class="md3-user-empty" th:if="${#lists.isEmpty(collectedPostList)}">暂无收藏</div>
+            </section>
+        </div>
+    </div>
 </div>
 
 <div class="fly-footer">
     <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
     <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
+
+<script>
+function switchProfileTab(tab) {
+    document.querySelectorAll('[data-profile-panel]').forEach(function (el) {
+        el.style.display = el.getAttribute('data-profile-panel') === tab ? '' : 'none';
+    });
+    document.querySelectorAll('.md3-profile-tabs .md3-mini-btn').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tab);
+    });
+}
+</script>
 </body>
 </html>

@@ -66,6 +66,7 @@
 
 <div class="fly-footer">
     <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
     <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
 </div>
 

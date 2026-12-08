@@ -51,6 +51,16 @@
 
     <div class="admin-nav-group">用户与站点</div>
     <nav class="admin-nav">
+        <a th:href="@{/admin/toMedia}" th:classappend="${active=='media'} ? 'is-active' : ''"
+           th:if="${session.swBlogUser != null and session.swBlogUser.hasPermission('media.manage')}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 12 4-5 3 4 2-2 3 3H4Zm12-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+            <span class="admin-nav-label">媒体库</span>
+        </a>
+        <a th:href="@{/admin/toAnalytics}" th:classappend="${active=='analytics'} ? 'is-active' : ''"
+           th:if="${session.swBlogUser != null and session.swBlogUser.hasPermission('analytics.view')}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4v2Zm2-7h3v5H6v-5Zm5-4h3v9h-3V9Zm5-4h3v13h-3V5Z"/></svg>
+            <span class="admin-nav-label">数据分析</span>
+        </a>
         <a th:href="@{/admin/toUserAdmin}" th:classappend="${active=='clients'} ? 'is-active' : ''">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg>
             <span class="admin-nav-label">会员管理</span>

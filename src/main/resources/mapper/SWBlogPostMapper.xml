@@ -21,6 +21,8 @@
     </resultMap>
     <resultMap extends="BaseResultMap" id="ResultMapWithBLOBs" type="com.sw.blog.entity.SWBlogPost">
         <result column="post_content" jdbcType="LONGVARCHAR" property="postContent"/>
+        <result column="post_format" jdbcType="TINYINT" property="postFormat"/>
+        <result column="post_source" jdbcType="LONGVARCHAR" property="postSource"/>
     </resultMap>
     <sql id="Base_Column_List">
     post_id, publish_user_id, post_title, post_summary, post_cover, post_slug,
@@ -29,7 +31,7 @@
     create_time
     </sql>
     <sql id="Blob_Column_List">
-        post_content
+        post_content, post_format, post_source
     </sql>
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="ResultMapWithBLOBs">
         select
@@ -220,6 +222,12 @@
             <if test="postContent != null">
                 post_content,
             </if>
+            <if test="postFormat != null">
+                post_format,
+            </if>
+            <if test="postSource != null">
+                post_source,
+            </if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="postId != null">
@@ -270,6 +278,12 @@
             <if test="postContent != null">
                 #{postContent,jdbcType=LONGVARCHAR},
             </if>
+            <if test="postFormat != null">
+                #{postFormat,jdbcType=TINYINT},
+            </if>
+            <if test="postSource != null">
+                #{postSource,jdbcType=LONGVARCHAR},
+            </if>
         </trim>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.sw.blog.entity.SWBlogPost">
@@ -319,6 +333,12 @@
             </if>
             <if test="postContent != null">
                 post_content = #{postContent,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="postFormat != null">
+                post_format = #{postFormat,jdbcType=TINYINT},
+            </if>
+            <if test="postSource != null">
+                post_source = #{postSource,jdbcType=LONGVARCHAR},
             </if>
         </set>
         where post_id = #{postId,jdbcType=BIGINT}
@@ -420,6 +440,21 @@
         from tb_sw_blog_post
         where post_slug = #{slug} and post_status = 1
         limit 1
+    </select>
+
+    <!-- v3.7.0 P1：基于共同标签的相关阅读，按命中标签数、阅读量排序 -->
+    <select id="findRelatedByTags" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from tb_sw_blog_post p
+        where p.post_status = 1 and p.post_id != #{postId}
+          and p.post_id in (
+            select pt.post_id from tb_sw_blog_post_tag pt
+            where pt.tag_id in (select tag_id from tb_sw_blog_post_tag where post_id = #{postId})
+              and pt.post_id != #{postId}
+            group by pt.post_id
+          )
+        order by p.post_views desc, p.last_update_time desc
+        limit #{limit}
     </select>
 
     <update id="increaseViews">

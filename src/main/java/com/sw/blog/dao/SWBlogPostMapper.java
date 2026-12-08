@@ -55,6 +55,9 @@ public interface SWBlogPostMapper {
     List<SWBlogPost> findRelatedPosts(@Param("postId") Long postId, @Param("categoryId") Integer categoryId,
                                        @Param("limit") Integer limit);
 
+    /** v3.7.0 P1：正文末尾「相关阅读」——按共同标签数排序 */
+    List<SWBlogPost> findRelatedByTags(@Param("postId") Long postId, @Param("limit") Integer limit);
+
     /** v3.2.0 按 slug 取已发布文章 */
     SWBlogPost selectBySlug(@Param("slug") String slug);
 

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sw.blog.dao.SWBlogAnalyticsMapper">
+  <select id="summary" resultType="map">
+    select
+      count(*) as totalPv,
+      count(distinct visitor_key) as totalUv,
+      sum(case when date(create_time) = curdate() then 1 else 0 end) as todayPv,
+      count(distinct case when date(create_time) = curdate() then visitor_key end) as todayUv,
+      sum(case when create_time &gt;= date_sub(curdate(), interval 6 day) then 1 else 0 end) as weekPv,
+      count(distinct case when create_time &gt;= date_sub(curdate(), interval 6 day) then visitor_key end) as weekUv
+    from tb_sw_blog_post_view
+  </select>
+
+  <select id="trend" resultType="map">
+    select date_format(create_time, '%Y-%m-%d') as day,
+           count(*) as pv,
+           count(distinct visitor_key) as uv
+    from tb_sw_blog_post_view
+    where create_time &gt;= date_sub(curdate(), interval #{days} - 1 day)
+    group by date_format(create_time, '%Y-%m-%d')
+    order by day asc
+  </select>
+
+  <select id="sources" resultType="map">
+    select case
+             when referer like '%baidu%' then '百度'
+             when referer like '%google%' then 'Google'
+             when referer like '%bing%' then 'Bing'
+             when referer like '%sogou%' then '搜狗'
+             when referer like '%360%' then '360 搜索'
+             when referer = '' or referer is null then '直接访问'
+             else '其他网站'
+           end as referer,
+           count(*) as cnt
+    from tb_sw_blog_post_view
+    group by case
+             when referer like '%baidu%' then '百度'
+             when referer like '%google%' then 'Google'
+             when referer like '%bing%' then 'Bing'
+             when referer like '%sogou%' then '搜狗'
+             when referer like '%360%' then '360 搜索'
+             when referer = '' or referer is null then '直接访问'
+             else '其他网站'
+           end
+    order by cnt desc
+    limit #{limit}
+  </select>
+
+  <select id="hotPosts" resultType="map">
+    select p.post_id as postId, p.post_title as postTitle, count(*) as views
+    from tb_sw_blog_post_view v
+    join tb_sw_blog_post p on p.post_id = v.post_id
+    group by p.post_id, p.post_title
+    order by views desc
+    limit #{limit}
+  </select>
+</mapper>

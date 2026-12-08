@@ -101,6 +101,9 @@ public class SWBlogUserController {
         // v3.4.0 每日积分与勋章结算（页面访问时补齐，不影响正常浏览）
         pointsService.checkAndGrantBadges(userId);
 
+        // v3.7.0 P1：用户主页文章 / 评论 / 收藏分栏
+        List<SWBlogPost> collectedPostList = swBlogPostCollectService.getCollectRecordsByUserId(userId);
+        request.setAttribute("collectedPostList", collectedPostList);
         request.setAttribute("swBlogUser", swBlogUser);
         request.setAttribute("recentPostList", recentPostList);
         request.setAttribute("recentCommentList", recentCommentList);

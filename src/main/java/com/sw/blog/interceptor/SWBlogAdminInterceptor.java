@@ -93,6 +93,14 @@ public class SWBlogAdminInterceptor implements HandlerInterceptor {
                 || path.startsWith("/admin/recheckPending")) {
             return SWBlogPermission.MODERATION_MANAGE;
         }
+        // v3.7.0 P1：数据分析给管理员及以上，媒体库给编辑及以上
+        if (path.startsWith("/admin/toAnalytics") || path.startsWith("/admin/analytics")) {
+            return SWBlogPermission.ANALYTICS_VIEW;
+        }
+        if (path.startsWith("/admin/toMedia") || path.startsWith("/admin/media")
+                || path.startsWith("/admin/uploadMedia")) {
+            return SWBlogPermission.MEDIA_MANAGE;
+        }
         return SWBlogPermission.BACKEND_ACCESS;
     }
 }

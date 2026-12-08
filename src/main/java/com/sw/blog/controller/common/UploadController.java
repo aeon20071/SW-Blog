@@ -7,6 +7,8 @@
 package com.sw.blog.controller.common;
 
 import com.sw.blog.common.Constants;
+import com.sw.blog.entity.SWBlogUser;
+import com.sw.blog.service.SWBlogMediaService;
 import com.sw.blog.util.Result;
 import com.sw.blog.util.ResultGenerator;
 import com.sw.blog.util.SystemUtil;
@@ -19,8 +21,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -33,14 +37,19 @@ import java.util.List;
 @Controller
 public class UploadController {
 
+    @Autowired
+    private SWBlogMediaService mediaService;
+
     @PostMapping({"/uploadFile"})
     @ResponseBody
     public Result upload(HttpServletRequest httpServletRequest, @RequestParam("file") MultipartFile file)
             throws URISyntaxException {
         try {
             String newFileName = saveOne(file);
+            String url = publicUrl(httpServletRequest, newFileName);
+            registerMedia(newFileName, file, url, httpServletRequest);
             Result result = ResultGenerator.genSuccessResult();
-            result.setData(publicUrl(httpServletRequest, newFileName));
+            result.setData(url);
             return result;
         } catch (UploadGuard.UploadRejectedException e) {
             return ResultGenerator.genFailResult(e.getMessage());
@@ -86,8 +95,11 @@ public class UploadController {
             return ResultGenerator.genFailResult("文件上传失败");
         }
         List<String> urls = new ArrayList<>(fileNames.size());
-        for (String name : fileNames) {
-            urls.add(publicUrl(httpServletRequest, name));
+        for (int i = 0; i < fileNames.size(); i++) {
+            String name = fileNames.get(i);
+            String url = publicUrl(httpServletRequest, name);
+            urls.add(url);
+            registerMedia(name, multipartFiles.get(i), url, httpServletRequest);
         }
         Result resultSuccess = ResultGenerator.genSuccessResult();
         resultSuccess.setData(urls);
@@ -104,6 +116,16 @@ public class UploadController {
         }
         file.transferTo(new File(Constants.FILE_UPLOAD_DIC + newFileName));
         return newFileName;
+    }
+
+    /** v3.7.0 P1：上传成功后登记到媒体库，便于列表、复用、删除与容量统计 */
+    private void registerMedia(String fileName, MultipartFile file, String url, HttpServletRequest request) {
+        Long uploaderId = 0L;
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(Constants.USER_SESSION_KEY) instanceof SWBlogUser) {
+            uploaderId = ((SWBlogUser) session.getAttribute(Constants.USER_SESSION_KEY)).getUserId();
+        }
+        mediaService.register(fileName, file.getOriginalFilename(), url, file.getContentType(), file.getSize(), uploaderId);
     }
 
     private void rollbackFiles(List<String> fileNames) {

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="admin/common/head_Component::head('媒体库 · SW-Blog 后台')"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <div th:replace="admin/common/nav_Component::nav('media')"></div>
+    <div class="admin-main">
+        <div th:replace="admin/common/top2_Component::top('媒体库', '上传文件列表、复用、删除与容量统计')"></div>
+
+        <main class="admin-content">
+            <div class="admin-page-head">
+                <div>
+                    <h1>媒体库</h1>
+                    <p>编辑及以上可查看所有上传文件。删除会同时移除磁盘文件，已引用该图片的文章将无法显示，请谨慎操作。</p>
+                </div>
+            </div>
+
+            <section class="admin-card">
+                <h2>容量概况</h2>
+                <p class="admin-hint">
+                    共 <strong th:text="${storage.cnt ?: 0}">0</strong> 个文件，
+                    占用 <strong th:text="${storage.totalMb ?: 0}">0</strong> MB。
+                </p>
+            </section>
+
+            <section class="admin-card" style="margin-top:18px">
+                <h2>文件列表</h2>
+                <div class="md3-media-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px"
+                     th:if="${not #lists.isEmpty(mediaPage.list)}">
+                    <div th:each="m : ${mediaPage.list}" class="md3-media-item"
+                         style="border:1px solid var(--md-outline-variant);border-radius:14px;overflow:hidden">
+                        <div style="height:110px;background:var(--md-surface-container);display:flex;align-items:center;justify-content:center;overflow:hidden">
+                            <img th:src="${m.fileUrl}" th:alt="${m.originalName}"
+                                 style="max-width:100%;max-height:100%;object-fit:contain"
+                                 onerror="this.style.display='none'">
+                        </div>
+                        <div style="padding:10px">
+                            <div th:text="${m.originalName}" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="文件名">file.png</div>
+                            <div style="font-size:11px;color:var(--md-on-surface-variant);margin:4px 0"
+                                 th:text="${#numbers.formatDecimal((m.fileSize ?: 0) / 1024.0, 0, 0) + ' KB · ' + (m.uploaderName ?: '系统')}">0 KB</div>
+                            <div style="display:flex;gap:6px;margin-top:8px">
+                                <button type="button" class="admin-btn is-tonal" style="flex:1"
+                                        th:attr="data-url=${m.fileUrl}"
+                                        onclick="copyUrl(this)">复制地址</button>
+                                <button type="button" class="admin-btn is-tonal" style="flex:1;color:#b3261e"
+                                        th:attr="data-id=${m.mediaId}"
+                                        onclick="deleteMedia(this)">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(mediaPage.list)}" style="padding:28px;text-align:center;color:var(--md-on-surface-variant)">暂无上传文件</div>
+
+                <div th:if="${mediaPage.totalPage > 1}" class="md3-pager" style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+                    <a th:each="item : ${mediaPage.pageItems}"
+                       th:if="${!item.ellipsis}"
+                       class="admin-btn is-tonal"
+                       th:classappend="${item.page == mediaPage.currPage} ? 'is-active' : ''"
+                       th:href="@{'/admin/toMedia?page='+${item.page}}"
+                       th:text="${item.page}">1</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:inline="javascript">
+function copyUrl(btn) {
+    var url = btn.getAttribute('data-url');
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function(){ alert('已复制图片地址'); });
+    } else {
+        prompt('请复制图片地址：', url);
+    }
+}
+function deleteMedia(btn) {
+    if (!confirm('确定删除这个媒体文件？磁盘文件也会被删除，已引用该图片的文章将无法显示。')) return;
+    var csrf = /*[[${session.swBlogCsrfToken}]]*/ '';
+    fetch('/admin/media/delete/' + btn.getAttribute('data-id'), {
+        method: 'POST',
+        headers: {'X-CSRF-Token': csrf}
+    })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if (res.success) location.reload(); else alert(res.message || '删除失败'); })
+        .catch(function(){ alert('删除失败'); });
+}
+</script>
+</body>
+</html>
