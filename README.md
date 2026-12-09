@@ -659,6 +659,17 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **订阅页提示挤压**：控制器无条件写入 `confirmed=false` / `unsubscribed=false`，导致普通访问时「确认链接无效」「退订链接无效」「订阅未开启」三条错误提示同时显示；且 `md3-auth-card` 内边距为 0 却没有 `.layui-tab-content` 包裹，文字贴住卡片边缘。改为仅在参数出现时写入状态，内容包进 `.md3-subscribe-content` 并提供响应式内边距与通知样式。
 - **验证**：全量 `mvn test` **182/182 通过**；Chrome 无头浏览器注入登录态实测 `/addPostPage` 编辑器工具栏与正文区均生成、0 JS 错误，`/subscribe` 只显示一条提示且文字有正常内边距。
 
+### v3.9.0 · 文章页编辑式排版重构（2026-12-09）
+
+- 参考 Material Design 3 官方博客《The new Google Fonts: find what you're looking for》的编辑式设计语言，重构 `jie/detail.html` 文章详情页：
+  - **沉浸式 Hero**：更深的 tonal 表面作背景，eyebrow 元信息（分类 chip + 日期）、display 级大标题（57px / 1.12 行高 / 紧凑字距）、导语（postSummary）、标签 chip、可选封面图（圆角 + 阴影）。
+  - **作者行**：`Posted by` 小标签 + 圆形头像 + 作者名，右侧为修改时间/编辑/评论/阅读，下方 1px 分隔线。
+  - **窄栏正文**：760px 居中、行距 1.9、章节标题 display 层次、图片/引用块圆角化，保留全部富文本内容。
+  - **页内目录**：右栏首卡 `On this page`，从正文 `h2`/`h3` 自动生成锚点并滚动高亮（无章节时自动隐藏）。
+- `material3.css` 新增第 18 节（v3.9.0）样式，全部使用 M3 主题 token，明暗主题兼容，含 ≤900px / ≤600px 响应式收敛。
+- **踩坑**：把外层 `<div class="fly-panel detail-box">` 换成 `<article>` 时，结尾 `</div>` 未同步修改，导致评论区被挤到右侧栏；已修正为 `</article>` 并新增回归测试 `detailPageRendersM3BlogHero` 断言 Hero 结构、article 闭合与评论区存在。
+- 验证：全量 `mvn test` **183/183 通过**；Chrome 实测 1440px 视口下标题 57px、Hero 背景与内边距生效、布局无错位；应用 0 ERROR。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。

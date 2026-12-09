@@ -27,48 +27,54 @@
 <div class="layui-container">
     <div class="layui-row layui-col-space15">
         <div class="layui-col-md8 content detail">
-            <div class="fly-panel detail-box">
-                <h1 th:text="${swBlogPost.postTitle}">软件协会官方博客已开通</h1>
-                <!-- v3.2.0 摘要 / 封面 / 标签 -->
-                <p class="md3-post-summary" th:if="${swBlogPost.postSummary != null and swBlogPost.postSummary != ''}"
-                   th:text="${swBlogPost.postSummary}">文章摘要</p>
-                <div class="md3-post-cover" th:if="${swBlogPost.postCover != null and swBlogPost.postCover != ''}">
-                    <img th:src="${swBlogPost.postCover}" th:alt="${swBlogPost.postTitle}">
-                </div>
-                <div class="md3-post-tags" th:if="${postTags != null and postTags != ''}">
-                    <a th:each="t : ${#strings.arraySplit(postTags, ',')}"
-                       th:href="@{'/tag/'+${#strings.trim(t)}}"
-                       class="md3-tag-chip" th:text="${'# ' + #strings.trim(t)}"># 标签</a>
-                </div>
-                <div class="fly-detail-info">
-                    <div>
+            <article class="fly-panel detail-box md3-article">
+                <!-- ===== v3.9.0 Hero：沉浸式标题区（参考 M3 Blog 2023 Google Fonts Redesign） ===== -->
+                <header class="md3-article-hero">
+                    <div class="md3-article-hero-main">
+                        <div class="md3-article-eyebrow">
+                            <span class="md3-article-eyebrow-tag" th:if="${swBlogPost.postCategoryName != null}"
+                                  th:text="${swBlogPost.postCategoryName}">技术分享</span>
+                            <span class="md3-article-eyebrow-dot" aria-hidden="true"></span>
+                            <time th:text="${#dates.format(swBlogPost.createTime, 'yyyy年MM月dd日')}">2026年12月08日</time>
+                        </div>
+                        <h1 th:text="${swBlogPost.postTitle}">软件协会官方博客已开通</h1>
+                        <p class="md3-article-lede" th:if="${swBlogPost.postSummary != null and swBlogPost.postSummary != ''}"
+                           th:text="${swBlogPost.postSummary}">文章摘要</p>
+                        <div class="md3-article-tags" th:if="${postTags != null and postTags != ''}">
+                            <a th:each="t : ${#strings.arraySplit(postTags, ',')}"
+                               th:href="@{'/tag/'+${#strings.trim(t)}}"
+                               class="md3-tag-chip" th:text="${'# ' + #strings.trim(t)}"># 标签</a>
+                        </div>
+                    </div>
+                    <div class="md3-article-hero-cover" th:if="${swBlogPost.postCover != null and swBlogPost.postCover != ''}">
+                        <img th:src="${swBlogPost.postCover}" th:alt="${swBlogPost.postTitle}">
+                    </div>
+                </header>
+
+                <!-- ===== 作者行 + 分隔线 ===== -->
+                <div class="md3-article-byline">
+                    <div class="md3-article-author">
+                        <a class="fly-avatar" th:href="@{${'/userCenter/'+swBlogUser.userId}}">
+                            <img th:src="@{${swBlogUser.headImgUrl}}" th:alt="${swBlogUser.nickName}">
+                        </a>
+                        <div class="md3-article-author-text">
+                            <span class="md3-article-posted-by">Posted by</span>
+                            <a th:href="@{${'/userCenter/'+swBlogUser.userId}}" class="fly-link" th:text="${swBlogUser.nickName}">软件协会会员</a>
+                        </div>
+                    </div>
+                    <div class="md3-article-meta" id="LAY_jieAdmin">
+                        <span class="md3-article-read-time" th:text="${'最新修改 '+#dates.format(swBlogPost.lastUpdateTime, 'yyyy-MM-dd HH:mm')}">最新修改</span>
                         <a class="layui-btn layui-btn-xs jie-admin"
                            th:href="@{'/editPostPage/'+${swBlogPost.postId}}">编辑</a>
-                    </div>
-                    <span class="fly-list-nums">
-                        <a href="#comments"><i class="iconfont" title="评论">&#xe60c;</i> <th:block th:text="${swBlogPost.postComments}"></th:block></a>
-                        <i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${swBlogPost.postViews}"></th:block>
-                    </span>
-                </div>
-                <div class="detail-about">
-                    <a class="fly-avatar" th:href="@{${'/userCenter/'+swBlogUser.userId}}">
-                        <img th:src="@{${swBlogUser.headImgUrl}}">
-                    </a>
-                    <div class="fly-detail-user">
-                        <a th:href="@{${'/userCenter/'+swBlogUser.userId}}" class="fly-link">
-                            <cite th:text="${swBlogUser.nickName}">软件协会会员</cite>
-                            <span>
-                                <th:block th:if="${swBlogUser.userStatus==0}"> 状态正常</th:block>
-                                <th:block th:if="${swBlogUser.userStatus==1}"> 已禁言</th:block>
-                            </span>
-                        </a>
-                    </div>
-                    <div class="detail-hits" id="LAY_jieAdmin">
-                        <span th:text="${#dates.format(swBlogPost.createTime, 'yyyy-MM-dd')}">2021-08-01</span>
-                        <span th:text="${'最新修改时间：'+#dates.format(swBlogPost.lastUpdateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
+                        <span class="md3-article-stat" title="评论数"><i class="iconfont" title="评论">&#xe60c;</i> <th:block th:text="${swBlogPost.postComments}"></th:block></span>
+                        <span class="md3-article-stat" title="阅读量"><i class="iconfont" title="人气">&#xe60b;</i> <th:block th:text="${swBlogPost.postViews}"></th:block></span>
                     </div>
                 </div>
-                <div class="detail-body photos" th:utext="${swBlogPost.postContent}"></div>
+
+                <!-- ===== 窄栏正文 ===== -->
+                <div class="md3-article-content">
+                    <div class="detail-body photos" th:utext="${swBlogPost.postContent}"></div>
+                </div>
 
                 <!-- v3.7.0 P1：正文末尾基于标签的相关阅读 -->
                 <div class="fly-panel detail-box md3-related-inline"
@@ -103,7 +109,7 @@
                         <span class="md3-action-count" id="shareCount" th:text="${postShareCount}">0</span>
                     </button>
                 </div>
-            </div>
+            </article>
 
             <!-- v3.2.0 版本历史（编辑及以上可见） -->
             <div class="fly-panel detail-box" th:if="${canManagePost and revisions != null and !#lists.isEmpty(revisions)}">
@@ -267,6 +273,15 @@
         </div>
 
         <div class="layui-col-md4">
+            <!-- v3.9.0：On this page 目录，由正文 h2/h3 自动生成（参考 M3 Blog） -->
+            <div class="fly-panel md3-sidecard md3-toc-card" id="md3TocCard" style="display:none">
+                <h3 class="fly-panel-title">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v2H3V5Zm0 6h12v2H3v-2Zm0 6h8v2H3v-2Zm14-9 3 3-3 3-1.41-1.41L16.17 12l-1.41-1.41L17 9.17l-3-3Z"/></svg></span>
+                    On this page
+                </h3>
+                <nav class="md3-toc" id="md3Toc" aria-label="本页目录"></nav>
+            </div>
+
             <!-- 与首页完全一致的 M3 侧栏卡片 -->
             <div class="fly-panel md3-sidecard">
                 <h3 class="fly-panel-title">
@@ -556,6 +571,43 @@
             hidden[i].classList.remove('md3-fold-hidden');
         }
     };
+
+    /* ---------- v3.9.0：正文目录（On this page），参考 M3 Blog ---------- */
+    (function buildArticleToc() {
+        var body = document.querySelector('.md3-article-content .detail-body');
+        var card = document.getElementById('md3TocCard');
+        var nav = document.getElementById('md3Toc');
+        if (!body || !card || !nav) return;
+        var headings = body.querySelectorAll('h2, h3');
+        if (!headings.length) return; // 无章节标题则不显示目录
+        var frag = document.createDocumentFragment();
+        var links = [];
+        headings.forEach(function (h, idx) {
+            if (!h.id) h.id = 'section-' + (idx + 1);
+            var a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.textContent = h.textContent.trim();
+            a.className = h.tagName === 'H3' ? 'md3-toc-sub' : '';
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                h.scrollIntoView({behavior: 'smooth', block: 'start'});
+            });
+            links.push({a: a, h: h});
+            frag.appendChild(a);
+        });
+        nav.appendChild(frag);
+        card.style.display = '';
+        // 滚动高亮当前章节
+        var sync = function () {
+            var active = null;
+            links.forEach(function (item) {
+                if (item.h.getBoundingClientRect().top <= 140) active = item.a;
+            });
+            links.forEach(function (item) { item.a.classList.toggle('is-active', item.a === active); });
+        };
+        window.addEventListener('scroll', sync, {passive: true});
+        sync();
+    })();
 </script>
 </body>
 </html>

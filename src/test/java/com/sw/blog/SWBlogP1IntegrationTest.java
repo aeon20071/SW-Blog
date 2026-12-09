@@ -119,4 +119,19 @@ class SWBlogP1IntegrationTest {
         String html = result.getResponse().getContentAsString();
         assertTrue(html.contains("最赞"));
     }
+
+    @Test
+    void detailPageRendersM3BlogHero() throws Exception {
+        // v3.9.0：参考 M3 Blog 的编辑式文章头，必须渲染 Hero / 作者行 / 窄栏正文容器，
+        // 且 article 标签正确闭合，否则评论区会被挤到右栏（曾有 </div> 误闭合的回归）。
+        MvcResult result = mvc.perform(get("/detail/21").session(adminSession))
+                .andExpect(status().isOk()).andReturn();
+        String html = result.getResponse().getContentAsString();
+        assertTrue(html.contains("md3-article-hero"), "缺少 Hero 区");
+        assertTrue(html.contains("md3-article-eyebrow"), "缺少 eyebrow 元信息");
+        assertTrue(html.contains("md3-article-byline"), "缺少作者行");
+        assertTrue(html.contains("md3-article-content"), "缺少窄栏正文容器");
+        assertTrue(html.contains("</article>"), "article 未正确闭合");
+        assertTrue(html.contains("id=\"comments\""), "评论区缺失");
+    }
 }

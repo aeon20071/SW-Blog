@@ -2755,3 +2755,214 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .md3-fold-hint:hover { background: var(--md-surface-container-high); }
 .md3-mention-line { color: var(--md-primary); font-size: 12px; margin-top: 6px; }
 .md3-editor-tabs .md3-mini-btn.is-active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+
+/* ==========================================================================
+   18. v3.9.0 — 文章详情页：沉浸式 Hero + 窄栏正文 + 页内目录
+   参考 Material Design 3 Blog《The new Google Fonts》(2023) 的编辑式排版：
+   display 级大标题、eyebrow 元信息、导语、作者行分隔线、克制的正文栏宽。
+   ========================================================================== */
+.md3-article.detail-box {
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: var(--md-shape-xl) !important;
+}
+
+/* 18.1 Hero —— 更深的 tonal 表面，与正文形成层次对比 */
+.md3-article-hero {
+    position: relative;
+    padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px) clamp(32px, 4vw, 48px);
+    background: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+}
+.md3-article-hero-main { position: relative; z-index: 1; max-width: 760px; }
+.md3-article-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+    font: var(--md-type-label);
+    letter-spacing: .08em;
+    color: var(--md-on-surface-variant);
+}
+.md3-article-eyebrow-tag {
+    padding: 4px 12px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    font-weight: 600;
+}
+.md3-article-eyebrow-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--md-outline);
+}
+.md3-article-hero h1 {
+    margin: 0 !important;
+    padding: 0 !important;
+    font: var(--md-type-display) !important;
+    letter-spacing: -.02em !important;
+    line-height: 1.12 !important;
+    color: var(--md-on-surface) !important;
+    overflow-wrap: anywhere;
+}
+.md3-article-lede {
+    margin: 20px 0 0 !important;
+    max-width: 680px;
+    font: var(--md-type-body-lg) !important;
+    line-height: 1.75 !important;
+    color: var(--md-on-surface-variant) !important;
+}
+.md3-article-tags { margin-top: 22px !important; }
+.md3-article-hero-cover {
+    position: relative;
+    z-index: 0;
+    margin-top: 28px;
+}
+.md3-article-hero-cover img {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: var(--md-shape-lg);
+    box-shadow: var(--md-elev-2);
+}
+
+/* 18.2 作者行 —— Posted by + 分隔线 */
+.md3-article-byline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 clamp(24px, 4vw, 56px);
+    padding: 24px 0 !important;
+    border-bottom: 1px solid var(--md-outline-variant) !important;
+}
+.md3-article-author { display: flex; align-items: center; gap: 12px; }
+.md3-article-author .fly-avatar {
+    position: static !important;
+    left: auto !important; top: auto !important;
+    transform: none !important;
+    flex: 0 0 auto;
+}
+.md3-article-author .fly-avatar img {
+    width: 44px !important; height: 44px !important;
+    border-radius: var(--md-shape-full) !important;
+    object-fit: cover;
+}
+.md3-article-author-text { display: flex; flex-direction: column; gap: 2px; }
+.md3-article-posted-by {
+    font: var(--md-type-label-sm);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--md-on-surface-variant);
+}
+.md3-article-author-text a {
+    padding: 0 !important;
+    font: var(--md-type-title);
+    color: var(--md-on-surface) !important;
+    text-decoration: none;
+}
+.md3-article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font: var(--md-type-label-sm);
+    color: var(--md-on-surface-variant);
+}
+.md3-article-meta .layui-btn { margin: 0 !important; }
+.md3-article-stat { display: inline-flex; align-items: center; gap: 5px; font: var(--md-type-label); }
+.md3-article-stat .iconfont { font-size: 16px; line-height: 1; }
+
+/* 18.3 正文 —— 编辑式窄栏、宽行距、醒目章节标题 */
+.md3-article-content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 40px) 16px;
+}
+.md3-article-content .detail-body {
+    margin: 0 !important;
+    font: var(--md-type-body-lg) !important;
+    line-height: 1.9 !important;
+    color: var(--md-on-surface) !important;
+}
+.md3-article-content .detail-body p { margin: 0 0 1.35em !important; }
+.md3-article-content .detail-body h2,
+.md3-article-content .detail-body h3 {
+    margin: 2em 0 .7em !important;
+    padding: 0 !important;
+    font: var(--md-type-headline) !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.01em !important;
+    color: var(--md-on-surface) !important;
+}
+.md3-article-content .detail-body h3 { font: var(--md-type-title-lg) !important; }
+.md3-article-content .detail-body img {
+    display: block;
+    margin: 28px auto;
+    border-radius: var(--md-shape-lg) !important;
+    box-shadow: var(--md-elev-1);
+}
+.md3-article-content .detail-body blockquote {
+    margin: 28px 0;
+    padding: 18px 24px;
+    border-left: 4px solid var(--md-primary);
+    border-radius: 0 var(--md-shape-md) var(--md-shape-md) 0;
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface-variant);
+}
+.md3-article-content .detail-body pre {
+    border-radius: var(--md-shape-md);
+    background: var(--md-surface-container-low);
+}
+
+/* 18.4 页内目录（右侧栏首卡） */
+.md3-toc-card { position: sticky; top: calc(var(--md-appbar-h) + 16px); }
+.md3-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 16px 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.md3-toc a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--md-shape-sm);
+    color: var(--md-on-surface-variant);
+    font: var(--md-type-body);
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+.md3-toc a:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.md3-toc a.is-active {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font-weight: 600;
+}
+.md3-toc a.md3-toc-sub { padding-left: 24px; font-size: 13px; }
+
+/* 18.5 响应式：窄屏收敛 Hero 与正文留白 */
+@media (max-width: 900px) {
+    .md3-article-hero { padding: 28px 24px 32px; }
+    .md3-article-hero h1 { font: var(--md-type-headline) !important; line-height: 1.25 !important; }
+    .md3-toc-card { position: static; }
+}
+@media (max-width: 600px) {
+    .md3-article-byline { margin: 0 20px; }
+    .md3-article-meta { width: 100%; justify-content: flex-start; }
+    .md3-article-content { padding: 24px 20px 8px; }
+    .md3-article-content .detail-body { line-height: 1.8 !important; }
+}
+
+/* 18.6 article 内的相关阅读卡片：与正文窄栏对齐、去除嵌套卡片阴影 */
+.md3-article .md3-related-inline {
+    margin: 16px auto !important;
+    max-width: 760px;
+    padding: 20px 24px !important;
+    background: var(--md-surface-container-low) !important;
+    box-shadow: none !important;
+}
