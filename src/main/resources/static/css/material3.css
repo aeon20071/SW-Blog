@@ -866,12 +866,14 @@ select.md3-input {
 .md3-switch input:checked { background: var(--md-primary); box-shadow: none; }
 .md3-switch input:checked::after { transform: translateX(20px) scale(1.4); background: var(--md-on-primary); }
 
-/* 验证码 */
+/* 验证码：标签独占一行，输入框与图片在同一行内居中对齐 */
+.md3-captcha-field { flex: 1 1 200px; }
 .md3-captcha-row { display: flex; align-items: center; gap: var(--md-gap-inline); flex-wrap: wrap; }
-.md3-captcha-row .md3-field { flex: 1 1 200px; }
+.md3-captcha-row .md3-input { flex: 1 1 200px; min-width: 0; }
 .md3-captcha {
     height: 48px;
-    min-width: 120px;
+    width: 132px;
+    flex: 0 0 auto;
     border-radius: var(--md-radius-field);
     background: var(--md-surface-container-high);
     object-fit: cover;
@@ -1027,7 +1029,7 @@ select.md3-input {
 /* ==========================================================================
    11. Menus
    ========================================================================== */
-.md3-menu-anchor { position: relative; }
+.md3-menu-anchor { position: relative; display: inline-flex; align-items: center; }
 /* Menu 容器 = extra small 4；菜单项 = shape none（整行铺满） */
 .md3-menu {
     position: absolute;
@@ -1193,6 +1195,14 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
     transform var(--md-dur-medium) var(--md-ease-emphasized);
 }
 .md3-sheet[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+/* 锚定在触发按钮正下方的下拉面板（外观 / 通知），相对按钮对齐右缘 */
+.md3-sheet--drop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(360px, calc(100vw - 32px));
+    max-height: calc(100vh - 96px);
+}
 .md3-sheet-header { display: flex; align-items: center; gap: 12px; }
 .md3-sheet-header h2 { margin: 0; font: var(--md-type-title-l); }
 .md3-sheet-header .md3-icon-btn { margin-left: auto; }
@@ -1226,6 +1236,7 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
 
 @media (max-width: 640px) {
     .md3-sheet {
+        position: fixed;
         right: 0;
         left: 0;
         top: auto;

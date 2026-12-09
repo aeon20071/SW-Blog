@@ -83,7 +83,9 @@
             </div>
 
             <!-- 外观设置入口由 material3.js 挂载 -->
-            <span data-md3-theme-slot></span>
+            <div class="md3-menu-anchor">
+                <span data-md3-theme-slot></span>
+            </div>
 
             <!-- 未登录 -->
             <th:block th:if="${session.swBlogUser==null}">
@@ -94,7 +96,7 @@
             <!-- 已登录 -->
             <th:block th:unless="${session.swBlogUser==null}">
                 <!-- 站内通知：铃铛 + 红点，面板由 material3-notice.js 渲染 -->
-                <span class="md3-notice-nav-item" id="noticeNavItem"></span>
+                <div class="md3-menu-anchor" id="noticeNavItem"></div>
 
                 <div class="md3-menu-anchor">
                     <button type="button" class="md3-appbar-user" data-md3-menu-toggle aria-label="账户菜单">

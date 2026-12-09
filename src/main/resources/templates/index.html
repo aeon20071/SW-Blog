@@ -38,12 +38,12 @@
         <!-- 主栏：文章列表 -->
         <section class="md3-card">
             <div class="md3-filterbar">
-                <a class="md3-chip" th:href="@{/index(keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                   th:classappend="${period == null} ? 'is-active' : ''">默认</a>
+                <a class="md3-chip" th:href="@{/index(keyword=${keyword},categoryId=${categoryId})}"
+                   th:classappend="${period == null and (orderBy == null or orderBy == '')} ? 'is-active' : ''">默认</a>
                 <a class="md3-chip" th:classappend="${period == 'hot7'} ? 'is-active' : ''"
-                   th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">周榜</a>
+                   th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId})}">周榜</a>
                 <a class="md3-chip" th:classappend="${period == 'hot30'} ? 'is-active' : ''"
-                   th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">月榜</a>
+                   th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId})}">月榜</a>
                 <span class="md3-filter-right md3-hide-mobile">
                     <a class="md3-chip" th:href="@{/index(orderBy='new',period=${period},keyword=${keyword},categoryId=${categoryId})}"
                        th:classappend="${orderBy == 'new'} ? 'is-active' : ''">按最新</a>

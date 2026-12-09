@@ -25,8 +25,8 @@
     /* ------------------------------------------------------------------
      * 外观面板（side sheet）
      * ------------------------------------------------------------------ */
-    function buildSheet() {
-        var sheet = make('aside', 'md3-sheet');
+    function buildSheet(anchor) {
+        var sheet = make('aside', 'md3-sheet md3-sheet--drop');
         sheet.id = 'md3-theme-sheet';
         sheet.setAttribute('role', 'dialog');
         sheet.setAttribute('aria-label', '外观设置');
@@ -88,7 +88,7 @@
 
         sheet.appendChild(make('div', 'md3-sheet-foot',
             '配色按 M3 tonal palette 规则从种子色实时生成，偏好保存在本机浏览器。'));
-        document.body.appendChild(sheet);
+        if (anchor) { anchor.appendChild(sheet); } else { document.body.appendChild(sheet); }
         return sheet;
     }
 
@@ -415,7 +415,9 @@
      * ------------------------------------------------------------------ */
     function init() {
         if (document.getElementById('md3-theme-sheet')) { return; }
-        sheet = buildSheet();
+        var slot = document.querySelector('[data-md3-theme-slot]');
+        var anchor = slot && slot.parentNode.classList.contains('md3-menu-anchor') ? slot.parentNode : null;
+        sheet = buildSheet(anchor);
         trigger = mountTrigger(sheet);
         syncUI();
         initMenus();

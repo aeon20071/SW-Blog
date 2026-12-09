@@ -44,14 +44,14 @@
                 <label for="repass">确认密码</label>
                 <input type="password" id="repass" name="repass" required autocomplete="off" placeholder="再次输入密码">
             </div>
-            <div class="md3-captcha-row">
-                <div class="md3-field">
-                    <label for="verifyCode">验证码</label>
-                    <input type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+            <div class="md3-field md3-captcha-field">
+                <label for="verifyCode">验证码</label>
+                <div class="md3-captcha-row">
+                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
                            placeholder="请输入验证码" maxlength="4">
+                    <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                         title="看不清？点击换一张" alt="验证码">
                 </div>
-                <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                     title="看不清？点击换一张" alt="验证码">
             </div>
         </div>
 

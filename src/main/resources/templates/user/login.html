@@ -35,14 +35,14 @@
                 <input type="password" id="password" name="password" required autocomplete="off" placeholder="6 到 20 个字符">
                 <span class="md3-field-hint">6 到 20 个字符</span>
             </div>
-            <div class="md3-captcha-row">
-                <div class="md3-field">
-                    <label for="verifyCode">验证码</label>
-                    <input type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+            <div class="md3-field md3-captcha-field">
+                <label for="verifyCode">验证码</label>
+                <div class="md3-captcha-row">
+                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
                            placeholder="请输入验证码" maxlength="4">
+                    <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                         title="看不清？点击换一张" alt="验证码">
                 </div>
-                <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                     title="看不清？点击换一张" alt="验证码">
             </div>
             <!-- 登录记忆：默认勾选，签发的签名令牌 30 天有效 -->
             <label class="md3-check">

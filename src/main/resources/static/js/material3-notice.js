@@ -33,7 +33,7 @@
     var badge = btn.querySelector('.md3-notice-badge');
 
     /* ------------------------------ 弹出面板 ------------------------------ */
-    var panel = make('aside', 'md3-sheet is-top md3-notice-panel');
+    var panel = make('aside', 'md3-sheet md3-sheet--drop md3-notice-panel');
     panel.id = 'md3-notice-panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', '通知');
@@ -74,7 +74,7 @@
     var emptyEl = make('div', 'md3-notice-empty', '暂无通知');
     panel.appendChild(listEl);
     panel.appendChild(emptyEl);
-    document.body.appendChild(panel);
+    wrap.appendChild(panel);
 
     var loaded = false;
     var archived = 0;   // 当前查看：0 收件箱 1 归档

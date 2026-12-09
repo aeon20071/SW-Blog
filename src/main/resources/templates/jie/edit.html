@@ -69,14 +69,14 @@
                 <p class="md3-editor-hint">富文本支持图片直接拖入；Markdown 语法会在保存时转换为安全的 HTML。</p>
             </div>
 
-            <div class="md3-captcha-row md3-mt-24">
-                <div class="md3-field">
-                    <label for="verifyCode">验证码</label>
-                    <input type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+            <div class="md3-field md3-captcha-field md3-mt-24">
+                <label for="verifyCode">验证码</label>
+                <div class="md3-captcha-row">
+                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
                            placeholder="4 位验证码（点图片可换）" maxlength="4">
+                    <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                         title="看不清？点击换一张" alt="验证码">
                 </div>
-                <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                     title="看不清？点击换一张" alt="验证码">
             </div>
 
             <div class="md3-form-actions is-end">

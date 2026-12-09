@@ -92,15 +92,23 @@
             </otherwise>
         </choose>
         <choose>
-            <!-- 最新发布 -->
+            <!-- 最新发布：按发布时间倒序，post_id 兜底 -->
             <when test="orderBy!=null and orderBy=='new'">
-                order by post_id desc
+                order by create_time desc, post_id desc
             </when>
-            <!-- 热议 -->
+            <!-- 热议：评论数倒序，浏览量 / post_id 兜底 -->
             <when test="orderBy!=null and orderBy=='comment'">
-                order by post_comments desc
+                order by post_comments desc, post_views desc, post_id desc
             </when>
-            <!-- 默认 -->
+            <!-- 周榜：近 7 天按阅读热度排行 -->
+            <when test="period!=null and period=='hot7'">
+                order by post_views desc, post_comments desc, post_id desc
+            </when>
+            <!-- 月榜：近 30 天按阅读热度排行 -->
+            <when test="period!=null and period=='hot30'">
+                order by post_views desc, post_comments desc, post_id desc
+            </when>
+            <!-- 默认：最近更新优先 -->
             <otherwise>
                 order by last_update_time desc,post_views desc,post_comments desc
             </otherwise>
