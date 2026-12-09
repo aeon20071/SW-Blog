@@ -107,16 +107,35 @@
     --md-elev-2: 0 1px 2px rgba(0, 0, 0, .20), 0 2px 6px 2px rgba(0, 0, 0, .10);
     --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .14);
 
-    /* Type scale — M3 display / headline / title / body / label */
+    /* Type scale — M3 type scale (m3.material.io/styles/typography, 2026)
+       5 roles × 3 sizes + display-xl/hero；display/headline 用 475 字重
+       （variable font optical-size 18），title-l 22/30、label-s 11/16。 */
     --md-font: "Roboto", "Google Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    --md-type-display: 400 57px/64px var(--md-font);
-    --md-type-headline: 400 32px/40px var(--md-font);
-    --md-type-title-lg: 400 22px/28px var(--md-font);
+    --md-type-display-xl: 475 88px/96px var(--md-font);
+    --md-type-display: 475 57px/64px var(--md-font);
+    --md-type-display-m: 475 45px/52px var(--md-font);
+    --md-type-display-s: 475 36px/44px var(--md-font);
+    --md-type-headline: 475 32px/40px var(--md-font);
+    --md-type-headline-m: 475 28px/36px var(--md-font);
+    --md-type-headline-s: 475 24px/32px var(--md-font);
+    --md-type-title-lg: 400 22px/30px var(--md-font);
     --md-type-title: 500 16px/24px var(--md-font);
+    --md-type-title-s: 500 14px/20px var(--md-font);
     --md-type-body: 400 14px/20px var(--md-font);
     --md-type-body-lg: 400 16px/24px var(--md-font);
+    --md-type-body-s: 400 12px/16px var(--md-font);
     --md-type-label: 500 14px/20px var(--md-font);
-    --md-type-label-sm: 500 12px/16px var(--md-font);
+    --md-type-label-sm: 500 11px/16px var(--md-font);
+    /* M3 Expressive emphasized styles — 更高字重，用于 highlighted moments */
+    --md-type-emph-display: 700 57px/64px var(--md-font);
+    --md-type-emph-headline: 700 32px/40px var(--md-font);
+    --md-type-emph-title: 700 16px/24px var(--md-font);
+    /* M3 type tracking (letter-spacing) — 官方每档字距，配合 type scale 使用 */
+    --md-track-display: -.25px;
+    --md-track-headline: 0;
+    --md-track-title: 0;
+    --md-track-body: .5px;
+    --md-track-label: .1px;
 
     /* Motion — M3 emphasized easing & duration tokens */
     --md-ease-emphasized: cubic-bezier(.2, 0, 0, 1);
@@ -2757,21 +2776,32 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .md3-editor-tabs .md3-mini-btn.is-active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
 /* ==========================================================================
-   18. v3.9.0 — 文章详情页：沉浸式 Hero + 窄栏正文 + 页内目录
-   参考 Material Design 3 Blog《The new Google Fonts》(2023) 的编辑式排版：
-   display 级大标题、eyebrow 元信息、导语、作者行分隔线、克制的正文栏宽。
+   18. v3.10.0 — 文章详情页：严格遵循 M3 styles 规范
+   依据 m3.material.io/styles：
+   · Typography  — 排版属性全部来自 type token（字号/行高/字重/tracking），
+                   display/headline 用 emphasized 700 表达 editorial highlight；
+   · Color       — surface-container tonal 层级表达层次，语义化 color roles；
+   · Elevation   — 官方：“Elevation has no shadow by default”；层级用 tonal
+                   surface 表达，卡片 resting level 0，不额外加 box-shadow；
+   · Shape       — 统一 shape scale（card=xl 28，media=lg 16，chip=full）；
+   · State       — 交互 hover/focus 用 state layer token + emphasized easing。
    ========================================================================== */
+
+/* 18.0 卡片基底 —— filled card = surface-container-low（M3 card 规范 resting level 0） */
 .md3-article.detail-box {
     padding: 0 !important;
     overflow: hidden;
     border-radius: var(--md-shape-xl) !important;
+    background: var(--md-surface-container-low) !important;
 }
 
-/* 18.1 Hero —— 更深的 tonal 表面，与正文形成层次对比 */
+/* 18.1 Hero —— editorial showcase moment
+   用高一档 tonal surface（surface-container）与正文容器形成层级，不用阴影。
+   标题用 emphasized display + 官方 display tracking，行高由 token 决定。 */
 .md3-article-hero {
     position: relative;
-    padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px) clamp(32px, 4vw, 48px);
-    background: var(--md-surface-container-lowest);
+    padding: clamp(28px, 5vw, 56px) clamp(24px, 5vw, 64px) clamp(32px, 5vw, 52px);
+    background: var(--md-surface-container);
     color: var(--md-on-surface);
 }
 .md3-article-hero-main { position: relative; z-index: 1; max-width: 760px; }
@@ -2780,36 +2810,37 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     font: var(--md-type-label);
-    letter-spacing: .08em;
+    letter-spacing: var(--md-track-label);
     color: var(--md-on-surface-variant);
 }
 .md3-article-eyebrow-tag {
     padding: 4px 12px;
-    border-radius: var(--md-shape-full);
-    background: var(--md-primary-container);
+    border-radius: var(--md-shape-full);              /* chip: full */
+    background: var(--md-primary-container);          /* role: primary-container */
     color: var(--md-on-primary-container);
-    font-weight: 600;
+    font: var(--md-type-label);
 }
 .md3-article-eyebrow-dot {
-    width: 4px; height: 4px; border-radius: 50%;
+    width: 4px; height: 4px; border-radius: var(--md-shape-full);
     background: var(--md-outline);
 }
+/* display emphasized：editorial treatment 的 highlight moment（M3 Expressive） */
 .md3-article-hero h1 {
     margin: 0 !important;
     padding: 0 !important;
-    font: var(--md-type-display) !important;
-    letter-spacing: -.02em !important;
-    line-height: 1.12 !important;
+    font: var(--md-type-emph-display) !important;
+    letter-spacing: var(--md-track-display) !important;
     color: var(--md-on-surface) !important;
     overflow-wrap: anywhere;
 }
+/* lede = body-large，on-surface-variant（二级强调），行高由 body-lg token 决定 */
 .md3-article-lede {
     margin: 20px 0 0 !important;
     max-width: 680px;
     font: var(--md-type-body-lg) !important;
-    line-height: 1.75 !important;
+    letter-spacing: var(--md-track-body) !important;
     color: var(--md-on-surface-variant) !important;
 }
 .md3-article-tags { margin-top: 22px !important; }
@@ -2818,23 +2849,23 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     z-index: 0;
     margin-top: 28px;
 }
+/* media shape = lg(16)，无阴影：tonal surface 表达层级 */
 .md3-article-hero-cover img {
     display: block;
     width: 100%;
     max-height: 420px;
     object-fit: cover;
-    border-radius: var(--md-shape-lg);
-    box-shadow: var(--md-elev-2);
+    border-radius: var(--md-shape-lg) !important;
 }
 
-/* 18.2 作者行 —— Posted by + 分隔线 */
+/* 18.2 Byline —— title/body roles，分隔线用 outline-variant（M3 低强调描边） */
 .md3-article-byline {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    margin: 0 clamp(24px, 4vw, 56px);
+    margin: 0 clamp(24px, 5vw, 64px);
     padding: 24px 0 !important;
     border-bottom: 1px solid var(--md-outline-variant) !important;
 }
@@ -2846,20 +2877,20 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     flex: 0 0 auto;
 }
 .md3-article-author .fly-avatar img {
-    width: 44px !important; height: 44px !important;
+    width: 40px !important; height: 40px !important;
     border-radius: var(--md-shape-full) !important;
     object-fit: cover;
 }
 .md3-article-author-text { display: flex; flex-direction: column; gap: 2px; }
+/* overline label：label-small + 全大写（M3 label role） */
 .md3-article-posted-by {
     font: var(--md-type-label-sm);
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    letter-spacing: var(--md-track-label);
     color: var(--md-on-surface-variant);
 }
 .md3-article-author-text a {
     padding: 0 !important;
-    font: var(--md-type-title);
+    font: var(--md-type-title) !important;             /* title-medium = author name */
     color: var(--md-on-surface) !important;
     text-decoration: none;
 }
@@ -2875,35 +2906,42 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
 .md3-article-stat { display: inline-flex; align-items: center; gap: 5px; font: var(--md-type-label); }
 .md3-article-stat .iconfont { font-size: 16px; line-height: 1; }
 
-/* 18.3 正文 —— 编辑式窄栏、宽行距、醒目章节标题 */
+/* 18.3 正文 —— body-large + 官方 tracking，行高来自 token；
+   章节标题 headline / title roles，无手写 line-height。 */
 .md3-article-content {
-    max-width: 760px;
+    max-width: 720px;
     margin: 0 auto;
-    padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 40px) 16px;
+    padding: clamp(28px, 5vw, 48px) clamp(24px, 5vw, 40px) 16px;
 }
 .md3-article-content .detail-body {
     margin: 0 !important;
     font: var(--md-type-body-lg) !important;
-    line-height: 1.9 !important;
+    letter-spacing: var(--md-track-body) !important;
     color: var(--md-on-surface) !important;
 }
 .md3-article-content .detail-body p { margin: 0 0 1.35em !important; }
-.md3-article-content .detail-body h2,
-.md3-article-content .detail-body h3 {
+/* h2 = headline-large；h3 = title-large（均以 token 决定字号/行高/字重） */
+.md3-article-content .detail-body h2 {
     margin: 2em 0 .7em !important;
     padding: 0 !important;
     font: var(--md-type-headline) !important;
-    line-height: 1.3 !important;
-    letter-spacing: -.01em !important;
+    letter-spacing: var(--md-track-headline) !important;
     color: var(--md-on-surface) !important;
 }
-.md3-article-content .detail-body h3 { font: var(--md-type-title-lg) !important; }
+.md3-article-content .detail-body h3 {
+    margin: 1.75em 0 .6em !important;
+    padding: 0 !important;
+    font: var(--md-type-title-lg) !important;
+    letter-spacing: var(--md-track-title) !important;
+    color: var(--md-on-surface) !important;
+}
+/* 正文图片：media shape=lg，无阴影 */
 .md3-article-content .detail-body img {
     display: block;
     margin: 28px auto;
     border-radius: var(--md-shape-lg) !important;
-    box-shadow: var(--md-elev-1);
 }
+/* blockquote：surface-container tonal + primary 强调边 */
 .md3-article-content .detail-body blockquote {
     margin: 28px 0;
     padding: 18px 24px;
@@ -2911,14 +2949,21 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     border-radius: 0 var(--md-shape-md) var(--md-shape-md) 0;
     background: var(--md-surface-container-low);
     color: var(--md-on-surface-variant);
+    font: var(--md-type-body-lg);
 }
 .md3-article-content .detail-body pre {
     border-radius: var(--md-shape-md);
     background: var(--md-surface-container-low);
 }
 
-/* 18.4 页内目录（右侧栏首卡） */
+/* 18.4 页内目录（右侧栏首卡）—— state layer 交互 */
 .md3-toc-card { position: sticky; top: calc(var(--md-appbar-h) + 16px); }
+.md3-toc-card .fly-panel-title {
+    font: var(--md-type-label) !important;           /* overline label role */
+    letter-spacing: var(--md-track-label);
+    color: var(--md-on-surface-variant) !important;
+    text-transform: uppercase;
+}
 .md3-toc {
     display: flex;
     flex-direction: column;
@@ -2932,37 +2977,39 @@ mark { background: var(--md-primary-container); color: var(--md-on-primary-conta
     padding: 8px 12px;
     border-radius: var(--md-shape-sm);
     color: var(--md-on-surface-variant);
-    font: var(--md-type-body);
-    line-height: 1.45;
+    font: var(--md-type-label);
     text-decoration: none;
-    transition: background .2s ease, color .2s ease;
+    /* M3 emphasized motion：hover 用 state layer + easing token */
+    transition: background var(--md-dur-short) var(--md-ease-emphasized),
+                color var(--md-dur-short) var(--md-ease-emphasized);
 }
 .md3-toc a:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.md3-toc a:focus-visible { background: var(--md-state-focus); outline: 2px solid var(--md-primary); }
 .md3-toc a.is-active {
-    background: var(--md-secondary-container);
+    background: var(--md-secondary-container);          /* role: secondary-container */
     color: var(--md-on-secondary-container);
-    font-weight: 600;
+    font: var(--md-type-emph-title);                    /* emphasized title = 当前项 */
 }
-.md3-toc a.md3-toc-sub { padding-left: 24px; font-size: 13px; }
+.md3-toc a.md3-toc-sub { padding-left: 24px; font: var(--md-type-body-s); }
 
-/* 18.5 响应式：窄屏收敛 Hero 与正文留白 */
+/* 18.5 响应式：Hero 标题随断点降档（M3 display→headline→title），留白收敛 */
 @media (max-width: 900px) {
     .md3-article-hero { padding: 28px 24px 32px; }
-    .md3-article-hero h1 { font: var(--md-type-headline) !important; line-height: 1.25 !important; }
+    .md3-article-hero h1 { font: var(--md-type-emph-headline) !important; }
     .md3-toc-card { position: static; }
 }
 @media (max-width: 600px) {
+    .md3-article-hero h1 { font: var(--md-type-emph-headline) !important; }
     .md3-article-byline { margin: 0 20px; }
     .md3-article-meta { width: 100%; justify-content: flex-start; }
     .md3-article-content { padding: 24px 20px 8px; }
-    .md3-article-content .detail-body { line-height: 1.8 !important; }
 }
 
-/* 18.6 article 内的相关阅读卡片：与正文窄栏对齐、去除嵌套卡片阴影 */
+/* 18.6 article 内的相关阅读卡片：与正文窄栏对齐，tonal surface 无阴影 */
 .md3-article .md3-related-inline {
     margin: 16px auto !important;
-    max-width: 760px;
+    max-width: 720px;
     padding: 20px 24px !important;
     background: var(--md-surface-container-low) !important;
-    box-shadow: none !important;
+    border-radius: var(--md-shape-lg) !important;
 }

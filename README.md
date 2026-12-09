@@ -670,6 +670,16 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **踩坑**：把外层 `<div class="fly-panel detail-box">` 换成 `<article>` 时，结尾 `</div>` 未同步修改，导致评论区被挤到右侧栏；已修正为 `</article>` 并新增回归测试 `detailPageRendersM3BlogHero` 断言 Hero 结构、article 闭合与评论区存在。
 - 验证：全量 `mvn test` **183/183 通过**；Chrome 实测 1440px 视口下标题 57px、Hero 背景与内边距生效、布局无错位；应用 0 ERROR。
 
+### v3.10.0 · 文章页严格对齐 M3 styles 规范（2026-12-09）
+
+- 对照 `m3.material.io/styles` 官方文档复核 v3.9.0 文章页，修正此前"形似而神不至"的自写样式，所有排版/色彩/形状属性一律来自 M3 token，零手写魔法数字：
+  - **Typography**：按官方 2026 type scale 校正全局 token — 新增 display-xl/hero、display-m/s、headline-m/s、title-s、body-s，修正 `title-l=22/30`、`label-s=11/16`，display/headline 用 **475 字重**（variable font optical size）；新增 **emphasized** 变体（700 字重）与每档 **tracking** token。Hero 标题改用 `--md-type-emph-display` + 官方 `-0.25px` 字距，正文用 body-large + `0.5px` 字距，行高全部由 token 决定（移除此前手写的 `1.12`/`1.9`/`-.02em`）。
+  - **Color roles**：Hero 用 `surface-container`、卡片用 `surface-container-low` 形成 tonal 层级；chip 用 `primary-container`、当前目录项用 `secondary-container`、正文用 `on-surface`/`on-surface-variant`。
+  - **Elevation**：遵循官方"Elevation has no shadow by default" — 移除封面图、正文图片、卡片的 `box-shadow`，层级改由 tonal surface 表达（reduced-motion 友好）。
+  - **Shape**：统一 shape scale — 卡片 `xl(28px)`、媒体 `lg(16px)`、chip `full`。
+  - **State / Motion**：目录 hover/focus 用 `state-hover`/`state-focus` token，过渡用 `emphasized easing + short duration`。
+- **验证**：全量 `mvn test` **183/183 通过**；CDP 实测计算样式 — 标题 `57px/700/64px/-0.25px`、正文 `16px/24px/0.5px`、卡片 `28px` 圆角且 `box-shadow:none`、Hero 与卡片 tonal 底色分离、0 JS 错误。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。
