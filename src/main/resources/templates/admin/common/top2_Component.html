@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<!-- v2.1.0 top app bar。保留 .navbar-static-top，material3.js 会把主题按钮挂到这里 -->
-<div class="navbar-static-top admin-topbar" th:fragment="top(title, subtitle)">
-    <button class="admin-side-toggle" id="adminSideToggle" type="button" aria-label="折叠侧边栏" aria-expanded="true">
+<!-- 后台 top app bar。material3.js 会把外观按钮挂到 [data-md3-theme-slot] -->
+<div class="admin-topbar" th:fragment="top(title, subtitle)">
+    <button class="md3-icon-btn" id="adminSideToggle" type="button" aria-label="折叠侧边栏" aria-expanded="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
     </button>
     <div class="admin-top-title">
@@ -10,9 +10,11 @@
         <div class="admin-subtitle" th:text="${subtitle}">站点概览</div>
     </div>
     <div class="admin-top-actions">
-        <span class="admin-hint" th:text="${session.swBlogUser != null ? session.swBlogUser.roleLabel + ' · ' + session.swBlogUser.nickName : 'SW-Blog'}">会员</span>
-        <a class="admin-btn is-outline is-small" th:href="@{/index}">前台</a>
-        <a class="admin-btn is-tonal is-small" th:href="@{/logout}">退出</a>
+        <span class="admin-hint md3-hide-mobile"
+              th:text="${session.swBlogUser != null ? session.swBlogUser.roleLabel + ' · ' + session.swBlogUser.nickName : 'SW-Blog'}">会员</span>
+        <span data-md3-theme-slot></span>
+        <a class="md3-btn is-outlined is-small" th:href="@{/index}">前台</a>
+        <a class="md3-btn is-tonal is-small" th:href="@{/logout}">退出</a>
     </div>
 </div>
 </html>

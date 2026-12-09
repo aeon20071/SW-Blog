@@ -1,483 +1,432 @@
 /*!
- * SW-Blog · Admin Console (Material Design 3)
+ * SW-Blog · Material Design 3 后台布局
  * ---------------------------------------------------------------------------
- * v2.1.0：后台统一使用与前台同一套 M3 令牌。彻底脱离 H+/Bootstrap 的
- * fixed-sidebar / overflow:hidden iframe 布局，改为 CSS Grid 侧栏 + top app bar，
- * 所有元素回到正常文档流，杜绝标题、表格、按钮互相重叠。
- * --------------------------------------------------------------------------- */
-html, body.admin-body {
+ * M3 Navigation drawer（侧边导航）+ Top app bar + 内容区。
+ * 按钮 / 卡片 / 表格 / 文本字段等通用组件统一复用 material3.css，
+ * 本文件只负责后台骨架与少量后台专属组合。
+ * ---------------------------------------------------------------------------
+ */
+
+html, body.admin-body { height: 100%; }
+body.admin-body {
     margin: 0;
-    height: 100%;
-    background: var(--md-background);
+    background: var(--md-surface-container-low);
     color: var(--md-on-surface);
-    font: var(--md-type-body);
     overflow: hidden;
 }
-.admin-body *, .admin-body *::before, .admin-body *::after { box-sizing: border-box; }
 .admin-body a { color: inherit; text-decoration: none; }
 .admin-body img { max-width: 100%; }
 
+/* ==========================================================================
+   1. Shell
+   ========================================================================== */
 .admin-shell {
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-columns: 272px minmax(0, 1fr);
     height: 100vh;
-    min-height: 0;
     transition: grid-template-columns var(--md-dur-medium) var(--md-ease-emphasized);
 }
+.admin-shell.is-collapsed { grid-template-columns: 80px minmax(0, 1fr); }
+
+/* Navigation drawer */
 .admin-side {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 12px;
     background: var(--md-surface-container-low);
-    border-right: 1px solid var(--md-outline-variant);
-    transition: padding var(--md-dur-medium) var(--md-ease-emphasized);
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
+
 .admin-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 12px 24px;
-    transition: gap var(--md-dur-medium) var(--md-ease-emphasized),
-                padding var(--md-dur-medium) var(--md-ease-emphasized);
+    padding: 8px 12px 20px;
 }
 .admin-brand-mark {
-    display: grid;
-    place-items: center;
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-}
-.admin-brand strong { display: block; font: var(--md-type-title); }
-.admin-brand small { display: block; font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
-.admin-brand-text {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    white-space: nowrap;
-    max-width: 180px;
-    opacity: 1;
-    transition: opacity .16s var(--md-ease-standard),
-                max-width var(--md-dur-medium) var(--md-ease-emphasized);
-}
-.admin-nav-group {
-    margin: 14px 12px 6px;
-    font: var(--md-type-label-sm);
-    color: var(--md-on-surface-variant);
-    letter-spacing: .04em;
-    overflow: hidden;
-    max-height: 200px;
-    opacity: 1;
-    transition: opacity .16s var(--md-ease-standard),
-                max-height var(--md-dur-medium) var(--md-ease-emphasized),
-                margin var(--md-dur-medium) var(--md-ease-emphasized);
-}
-.admin-nav { display: flex; flex-direction: column; gap: 4px; }
-.admin-nav a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 46px;
-    padding: 0 16px;
-    border-radius: var(--md-shape-full);
-    color: var(--md-on-surface-variant);
-    font: var(--md-type-label);
-    transition: background-color var(--md-dur-short) var(--md-ease-standard),
-                gap var(--md-dur-medium) var(--md-ease-emphasized),
-                padding var(--md-dur-medium) var(--md-ease-emphasized);
-}
-.admin-nav a:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
-.admin-nav a.is-active {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-}
-.admin-nav svg { width: 20px; height: 20px; fill: currentColor; flex: 0 0 20px; }
-.admin-nav-label {
-    overflow: hidden;
-    white-space: nowrap;
-    max-width: 160px;
-    opacity: 1;
-    transition: opacity .16s var(--md-ease-standard),
-                max-width var(--md-dur-medium) var(--md-ease-emphasized);
-}
-.admin-side-foot {
-    margin-top: 24px;
-    padding: 16px 12px 4px;
-    border-top: 1px solid var(--md-outline-variant);
-    font: var(--md-type-label-sm);
-    color: var(--md-on-surface-variant);
-    overflow: hidden;
-    max-height: 200px;
-    opacity: 1;
-    transition: opacity .16s var(--md-ease-standard),
-                max-height var(--md-dur-medium) var(--md-ease-emphasized),
-                margin var(--md-dur-medium) var(--md-ease-emphasized),
-                padding var(--md-dur-medium) var(--md-ease-emphasized);
-}
-
-/* 侧栏折叠：仅保留图标入口 */
-.admin-shell.is-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
-.admin-shell.is-collapsed .admin-side { padding: 20px 12px; }
-.admin-shell.is-collapsed .admin-brand { justify-content: center; gap: 0; padding: 8px 0 20px; }
-.admin-shell.is-collapsed .admin-brand-text {
-    opacity: 0;
-    max-width: 0;
-}
-.admin-shell.is-collapsed .admin-nav-group {
-    opacity: 0;
-    max-height: 0;
-    margin: 0 12px;
-}
-.admin-shell.is-collapsed .admin-side-foot {
-    opacity: 0;
-    max-height: 0;
-    margin-top: 0;
-    padding: 0 12px;
-    border-top-color: transparent;
-}
-.admin-shell.is-collapsed .admin-nav a { justify-content: center; padding: 0; gap: 0; }
-.admin-shell.is-collapsed .admin-nav-label {
-    opacity: 0;
-    max-width: 0;
-}
-
-.admin-main { min-width: 0; height: 100vh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.admin-topbar.navbar-static-top {
-    position: static;
-    z-index: 20;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 56px;
-    margin: 0;
-    padding: 8px 24px;
-    background: var(--md-surface);
-    border-bottom: 1px solid var(--md-outline-variant);
-}
-.admin-top-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.admin-topbar .admin-title { font: var(--md-type-title); color: var(--md-on-surface); line-height: 1.2; }
-.admin-topbar .admin-subtitle { font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
-.admin-top-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-}
-.admin-topbar .md3-theme-trigger { flex: 0 0 auto; }
-.admin-side-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 auto;
     width: 40px;
     height: 40px;
-    border: 0;
-    border-radius: var(--md-shape-full);
-    background: transparent;
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-    transition: background-color var(--md-dur-short) var(--md-ease-standard);
+    flex: 0 0 40px;
+    border-radius: var(--md-shape-md); /* 品牌标，与前台 logo-mark 一致 */
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    box-shadow: var(--md-elev-1);
 }
-.admin-side-toggle:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
-.admin-side-toggle svg { width: 22px; height: 22px; fill: currentColor; }
-.admin-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 1440px; padding: 28px; margin: 0 auto; }
+.admin-brand-mark svg { width: 24px; height: 18px; fill: currentColor; }
+.admin-brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.admin-brand strong { font: 500 16px/20px var(--md-font); color: var(--md-on-surface); }
+.admin-brand small { font: var(--md-type-label-s); color: var(--md-on-surface-variant); }
+
+.admin-nav-group {
+    padding: 16px 16px 8px;
+    font: var(--md-type-label-m);
+    letter-spacing: var(--md-track-label-m);
+    color: var(--md-on-surface-variant);
+}
+.admin-nav { display: flex; flex-direction: column; gap: var(--md-space-1); }
+.admin-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    min-height: var(--md-row-min);
+    padding: 0 var(--md-space-4);
+    border-radius: var(--md-radius-pill);
+    color: var(--md-on-surface-variant);
+    font: var(--md-type-label-l);
+    letter-spacing: var(--md-track-label-l);
+    transition: background-color var(--md-dur-short) var(--md-ease-standard),
+    color var(--md-dur-short) var(--md-ease-standard);
+}
+.admin-nav a:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.admin-nav a.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.admin-nav svg { width: 20px; height: 20px; fill: currentColor; flex: 0 0 20px; }
+.admin-nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.admin-side-foot {
+    margin-top: auto;
+    padding: 16px;
+    font: var(--md-type-label-s);
+    line-height: 1.6;
+    color: var(--md-on-surface-variant);
+}
+
+/* 折叠态：仅图标 */
+.admin-shell.is-collapsed .admin-side { padding: 20px 8px; }
+.admin-shell.is-collapsed .admin-brand { justify-content: center; padding: 8px 0 20px; }
+.admin-shell.is-collapsed .admin-brand-text,
+.admin-shell.is-collapsed .admin-nav-label,
+.admin-shell.is-collapsed .admin-side-foot { display: none; }
+.admin-shell.is-collapsed .admin-nav-group {
+    height: 1px;
+    margin: 12px 8px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--md-outline-variant);
+    font-size: 0;
+}
+.admin-shell.is-collapsed .admin-nav a { justify-content: center; padding: 0; gap: 0; }
+
+/* ==========================================================================
+   2. Top app bar + content
+   ========================================================================== */
+.admin-main {
+    min-width: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    height: var(--md-appbar-h);
+    padding: 0 20px;
+    background: var(--md-surface-container);
+}
+.admin-top-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.admin-topbar .admin-title { font: var(--md-type-title-m); letter-spacing: var(--md-track-title-m); color: var(--md-on-surface); }
+.admin-topbar .admin-subtitle { font: var(--md-type-label-s); color: var(--md-on-surface-variant); }
+.admin-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.admin-top-actions .admin-hint { margin-right: 4px; }
+
+.admin-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--md-space-8);
+    overflow-y: auto;
+}
 
 .admin-page-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 12px;
+    gap: 16px;
+    flex-wrap: wrap;
     margin-bottom: 24px;
 }
-.admin-page-head h1 { margin: 0; font: var(--md-type-headline); }
-.admin-page-head p { margin: 0; font: var(--md-type-body); color: var(--md-on-surface-variant); }
-.admin-page-head .admin-head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-page-head h1 { margin: 0; font: var(--md-type-headline-m); letter-spacing: var(--md-track-headline); }
+.admin-page-head p { margin: 4px 0 0; font: var(--md-type-body-m); color: var(--md-on-surface-variant); }
+.admin-page-head .admin-head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--md-space-3); align-items: center; }
+
+/* ==========================================================================
+   3. 后台卡片与统计
+   ========================================================================== */
+/* Card = medium 12；overflow:hidden 让铺满的表格在卡片圆角处被正确裁剪 */
+.admin-card {
+    padding: var(--md-pad-card);
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container-lowest);
+    box-shadow: var(--md-elev-1);
+    overflow: hidden;
+}
+.admin-card + .admin-card { margin-top: var(--md-gap-card); }
+.admin-card > h2, .admin-card > h3 { margin: 0 0 4px; font: var(--md-type-title-m); letter-spacing: var(--md-track-title-m); }
+.admin-card > p.admin-card-sub { margin: 0 0 20px; font: var(--md-type-body-s); color: var(--md-on-surface-variant); }
+.admin-card > .md3-table-wrap, .admin-card > .md3-table { margin-top: var(--md-space-4); }
+
+/* 卡片内标题栏（标题 + 说明 + 右侧操作） */
+.admin-card-head {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--md-gap-inline);
+    flex-wrap: wrap;
+    margin-bottom: var(--md-space-4);
+}
+.admin-card-head h2, .admin-card-head h3 {
+    margin: 0;
+    font: var(--md-type-title-m);
+    letter-spacing: var(--md-track-title-m);
+}
+.admin-card-head p {
+    margin: 4px 0 0;
+    font: var(--md-type-body-s);
+    color: var(--md-on-surface-variant);
+}
+.admin-card-head .admin-head-actions {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-3);
+    align-items: center;
+}
+.admin-card-head + .md3-table-wrap { margin-top: 0; }
+
+.admin-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--md-gap-card);
+    align-items: start;
+}
+.admin-two-col > * { min-width: 0; }
+.admin-two-col > .admin-card + .admin-card { margin-top: var(--md-gap-card); }
 
 .admin-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--md-gap-card);
 }
 .admin-stat {
-    position: relative;
-    padding: 20px;
-    border-radius: var(--md-shape-xl);
-    background: var(--md-surface-container-low);
-    overflow: hidden;
-}
-.admin-stat.is-accent { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-.admin-stat .admin-stat-num { font: 500 34px/1.15 var(--md-font); font-variant-numeric: tabular-nums; }
-.admin-stat .admin-stat-label { margin-top: 8px; font: var(--md-type-label); opacity: .82; }
-.admin-stat .admin-stat-icon {
-    position: absolute;
-    right: 16px;
-    top: 16px;
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--md-surface-container-lowest);
-    color: var(--md-primary);
-}
-.admin-stat .admin-stat-icon svg { width: 20px; height: 20px; fill: currentColor; }
-
-.admin-card {
-    margin-bottom: 20px;
-    padding: 24px;
-    border-radius: var(--md-shape-xl);
-    background: var(--md-surface-container-low);
-}
-.admin-card > h2, .admin-card > h3 {
-    margin: 0 0 4px;
-    font: var(--md-type-title-lg);
+    padding: var(--md-pad-card);
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container);
     color: var(--md-on-surface);
 }
-.admin-card > p.admin-card-sub {
-    margin: 0 0 20px;
-    font: var(--md-type-label);
+.admin-stat.is-accent { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.admin-stat.is-error { background: var(--md-error-container); color: var(--md-on-error-container); }
+.admin-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--md-radius-pill);
+    background: var(--md-surface-container-highest);
     color: var(--md-on-surface-variant);
 }
-.admin-two-col { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.admin-two-col > * { min-width: 0; }
+.admin-stat.is-accent .admin-stat-icon { background: var(--md-primary); color: var(--md-on-primary); }
+.admin-stat-icon svg { width: 20px; height: 20px; fill: currentColor; }
+.admin-stat-num { margin-top: 12px; font: 500 34px/1.15 var(--md-font); font-variant-numeric: tabular-nums; }
+.admin-stat-label { margin-top: 4px; font: var(--md-type-label-m); opacity: .82; }
 
 .admin-quick-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--md-space-4);
+    margin-top: 20px;
 }
 .admin-quick {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 76px;
-    padding: 14px 16px;
-    border-radius: var(--md-shape-lg);
-    background: var(--md-surface-container-lowest);
+    gap: var(--md-gap-inline);
+    width: 100%;
+    padding: 20px;
+    border: 0;
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container);
     color: var(--md-on-surface);
+    text-align: left;
+    cursor: pointer;
     transition: background-color var(--md-dur-short) var(--md-ease-standard),
     transform var(--md-dur-short) var(--md-ease-emphasized);
 }
-.admin-quick:hover { background: var(--md-secondary-container); transform: translateY(-2px); }
+.admin-quick:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); transform: translateY(-2px); }
 .admin-quick-icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-}
-.admin-quick-icon svg { width: 22px; height: 22px; fill: currentColor; }
-.admin-quick strong { display: block; font: var(--md-type-title); }
-.admin-quick small { display: block; font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
-
-.admin-table { width: 100%; border-collapse: collapse; }
-.admin-table th, .admin-table td {
-    padding: 14px 12px;
-    text-align: left;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--md-outline-variant);
-    font: var(--md-type-body);
-}
-.admin-table th { font: var(--md-type-label); color: var(--md-on-surface-variant); }
-.admin-table tr:last-child td { border-bottom: 0; }
-.admin-table .admin-cell-title { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 会员管理：6 列紧凑表，角色/城市/日期/状态不折行，邮箱可截断 */
-.admin-table.is-compact th, .admin-table.is-compact td { padding: 12px 8px; }
-.admin-table.is-compact td:nth-child(n+3) { white-space: nowrap; }
-.admin-table.is-compact td:nth-child(2) { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-table .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-empty {
-    padding: 36px 16px;
-    text-align: center;
-    color: var(--md-on-surface-variant);
-    font: var(--md-type-body);
-}
-
-.admin-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 38px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: var(--md-shape-full);
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-    font: var(--md-type-label);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color var(--md-dur-short) var(--md-ease-standard),
-    transform var(--md-dur-short) var(--md-ease-standard);
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: var(--md-radius-pill);
+    background: var(--md-surface-container-highest);
+    color: var(--md-primary);
 }
-.admin-btn:hover { filter: brightness(1.06); }
-.admin-btn:active { transform: scale(.97); }
-.admin-btn.is-tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.admin-btn.is-outline {
-    background: transparent;
-    color: var(--md-on-surface);
-    border: 1px solid var(--md-outline);
-}
-.admin-btn.is-danger { background: var(--md-error-container); color: var(--md-on-error-container); }
-.admin-btn.is-small { min-height: 32px; padding: 0 14px; font: var(--md-type-label-sm); }
-.admin-btn svg { width: 16px; height: 16px; fill: currentColor; }
-
-.admin-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 26px;
-    padding: 0 10px;
-    border-radius: var(--md-shape-sm);
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-    font: var(--md-type-label-sm);
-    white-space: nowrap;
-}
-.admin-badge.is-warning { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
-.admin-badge.is-error { background: var(--md-error-container); color: var(--md-on-error-container); }
-.admin-badge.is-accent { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-
-.admin-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.admin-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; }
-.admin-field label { font: var(--md-type-label); color: var(--md-on-surface-variant); }
-.admin-field input, .admin-field select, .admin-field textarea {
-    width: 100%;
-    min-height: 46px;
-    padding: 11px 14px;
-    border: 1px solid var(--md-outline);
-    border-radius: var(--md-shape-field);
-    background: var(--md-surface-container-lowest);
-    color: var(--md-on-surface);
-    font: var(--md-type-body);
-    outline: none;
-}
-.admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: var(--md-primary); }
-.admin-hint { font: var(--md-type-label-sm); color: var(--md-on-surface-variant); }
-
-.admin-user-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px;
-    border-radius: var(--md-shape-lg);
-    background: var(--md-surface-container-lowest);
-}
-.admin-user-card img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-.admin-user-card strong { font: var(--md-type-title); }
-.admin-user-card small { display: block; color: var(--md-on-surface-variant); font: var(--md-type-label-sm); }
-.admin-detail-list { display: grid; gap: 10px; margin: 18px 0; }
-.admin-detail-list div {
-    display: flex; justify-content: space-between; gap: 12px;
-    padding: 10px 0; border-bottom: 1px solid var(--md-outline-variant);
-    font: var(--md-type-body);
-}
-.admin-detail-list span { color: var(--md-on-surface-variant); }
-
-@media (max-width: 1100px) {
-    body.admin-body { overflow-x: hidden; overflow-y: auto; }
-    .admin-shell { grid-template-columns: 1fr; height: auto; }
-    .admin-main { height: auto; overflow: visible; }
-    .admin-content { overflow: visible; }
-    .admin-side-toggle { display: none; }
-    .admin-side {
-        position: static;
-        height: auto;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-        border-right: 0;
-        border-bottom: 1px solid var(--md-outline-variant);
-    }
-    .admin-brand { padding: 0; }
-    .admin-nav { flex-direction: row; flex-wrap: wrap; }
-    .admin-nav-group, .admin-side-foot { display: none; }
-    .admin-shell.is-collapsed { grid-template-columns: 1fr; }
-    .admin-shell.is-collapsed .admin-nav a { justify-content: flex-start; padding: 0 16px; gap: 12px; }
-    .admin-shell.is-collapsed .admin-nav-label,
-    .admin-shell.is-collapsed .admin-brand-text {
-        opacity: 1;
-        max-width: none;
-    }
-    .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .admin-two-col { grid-template-columns: 1fr; }
-}
-@media (max-width: 700px) {
-    .admin-content { padding: 18px; }
-    .admin-topbar.navbar-static-top { padding: 10px 18px; }
-    .admin-stats { grid-template-columns: 1fr; }
-    .admin-card { padding: 18px; }
-}
+.admin-quick-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.admin-quick strong { display: block; font: var(--md-type-title-s); }
+.admin-quick small { display: block; margin-top: 2px; font: var(--md-type-label-s); opacity: .8; }
+.admin-quick form, form > .admin-quick { width: 100%; }
 
 /* ==========================================================================
-   v3.3.0 — 后台表格在手机 / 折叠屏 / 平板竖屏改为卡片流
-   列标题由 admin.js 从 thead 自动写入 data-label，无需逐模板改标签。
+   4. 过滤条 / 提示 / 明细列表
    ========================================================================== */
-@media (max-width: 900px) {
-    body.admin-body { overflow-x: hidden !important; }
-    .admin-table, .admin-table tbody, .admin-table tr, .admin-table td {
-        display: block !important;
-        width: 100% !important;
-    }
-    .admin-table thead { display: none !important; }
-    .admin-table tr {
-        margin: 0 0 12px;
-        padding: 4px 0;
-        border: 1px solid var(--md-outline-variant);
-        border-radius: var(--md-shape-lg);
-        background: var(--md-surface-container-low);
-        overflow: hidden;
-    }
-    .admin-table td {
-        box-sizing: border-box !important;
-        padding: 10px 14px !important;
-        border-bottom: 1px solid var(--md-outline-variant) !important;
-        white-space: normal !important;
-        max-width: none !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-    }
-    .admin-table tr td:last-child { border-bottom: 0 !important; }
-    .admin-table td::before {
-        content: attr(data-label);
-        display: block;
-        margin-bottom: 4px;
-        color: var(--md-on-surface-variant);
-        font: var(--md-type-label-sm);
-    }
-    .admin-table td:not([data-label])::before,
-    .admin-table td[data-label=""]::before { display: none; }
-    .admin-table .admin-cell-title {
-        max-width: none !important;
-        white-space: normal !important;
-        overflow: visible !important;
-    }
-    .admin-table form { flex-wrap: wrap; }
-    .admin-table input[type="text"],
-    .admin-table .admin-input {
-        width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-    }
-    .admin-table .admin-row-actions { justify-content: flex-start; }
-    .admin-topbar.navbar-static-top { gap: 8px; padding: 10px 14px; }
-    .admin-content { padding: 14px; }
-    .admin-card { padding: 16px; }
+.admin-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    flex-wrap: wrap;
+    margin-bottom: 20px;
 }
+.admin-filter-bar a {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 var(--md-space-4);
+    border-radius: var(--md-radius-pill);
+    color: var(--md-on-surface-variant);
+    font: var(--md-type-label-l);
+    transition: background-color var(--md-dur-short) var(--md-ease-standard), color var(--md-dur-short) var(--md-ease-standard);
+}
+.admin-filter-bar a:hover { background: var(--md-state-hover); color: var(--md-on-surface); }
+.admin-filter-bar a.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
-/* v3.4.0 P2 操作结果提示 */
-.admin-notice { padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font: var(--md-type-body-md); }
+.admin-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    padding: var(--md-space-4) 20px;
+    margin-bottom: 20px;
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    font: var(--md-type-body-m);
+}
 .admin-notice.is-success { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .admin-notice.is-danger { background: var(--md-error-container); color: var(--md-on-error-container); }
+
+.admin-hint { font: var(--md-type-label-m); color: var(--md-on-surface-variant); }
+.admin-empty { padding: 56px var(--md-space-4); text-align: center; color: var(--md-on-surface-variant); font: var(--md-type-body-m); }
+
+.admin-user-card { display: flex; align-items: center; gap: var(--md-gap-inline); margin: 20px 0; }
+.admin-user-card img { width: 56px; height: 56px; border-radius: var(--md-radius-pill); object-fit: cover; background: var(--md-surface-container-high); }
+.admin-user-card strong { display: block; font: var(--md-type-title-m); }
+.admin-user-card small { display: block; margin-top: 2px; font: var(--md-type-label-m); color: var(--md-on-surface-variant); }
+
+/* 明细列表：行 = shape none，整行铺满 */
+.admin-detail-list { display: grid; gap: 0; margin: 20px 0; }
+.admin-detail-list > div {
+    display: flex;
+    align-items: center;
+    gap: var(--md-gap-inline);
+    min-height: var(--md-row-min);
+    padding: var(--md-space-2) var(--md-space-4);
+    border-radius: var(--md-radius-list);
+    font: var(--md-type-body-m);
+}
+.admin-detail-list > div:hover { background: var(--md-state-hover); }
+.admin-detail-list span:first-child { flex: 0 0 96px; color: var(--md-on-surface-variant); }
+.admin-detail-list span:last-child, .admin-detail-list strong { min-width: 0; flex: 1 1 auto; }
+
+.admin-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.admin-form-row .md3-field { flex: 1 1 200px; }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* 媒体库 */
+.admin-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+.admin-media-item {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container);
+    overflow: hidden;
+}
+.admin-media-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+    background: var(--md-surface-container-high);
+    overflow: hidden;
+}
+.admin-media-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.admin-media-body { padding: var(--md-space-4); display: flex; flex-direction: column; gap: var(--md-space-2); }
+.admin-media-name { font: var(--md-type-label-m); color: var(--md-on-surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-media-meta { font: var(--md-type-label-s); color: var(--md-on-surface-variant); }
+.admin-media-actions { display: flex; gap: var(--md-space-3); margin-top: var(--md-space-2); }
+.admin-media-actions .md3-btn { flex: 1 1 0; }
+
+/* 统计小卡（数据分析） */
+.admin-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+.admin-metric {
+    padding: 20px;
+    border-radius: var(--md-radius-card);
+    background: var(--md-surface-container);
+}
+.admin-metric span { display: block; font: var(--md-type-label-m); color: var(--md-on-surface-variant); }
+.admin-metric strong { display: block; margin-top: 6px; font: 500 28px/1.2 var(--md-font); font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   5. 响应式
+   ========================================================================== */
+@media (max-width: 1100px) {
+    .admin-two-col { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+    .admin-shell { grid-template-columns: 80px minmax(0, 1fr); }
+    .admin-side { padding: 20px 8px; }
+    .admin-brand { justify-content: center; padding: 8px 0 20px; }
+    .admin-brand-text, .admin-nav-label, .admin-side-foot { display: none; }
+    .admin-nav-group { height: 1px; margin: 12px 8px; padding: 0; overflow: hidden; background: var(--md-outline-variant); font-size: 0; }
+    .admin-nav a { justify-content: center; padding: 0; gap: 0; }
+    .admin-content { padding: 20px 16px; }
+    .admin-topbar .admin-subtitle { display: none; }
+}
+
+/* 表格窄屏：按 data-label 渲染为卡片（admin.js 注入 data-label） */
+@media (max-width: 700px) {
+    .admin-content .md3-table thead { display: none; }
+    .admin-content .md3-table,
+    .admin-content .md3-table tbody,
+    .admin-content .md3-table tr,
+    .admin-content .md3-table td { display: block; width: 100%; }
+    .admin-content .md3-table tr {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .admin-content .md3-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 4px;
+        border: 0;
+        text-align: right;
+    }
+    .admin-content .md3-table td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        font: var(--md-type-label-m);
+        color: var(--md-on-surface-variant);
+        text-align: left;
+    }
+    .admin-content .md3-table .md3-cell-title { max-width: none; white-space: normal; }
+}

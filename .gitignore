@@ -31,3 +31,6 @@ app*.err
 
 ### v3.6.0 recovery snapshots (may contain sensitive data) ###
 backups/
+
+### Local agent working memory ###
+.workbuddy/

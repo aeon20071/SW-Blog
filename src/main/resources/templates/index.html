@@ -6,14 +6,14 @@
 <div th:replace="header::header-fragment"></div>
 
 <header class="md3-hero">
-    <div class="layui-container">
+    <div class="md3-container md3-hero-inner">
         <div class="md3-hero-copy">
             <p class="md3-hero-eyebrow">SW-BLOG · SOFTWARE ASSOCIATION</p>
             <h1 class="md3-hero-title">软件协会<br>官方博客</h1>
             <p class="md3-hero-sub">分享技术、记录活动，连接每一个热爱写代码的你。</p>
             <div class="md3-hero-actions">
-                <a th:href="@{/addPostPage}" class="layui-btn md3-hero-cta">开始写作</a>
-                <a href="#post-list" class="md3-hero-text-btn">浏览文章 <span aria-hidden="true">&#8594;</span></a>
+                <a th:href="@{/addPostPage}" class="md3-btn is-large">开始写作</a>
+                <a href="#post-list" class="md3-btn is-text is-large">浏览文章</a>
             </div>
         </div>
         <div class="md3-hero-art" aria-hidden="true">
@@ -29,226 +29,108 @@
     </div>
 </header>
 
-<div class="fly-panel fly-column">
-    <div class="layui-container">
-        <!-- 1.渲染页面顶部的帖子分类信息 -->
-        <ul class="layui-clear">
-            <li th:class="${null ==categoryId} ?'layui-hide-xs layui-this':''"><a href="/">首页</a></li>
-            <th:block th:unless="${null == swBlogPostCategories}">
-                <th:block th:each="c : ${swBlogPostCategories}">
-                    <li th:class="${null !=categoryId and categoryId==c.categoryId} ?'layui-hide-xs layui-this':''">
-                        <a th:href="@{${'/index?categoryId='+c.categoryId}}"
-                           th:text="${c.categoryName}">分享</a>
-                    </li>
-                </th:block>
+<div class="md3-container">
+    <nav th:replace="header::category-bar"></nav>
+</div>
+
+<main class="md3-container" id="post-list">
+    <div class="md3-layout">
+        <!-- 主栏：文章列表 -->
+        <section class="md3-card">
+            <div class="md3-filterbar">
+                <a class="md3-chip" th:href="@{/index(keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                   th:classappend="${period == null} ? 'is-active' : ''">默认</a>
+                <a class="md3-chip" th:classappend="${period == 'hot7'} ? 'is-active' : ''"
+                   th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">周榜</a>
+                <a class="md3-chip" th:classappend="${period == 'hot30'} ? 'is-active' : ''"
+                   th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">月榜</a>
+                <span class="md3-filter-right md3-hide-mobile">
+                    <a class="md3-chip" th:href="@{/index(orderBy='new',period=${period},keyword=${keyword},categoryId=${categoryId})}"
+                       th:classappend="${orderBy == 'new'} ? 'is-active' : ''">按最新</a>
+                    <a class="md3-chip" th:href="@{/index(orderBy='comment',period=${period},keyword=${keyword},categoryId=${categoryId})}"
+                       th:classappend="${orderBy == 'comment'} ? 'is-active' : ''">按热议</a>
+                </span>
+            </div>
+
+            <th:block th:if="${#lists.isEmpty(pageResult.list)}">
+                <div class="md3-empty">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V5h14v14ZM7 7h10v2H7V7Zm0 4h10v2H7v-2Zm0 4h7v2H7v-2Z"/></svg>
+                    没有相关数据
+                </div>
             </th:block>
 
-            <li class="layui-hide-xs layui-hide-sm layui-show-md-inline-block"><span class="fly-mid"></span></li>
-        </ul>
-
-        <div class="fly-column-right layui-hide-xs">
-            <span class="fly-search" role="button" aria-label="搜索" title="搜索">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
-            </span>
-            <a th:href="@{/addPostPage}" class="layui-btn layui-btn-normal layui-btn-radius">发布文章</a>
-        </div>
-    </div>
-</div>
-
-<div class="layui-container" id="post-list">
-    <div class="layui-row layui-col-space15">
-        <div class="layui-col-md8">
-            <div class="fly-panel" style="margin-bottom: 0;">
-                <div class="fly-panel-title fly-filter">
-                    <a th:href="@{/index(keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                       th:class="${period == null ? 'layui-this':''}">默认</a>
-                    <span class="fly-mid"></span>
-                    <a th:class="${period == 'hot7' ? 'layui-this':''}"
-                       th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">周榜</a>
-                    <span class="fly-mid"></span>
-                    <a th:class="${period == 'hot30' ? 'layui-this':''}"
-                       th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}">月榜</a>
-                    <span class="fly-mid"></span>
-                    <span class="fly-filter-right layui-hide-xs">
-                        <a th:href="@{/index(orderBy='new',period=${period},keyword=${keyword},categoryId=${categoryId})}"
-                           th:class="${orderBy == 'new' ? 'layui-this':''}">按最新</a>
-                            <span class="fly-mid"></span>
-                        <a th:href="@{/index(orderBy='comment',period=${period},keyword=${keyword},categoryId=${categoryId})}"
-                           th:class="${orderBy == 'comment' ? 'layui-this':''}">按热议</a>
-                    </span>
-                </div>
-                <!-- 2.渲染帖子分页列表数据 -->
-                <th:block th:if="${#lists.isEmpty(pageResult.list)}">
-                    <!-- 无数据时 -->
-                    <div class="fly-none">没有相关数据</div>
-                </th:block>
-                <th:block th:unless="${#lists.isEmpty(pageResult.list)}">
-                    <ul class="fly-list">
-                        <th:block th:each="swBlogPostListEntity : ${pageResult.list}">
-                            <li>
-                                <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" class="fly-avatar">
-                                    <img th:src="@{${swBlogPostListEntity.headImgUrl}}"
-                                         th:alt="${swBlogPostListEntity.nickName}">
-                                </a>
-                                <h2>
-                                    <a href="##" class="layui-badge"
-                                       th:text="${swBlogPostListEntity.postCategoryName}">分享</a>
-                                    <a th:href="@{${'/detail/'+swBlogPostListEntity.postId}}"
-                                       th:text="${swBlogPostListEntity.postTitle}">软件协会官方博客已发布</a>
-                                </h2>
-                                <div class="fly-list-info">
-                                    <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" link>
-                                        <cite th:text="${swBlogPostListEntity.nickName}">软件协会会员</cite>
-                                    </a>
-                                    <span th:text="${#dates.format(swBlogPostListEntity.createTime, 'yyyy-MM-dd HH:mm:ss')}">刚刚</span>
-                                    <span class="fly-list-kiss layui-hide-xs" title="赞"><i
-                                            class="iconfont icon-zan"></i> <th:block
-                                            th:text="${swBlogPostListEntity.postCollects}"></th:block></span>
-                                    <span class="fly-list-nums"><i class="iconfont icon-pinglun1" title="评论"></i> <th:block
-                                            th:text="${swBlogPostListEntity.postComments}"></th:block></span>
-                                </div>
-                                <div class="fly-list-badge">
-                                </div>
-                            </li>
-                        </th:block>
-                    </ul>
-                    <!-- 3.生成分页按钮 -->
-                    <div style="text-align: center">
-                        <div class="laypage-main">
-                            <!-- 首页 -->
-                            <a th:if="${pageResult.currPage>1}" class="laypage-icon"
-                               th:href="@{/index(period=${period},page=1,keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                               aria-label="首页">«</a>
-                            <span th:if="${pageResult.currPage==1}" class="laypage-icon is-disabled" aria-hidden="true">«</span>
-                            <!-- 上一页 -->
-                            <a th:if="${pageResult.currPage>1}" class="laypage-icon"
-                               th:href="@{/index(period=${period},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                               aria-label="上一页">&lt;</a>
-                            <span th:if="${pageResult.currPage==1}" class="laypage-icon is-disabled" aria-hidden="true">&lt;</span>
-                            <!-- 页码（含省略号） -->
-                            <th:block th:each="item : ${pageResult.pageItems}">
-                                <span th:if="${item.ellipsis}" class="laypage-ellipsis" aria-hidden="true">…</span>
-                                <a th:if="${!item.ellipsis and item.page != pageResult.currPage}" class="laypage-num"
-                                   th:href="@{/index(period=${period},page=${item.page},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                                   th:text="${item.page}">1</a>
-                                <a th:if="${!item.ellipsis and item.page == pageResult.currPage}" href="##" class="laypage-curr" th:text="${item.page}">1</a>
-                            </th:block>
-                            <!-- 下一页 -->
-                            <a th:if="${pageResult.currPage<pageResult.totalPage}" class="laypage-icon"
-                               th:href="@{/index(period=${period},page=${pageResult.currPage+1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                               aria-label="下一页">&gt;</a>
-                            <span th:if="${pageResult.currPage==pageResult.totalPage}" class="laypage-icon is-disabled" aria-hidden="true">&gt;</span>
-                            <!-- 尾页 -->
-                            <a th:if="${pageResult.currPage<pageResult.totalPage}" class="laypage-icon"
-                               th:href="@{/index(period=${period},page=${pageResult.totalPage},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                               aria-label="尾页">»</a>
-                            <span th:if="${pageResult.currPage==pageResult.totalPage}" class="laypage-icon is-disabled" aria-hidden="true">»</span>
+            <th:block th:unless="${#lists.isEmpty(pageResult.list)}">
+                <ul class="md3-post-list">
+                    <li class="md3-post-item" th:each="swBlogPostListEntity : ${pageResult.list}">
+                        <a class="md3-avatar" th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}">
+                            <img th:src="@{${swBlogPostListEntity.headImgUrl}}" th:alt="${swBlogPostListEntity.nickName}">
+                        </a>
+                        <div class="md3-post-main">
+                            <div class="md3-post-title-row">
+                                <span class="md3-badge is-secondary" th:text="${swBlogPostListEntity.postCategoryName}">分享</span>
+                                <a class="md3-post-title" th:href="@{${'/detail/'+swBlogPostListEntity.postId}}"
+                                   data-md3-ct
+                                   th:text="${swBlogPostListEntity.postTitle}">软件协会官方博客已发布</a>
+                            </div>
+                            <div class="md3-post-meta">
+                                <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" th:text="${swBlogPostListEntity.nickName}">软件协会会员</a>
+                                <span th:text="${#dates.format(swBlogPostListEntity.createTime, 'yyyy-MM-dd HH:mm')}">刚刚</span>
+                                <span class="md3-stat" title="点赞">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
+                                    <th:block th:text="${swBlogPostListEntity.postCollects}">0</th:block>
+                                </span>
+                                <span class="md3-stat" title="评论">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg>
+                                    <th:block th:text="${swBlogPostListEntity.postComments}">0</th:block>
+                                </span>
+                            </div>
                         </div>
-                    </div>
-                </th:block>
-            </div>
-        </div>
-        <div class="layui-col-md4">
-
-            <!-- v1.9.0 三块侧栏统一为同一张 M3 surface card：相同标题高度、行高、边距与图标块 -->
-            <div class="fly-panel md3-sidecard">
-                <h3 class="fly-panel-title">
-                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg></span>
-                    协会公告
-                    <span class="md3-side-count" th:text="|${#lists.size(allTitle)} 条|">6 条</span>
-                </h3>
-                <ul class="fly-panel-main md3-side-list">
-                    <li th:each="title:${allTitle}" th:if="${titleStat.count<=6}">
-                        <span class="md3-side-dot"></span>
-                        <a class="md3-side-link" th:href="${title.getTurl()}" target="_blank" th:text="${title.getTitle()}">协会公告</a>
-                        <span class="md3-side-meta">&#8599;</span>
                     </li>
                 </ul>
-            </div>
 
-            <div class="fly-panel md3-sidecard">
-                <h3 class="fly-panel-title">
-                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
-                    本周热议
-                    <span class="md3-side-count" th:text="|${#lists.size(hotTopicSWBlogPostList)} 篇|">6 篇</span>
-                </h3>
-                <ul class="fly-panel-main md3-side-list">
-                    <th:block th:if="${#lists.isEmpty(hotTopicSWBlogPostList)}">
-                        <li class="fly-none">没有相关数据</li>
+                <!-- 分页 -->
+                <nav class="md3-pager" aria-label="分页">
+                    <a th:if="${pageResult.currPage>1}" class="md3-pager-item"
+                       th:href="@{/index(period=${period},page=1,keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                       aria-label="首页">«</a>
+                    <span th:if="${pageResult.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">«</span>
+
+                    <a th:if="${pageResult.currPage>1}" class="md3-pager-item"
+                       th:href="@{/index(period=${period},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                       aria-label="上一页">&lt;</a>
+                    <span th:if="${pageResult.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">&lt;</span>
+
+                    <th:block th:each="item : ${pageResult.pageItems}">
+                        <span th:if="${item.ellipsis}" class="md3-pager-ellipsis" aria-hidden="true">…</span>
+                        <a th:if="${!item.ellipsis and item.page != pageResult.currPage}" class="md3-pager-item"
+                           th:href="@{/index(period=${period},page=${item.page},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                           th:text="${item.page}">1</a>
+                        <span th:if="${!item.ellipsis and item.page == pageResult.currPage}" class="md3-pager-item is-active"
+                              th:text="${item.page}" aria-current="page">1</span>
                     </th:block>
-                    <th:block th:unless="${#lists.isEmpty(hotTopicSWBlogPostList)}">
-                        <li th:each="swBlogEntity : ${hotTopicSWBlogPostList}">
-                            <span class="md3-side-dot"></span>
-                            <a class="md3-side-link" th:href="@{'/detail/'+${swBlogEntity.postId}}" th:text="${swBlogEntity.postTitle}">软件协会招新补录通知</a>
-                            <span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg><span th:text="${swBlogEntity.postComments}">0</span></span>
-                        </li>
-                    </th:block>
-                </ul>
-            </div>
 
-            <div class="fly-panel md3-sidecard">
-                <h3 class="fly-panel-title">
-                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg></span>
-                    协会常用资源
-                    <span class="md3-side-count">7 个</span>
-                </h3>
-                <ul class="fly-panel-main md3-side-list">
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com" target="_blank">GitHub · 代码托管与开源协作</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.mozilla.org/zh-CN/" target="_blank">MDN Web Docs · Web 开发权威文档</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://www.icourse163.org/" target="_blank">中国大学 MOOC · 优质课程资源</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://leetcode.cn/" target="_blank">力扣 LeetCode · 算法刷题与竞赛</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://dasai.lanqiao.cn/" target="_blank">蓝桥杯大赛 · 竞赛信息与报名</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.aliyun.com/" target="_blank">阿里云开发者社区 · 技术文章与实战</a><span class="md3-side-meta">&#8599;</span></li>
-                    <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com/aeon20071/SW-Blog" target="_blank">SW-Blog 开源仓库 · 协会博客源码</a><span class="md3-side-meta">&#8599;</span></li>
-                </ul>
-            </div>
+                    <a th:if="${pageResult.currPage<pageResult.totalPage}" class="md3-pager-item"
+                       th:href="@{/index(period=${period},page=${pageResult.currPage+1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                       aria-label="下一页">&gt;</a>
+                    <span th:if="${pageResult.currPage==pageResult.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">&gt;</span>
 
+                    <a th:if="${pageResult.currPage<pageResult.totalPage}" class="md3-pager-item"
+                       th:href="@{/index(period=${period},page=${pageResult.totalPage},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
+                       aria-label="尾页">»</a>
+                    <span th:if="${pageResult.currPage==pageResult.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">»</span>
+                </nav>
+            </th:block>
+        </section>
+
+        <!-- 侧栏 -->
+        <div class="md3-side">
+            <aside th:replace="header::side-announce"></aside>
+            <aside th:replace="header::side-hot"></aside>
+            <aside th:replace="header::side-resources"></aside>
         </div>
     </div>
-</div>
+</main>
 
-<div class="fly-footer">
-    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
-    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
-    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
-</div>
-
-<script th:src="@{/layui/layui.js}"></script>
-<script type="text/javascript">
-    layui.use(['layer', 'element', 'jquery'], function () {
-        var layer = layui.layer, $ = layui.$, element = layui.element;
-        var device = layui.device();
-        //阻止IE7以下访问
-        if (device.ie && device.ie < 8) {
-            layer.alert('如果您必须使用 IE 浏览器访问博客，那么请使用 IE8+');
-        }
-        //搜索
-        $('.fly-search').on('click', function () {
-            layer.open({
-                type: 1
-                , title: false
-                , closeBtn: false
-                , shade: [0.32, 'var(--md-scrim)']
-                , shadeClose: true
-                , maxWidth: 10000
-                , skin: 'fly-layer-search'
-                , content: ['<form action="/search">'
-                    , '<input autocomplete="off" placeholder="开始键入..." type="text" name="keyword">'
-                    , '</form>'].join('')
-                , success: function (layero) {
-                    var input = layero.find('input');
-                    input.focus();
-                    layero.find('form').submit(function () {
-                        var val = input.val();
-                        if (val.replace(/\s/g, '') === '') {
-                            return false;
-                        }
-                        input.val(input.val());
-                    });
-                }
-            })
-        });
-    });
-</script>
+<div th:replace="header::footer-fragment"></div>
 </body>
 </html>

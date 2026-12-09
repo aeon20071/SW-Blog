@@ -14,7 +14,7 @@
                     <p>公告按列表顺序展示在首页右栏，建议填写站内帖子地址</p>
                 </div>
                 <div class="admin-head-actions">
-                    <a class="admin-btn is-outline" th:href="@{/index}" target="_blank">查看首页效果</a>
+                    <a class="md3-btn is-outlined" th:href="@{/index}" target="_blank" rel="noopener">查看首页效果</a>
                 </div>
             </div>
 
@@ -22,26 +22,28 @@
                 <section class="admin-card">
                     <h2>现有公告</h2>
                     <p class="admin-card-sub" th:text="|共 ${#lists.size(allTitle)} 条|">共 0 条</p>
-                    <table class="admin-table">
-                        <thead><tr><th>#</th><th>公告内容</th><th>链接</th><th>操作</th></tr></thead>
-                        <tbody>
-                        <tr th:each="title : ${allTitle}">
-                            <td th:text="${title.getTid()}">1</td>
-                            <td class="admin-cell-title" th:text="${title.getTitle()}">公告标题</td>
-                            <td class="admin-cell-title admin-hint" th:text="${title.getTurl()}">/detail/1</td>
-                            <td>
-                                <form method="post" th:action="@{'/admin/delTile/'+${title.getTid()}}"
-                                      onsubmit="return confirm('确定删除这条公告吗？')" style="display:inline">
-                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <button class="admin-btn is-danger is-small" type="submit">删除</button>
-                                </form>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(allTitle)}">
-                            <td colspan="4" class="admin-empty">还没有公告，右侧可以快速发布一条</td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="md3-table-wrap">
+                        <table class="md3-table is-compact">
+                            <thead><tr><th>#</th><th>公告内容</th><th>链接</th><th>操作</th></tr></thead>
+                            <tbody>
+                            <tr th:each="title : ${allTitle}">
+                                <td th:text="${title.getTid()}">1</td>
+                                <td class="md3-cell-title" th:text="${title.getTitle()}">公告标题</td>
+                                <td class="md3-cell-title admin-hint" th:text="${title.getTurl()}">/detail/1</td>
+                                <td>
+                                    <form method="post" th:action="@{'/admin/delTile/'+${title.getTid()}}"
+                                          data-md3-confirm="确定删除这条公告吗？">
+                                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                        <button class="md3-btn is-danger-tonal is-small" type="submit">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(allTitle)}">
+                                <td colspan="4" class="admin-empty">还没有公告，右侧可以快速发布一条</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <section class="admin-card">
@@ -49,18 +51,22 @@
                     <p class="admin-card-sub">提交后立即出现在前台</p>
                     <form method="post" th:action="@{/admin/addTitle}">
                         <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                        <div class="admin-field" style="margin-bottom:14px">
-                            <label for="title">公告内容</label>
-                            <input type="text" id="title" name="title" placeholder="例如：春季招新宣讲会通知" required>
+                        <div class="md3-stack">
+                            <div class="md3-field">
+                                <label for="title">公告内容</label>
+                                <input type="text" id="title" name="title" placeholder="例如：春季招新宣讲会通知" required>
+                            </div>
+                            <div class="md3-field">
+                                <label for="turl">公告链接</label>
+                                <input type="text" id="turl" name="turl" placeholder="/detail/1">
+                                <span class="md3-field-hint">站内帖子填 /detail/文章ID，也可填完整 https:// 链接</span>
+                            </div>
                         </div>
-                        <div class="admin-field" style="margin-bottom:18px">
-                            <label for="turl">公告链接</label>
-                            <input type="text" id="turl" name="turl" placeholder="/detail/1">
-                            <span class="admin-hint">站内帖子填 /detail/文章ID，也可填完整 https:// 链接</span>
+                        <div class="md3-form-actions is-end">
+                            <button class="md3-btn" type="submit">发布公告</button>
                         </div>
-                        <button class="admin-btn" type="submit">发布公告</button>
                     </form>
-                    <div class="admin-detail-list" style="margin-top:24px">
+                    <div class="admin-detail-list">
                         <div><span>展示位置</span><span>首页 / 详情页右栏</span></div>
                         <div><span>最多显示</span><span>6 条</span></div>
                         <div><span>样式</span><span>M3 侧栏卡片</span></div>

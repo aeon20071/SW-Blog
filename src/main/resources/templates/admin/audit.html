@@ -15,22 +15,24 @@
                 </div>
             </div>
             <section class="admin-card">
-                <table class="admin-table is-compact">
-                    <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th><th>来源 IP</th></tr></thead>
-                    <tbody>
-                    <tr th:each="log : ${logs}">
-                        <td th:text="${#dates.format(log.getCreateTime(), 'yyyy-MM-dd HH:mm')}">2026-12-08 10:00</td>
-                        <td th:text="${log.getOperatorName()}">系统</td>
-                        <td><span class="admin-badge is-accent" th:text="${log.getAction()}">role_change</span></td>
-                        <td th:text="|${log.getTargetType()} #${log.getTargetId()}|">user #0</td>
-                        <td th:text="${log.getDetail()}">—</td>
-                        <td th:text="${log.getIp()}">127.0.0.1</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(logs)}">
-                        <td colspan="6" class="admin-empty">暂无审计记录，执行 SW-SQL-upgrade-v5.sql 后开始记录</td>
-                    </tr>
-                    </tbody>
-                </table>
+                <div class="md3-table-wrap">
+                    <table class="md3-table is-compact">
+                        <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th><th>来源 IP</th></tr></thead>
+                        <tbody>
+                        <tr th:each="log : ${logs}">
+                            <td th:text="${#dates.format(log.getCreateTime(), 'yyyy-MM-dd HH:mm')}">2026-12-08 10:00</td>
+                            <td th:text="${log.getOperatorName()}">系统</td>
+                            <td><span class="md3-badge is-primary" th:text="${log.getAction()}">role_change</span></td>
+                            <td th:text="|${log.getTargetType()} #${log.getTargetId()}|">user #0</td>
+                            <td th:text="${log.getDetail()}">—</td>
+                            <td th:text="${log.getIp()}">127.0.0.1</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(logs)}">
+                            <td colspan="6" class="admin-empty">暂无审计记录，执行 SW-SQL-upgrade-v5.sql 后开始记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>

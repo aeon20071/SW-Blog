@@ -15,11 +15,11 @@
                 </div>
                 <div class="admin-head-actions">
                     <form method="get" th:action="@{/admin/toUserSearch}" class="admin-form-row">
-                        <div class="admin-field">
-                            <input type="text" name="value" placeholder="按昵称或邮箱搜索">
+                        <div class="md3-field">
+                            <input class="md3-input" type="text" name="value" placeholder="按昵称或邮箱搜索">
                         </div>
-                        <button class="admin-btn is-tonal" type="submit">搜索</button>
-                        <a class="admin-btn is-outline" th:href="@{/admin/toUserAdmin}">重置</a>
+                        <button class="md3-btn is-tonal" type="submit">搜索</button>
+                        <a class="md3-btn is-outlined" th:href="@{/admin/toUserAdmin}">重置</a>
                     </form>
                 </div>
             </div>
@@ -28,35 +28,40 @@
                 <section class="admin-card">
                     <h2>会员列表</h2>
                     <p class="admin-card-sub">点击昵称可查看右侧资料卡；只能操作等级低于自己的账号</p>
-                    <table class="admin-table is-compact">
-                        <thead><tr><th>会员</th><th>邮箱</th><th>角色</th><th>城市</th><th>注册时间</th><th>状态</th></tr></thead>
-                        <tbody>
-                        <tr th:each="user : ${allUser}">
-                            <td>
-                                <div style="display:flex; align-items:center; gap:10px">
-                                    <img th:src="@{${user.getHeadImgUrl()}}" alt=""
-                                         style="width:36px;height:36px;border-radius:50%;object-fit:cover">
-                                    <a th:href="@{'/admin/toUserAdmin/'+${user.getUserId()}}"
-                                       th:text="${user.getNickName()}" style="color:var(--md-primary)">会员</a>
-                                </div>
-                            </td>
-                            <td th:text="${user.getLoginName()}">mail@example.com</td>
-                            <td>
-                                <span class="admin-badge is-accent" th:text="${user.getRoleLabel()}">会员</span>
-                            </td>
-                            <td th:text="${user.getLocation()}">信院</td>
-                            <td th:text="${#dates.format(user.getCreateTime(), 'yyyy-MM-dd')}">2026-01-01</td>
-                            <td>
-                                <span class="admin-badge" th:if="${user.getUserStatus()==0}">正常</span>
-                                <span class="admin-badge is-error" th:if="${user.getUserStatus()==1}">禁言</span>
-                                <span class="admin-badge is-error" th:if="${user.getUserStatus()==2}">封禁</span>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(allUser)}">
-                            <td colspan="6" class="admin-empty">没有匹配的会员</td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="md3-table-wrap">
+                        <table class="md3-table is-compact">
+                            <thead>
+                            <tr><th>会员</th><th>邮箱</th><th>角色</th><th>城市</th><th>注册时间</th><th>状态</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="user : ${allUser}">
+                                <td>
+                                    <div class="md3-cell-actions">
+                                        <span class="md3-avatar is-small">
+                                            <img th:src="@{${user.getHeadImgUrl()}}" alt="">
+                                        </span>
+                                        <a th:href="@{'/admin/toUserAdmin/'+${user.getUserId()}}"
+                                           th:text="${user.getNickName()}">会员</a>
+                                    </div>
+                                </td>
+                                <td th:text="${user.getLoginName()}">mail@example.com</td>
+                                <td>
+                                    <span class="md3-badge is-primary" th:text="${user.getRoleLabel()}">会员</span>
+                                </td>
+                                <td th:text="${user.getLocation()}">信院</td>
+                                <td th:text="${#dates.format(user.getCreateTime(), 'yyyy-MM-dd')}">2026-01-01</td>
+                                <td>
+                                    <span class="md3-badge is-secondary" th:if="${user.getUserStatus()==0}">正常</span>
+                                    <span class="md3-badge is-tertiary" th:if="${user.getUserStatus()==1}">禁言</span>
+                                    <span class="md3-badge is-error" th:if="${user.getUserStatus()==2}">封禁</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(allUser)}">
+                                <td colspan="6" class="admin-empty">没有匹配的会员</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <section class="admin-card" th:if="${checkuser != null}">
@@ -81,52 +86,54 @@
                     </div>
 
                     <div th:if="${currentUser != null and currentUser.canManage(checkuser)}">
-                        <div class="admin-detail-list" th:if="${currentUser.hasPermission('role.assign') and !#lists.isEmpty(assignableRoles)}">
+                        <div class="admin-detail-list"
+                             th:if="${currentUser.hasPermission('role.assign') and !#lists.isEmpty(assignableRoles)}">
                             <div>
                                 <span>分配角色</span>
-                                <form method="post" th:action="@{'/admin/changeUserRole/'+${checkuser.getUserId()}}" style="display:flex;gap:8px;align-items:center">
+                                <form method="post" th:action="@{'/admin/changeUserRole/'+${checkuser.getUserId()}}"
+                                      class="md3-cell-actions">
                                     <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <select name="userRole" class="admin-field" style="padding:6px 10px">
+                                    <select name="userRole" class="md3-input">
                                         <option th:each="role : ${assignableRoles}"
                                                 th:value="${role.code}"
                                                 th:text="${role.label}"
                                                 th:selected="${role.code == checkuser.userRole}">会员</option>
                                     </select>
-                                    <button class="admin-btn is-tonal is-small" type="submit">保存角色</button>
+                                    <button class="md3-btn is-tonal is-small" type="submit">保存角色</button>
                                 </form>
                             </div>
                         </div>
                         <div class="admin-row-actions">
-                            <form method="post" th:action="@{'/admin/changeUserState/'+${checkuser.getUserId()}}" style="display:inline"
+                            <form method="post" th:action="@{'/admin/changeUserState/'+${checkuser.getUserId()}}"
                                   th:if="${checkuser.getUserStatus()==0 or checkuser.getUserStatus()==1}">
                                 <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                <button class="admin-btn is-tonal" type="submit"
+                                <button class="md3-btn is-tonal" type="submit"
                                         th:text="${checkuser.getUserStatus()==0 ? '禁言该会员' : '解除禁言'}">禁言</button>
                             </form>
-                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/2'}" style="display:inline"
+                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/2'}"
                                   th:if="${checkuser.getUserStatus()!=2}"
-                                  onsubmit="return confirm('封禁后该账号无法登录，确定继续吗？')">
+                                  data-md3-confirm="封禁后该账号无法登录，确定继续吗？">
                                 <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                <button class="admin-btn is-danger" type="submit">封禁账号</button>
+                                <button class="md3-btn is-danger" type="submit">封禁账号</button>
                             </form>
-                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/0'}" style="display:inline"
+                            <form method="post" th:action="@{'/admin/changeUserStatus/'+${checkuser.getUserId()}+'/0'}"
                                   th:if="${checkuser.getUserStatus()==2}">
                                 <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                <button class="admin-btn is-outline" type="submit">解除封禁</button>
+                                <button class="md3-btn is-outlined" type="submit">解除封禁</button>
                             </form>
-                            <form method="post" th:action="@{'/admin/deluser/'+${checkuser.getUserId()}}" style="display:inline"
-                                  onsubmit="return confirm('删除后该账号将无法登录，帖子与评论数据保留，确定继续吗？')">
+                            <form method="post" th:action="@{'/admin/deluser/'+${checkuser.getUserId()}}"
+                                  data-md3-confirm="删除后该账号将无法登录，帖子与评论数据保留，确定继续吗？">
                                 <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                <button class="admin-btn is-danger" type="submit">删除会员</button>
+                                <button class="md3-btn is-danger-tonal" type="submit">删除会员</button>
                             </form>
-                            <a class="admin-btn is-outline"
+                            <a class="md3-btn is-outlined"
                                th:href="@{'/userCenter/'+${checkuser.getUserId()}}">查看主页</a>
                         </div>
                     </div>
                     <div class="admin-row-actions" th:unless="${currentUser != null and currentUser.canManage(checkuser)}">
-                        <a class="admin-btn is-outline"
+                        <a class="md3-btn is-outlined"
                            th:href="@{'/userCenter/'+${checkuser.getUserId()}}">查看主页</a>
-                        <span class="admin-card-sub" style="align-self:center;margin:0">同级或更高等级账号不可操作</span>
+                        <span class="admin-hint">同级或更高等级账号不可操作</span>
                     </div>
                 </section>
                 <section class="admin-card" th:unless="${checkuser != null}">

@@ -23,18 +23,18 @@
             </a>
         </nav>
 
-        <main class="md3-user-card" style="min-width:0">
+        <main class="md3-user-card">
             <h2>基本设置</h2>
-            <div class="md3-user-tabs" id="md3SetTabs">
-                <button type="button" class="is-active" data-pane="pane-info">我的资料</button>
-                <button type="button" data-pane="pane-avatar">头像</button>
-                <button type="button" data-pane="pane-pass">密码</button>
-                <button type="button" data-pane="pane-notify">通知</button>
+            <div class="md3-tabs" id="md3SetTabs" role="tablist">
+                <button type="button" class="md3-tab is-active" data-pane="pane-info">我的资料</button>
+                <button type="button" class="md3-tab" data-pane="pane-avatar">头像</button>
+                <button type="button" class="md3-tab" data-pane="pane-pass">密码</button>
+                <button type="button" class="md3-tab" data-pane="pane-notify">通知</button>
             </div>
 
-            <section class="md3-user-pane is-active" id="pane-info">
+            <section class="md3-pane is-active md3-mt-24" id="pane-info">
                 <form method="post" id="updateInfoForm" onsubmit="return false;" action="##">
-                    <div class="md3-field-grid">
+                    <div class="md3-form-grid">
                         <div class="md3-field is-wide">
                             <label for="loginName">邮箱</label>
                             <input type="text" id="loginName" name="loginName" th:value="${swBlogUser.loginName}" disabled>
@@ -61,28 +61,28 @@
                             <textarea id="introduce" name="introduce" placeholder="随便写些什么刷下存在感" th:text="${swBlogUser.introduce}"></textarea>
                         </div>
                     </div>
-                    <div class="md3-form-actions-right">
-                        <button class="layui-btn" type="button" onclick="updateInfo()">确认修改</button>
+                    <div class="md3-form-actions is-end">
+                        <button class="md3-btn" type="button" onclick="updateInfo()">确认修改</button>
                     </div>
                 </form>
             </section>
 
-            <section class="md3-user-pane" id="pane-avatar">
+            <section class="md3-pane md3-mt-24" id="pane-avatar">
                 <div class="md3-avatar-row">
                     <img id="userHeadImg" th:src="@{${swBlogUser.headImgUrl}}" alt="当前头像">
                     <div style="flex:1 1 220px; min-width:0">
-                        <p class="md3-field-hint" style="margin-top:0">建议尺寸 168×168，支持 jpg / png / gif，最大 1M。</p>
-                        <button type="button" id="uploadHeadImg" class="layui-btn layui-btn-primary">上传新头像</button>
+                        <p class="md3-field-hint md3-mt-0">建议尺寸 168×168，支持 jpg / png / gif，最大 1M。</p>
+                        <button type="button" id="uploadHeadImg" class="md3-btn is-tonal">上传新头像</button>
                     </div>
                 </div>
-                <div class="md3-form-actions-right">
-                    <button class="layui-btn" type="button" onclick="updateHeadImg()">保存头像</button>
+                <div class="md3-form-actions is-end">
+                    <button class="md3-btn" type="button" onclick="updateHeadImg()">保存头像</button>
                 </div>
             </section>
 
-            <section class="md3-user-pane" id="pane-pass">
+            <section class="md3-pane md3-mt-24" id="pane-pass">
                 <form method="post" id="passwordForm" onsubmit="return false;" action="##">
-                    <div class="md3-field-grid">
+                    <div class="md3-form-grid">
                         <div class="md3-field is-wide">
                             <label for="originalPassword">当前密码</label>
                             <input type="password" id="originalPassword" name="originalPassword" required autocomplete="off">
@@ -97,15 +97,15 @@
                             <input type="password" id="confirmPassword" name="confirmPassword" required autocomplete="off">
                         </div>
                     </div>
-                    <p class="md3-field-hint">修改成功后需要重新登录；已签发的「记住我」令牌会同时失效。</p>
-                    <div class="md3-form-actions-right">
-                        <button class="layui-btn" type="button" onclick="updatePassword()">确认修改</button>
+                    <p class="md3-field-hint md3-mt-16">修改成功后需要重新登录；已签发的「记住我」令牌会同时失效。</p>
+                    <div class="md3-form-actions is-end">
+                        <button class="md3-btn" type="button" onclick="updatePassword()">确认修改</button>
                     </div>
                 </form>
             </section>
 
-            <section class="md3-user-pane" id="pane-notify">
-                <div class="md3-field is-wide">
+            <section class="md3-pane md3-mt-24" id="pane-notify">
+                <div class="md3-field">
                     <label for="emailNotify">邮件通知兜底</label>
                     <select id="emailNotify">
                         <option value="0" th:selected="${not swBlogUser.emailNotifyEnabled}">关闭（仅站内通知）</option>
@@ -113,31 +113,28 @@
                     </select>
                     <span class="md3-field-hint">需站长在站点配置中开启邮件功能并配置 SMTP 后生效。通知邮箱为你的登录邮箱。</span>
                 </div>
-                <div class="md3-form-actions-right" style="margin-top:16px">
-                    <button class="layui-btn" type="button" onclick="updateEmailNotify()">保存通知设置</button>
+                <div class="md3-form-actions is-end">
+                    <button class="md3-btn" type="button" onclick="updateEmailNotify()">保存通知设置</button>
                 </div>
             </section>
         </main>
     </div>
 </div>
 
-<div class="fly-footer">
-    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
-    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
-    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
-</div>
+<div th:replace="header::footer-fragment"></div>
 
 <script th:src="@{/layui/layui.js}"></script>
 <script th:src="@{/js/public.js}"></script>
 <script th:src="@{/js/ajaxupload/ajaxupload.js}"></script>
 <script type="text/javascript">
+    /* M3 tabs：原生切换 */
     (function () {
-        var tabs = document.querySelectorAll('#md3SetTabs button');
+        var tabs = document.querySelectorAll('#md3SetTabs [data-pane]');
         Array.prototype.forEach.call(tabs, function (btn) {
             btn.addEventListener('click', function () {
                 Array.prototype.forEach.call(tabs, function (b) { b.classList.remove('is-active'); });
                 btn.classList.add('is-active');
-                Array.prototype.forEach.call(document.querySelectorAll('.md3-user-pane'), function (p) {
+                Array.prototype.forEach.call(document.querySelectorAll('.md3-pane'), function (p) {
                     p.classList.toggle('is-active', p.id === btn.getAttribute('data-pane'));
                 });
             });
@@ -145,8 +142,8 @@
     })();
 </script>
 <script type="text/javascript">
-    layui.use(['layer', 'jquery', 'form'], function () {
-        var layer = layui.layer, $ = layui.$, form = layui.form;
+    layui.use(['jquery'], function () {
+        var $ = layui.$;
 
         /* 头像上传 */
         new AjaxUpload('#uploadHeadImg', {
@@ -156,17 +153,17 @@
             responseType: "json",
             onSubmit: function (file, extension) {
                 if (!(extension && /^(jpg|jpeg|png|gif)$/.test(extension.toLowerCase()))) {
-                    layer.alert('只支持 jpg、png、gif 格式的文件！', {icon: 2});
+                    MD3.alert('只支持 jpg、png、gif 格式的文件', {title: '上传失败', icon: 'error'});
                     return false;
                 }
             },
             onComplete: function (file, r) {
                 if (r != null && r.resultCode == 200) {
                     $("#userHeadImg").attr("src", r.data);
-                    layer.msg('头像已上传，记得点保存');
+                    MD3.toast('头像已上传，记得点保存');
                     return false;
                 } else {
-                    layer.alert('上传失败', {icon: 2});
+                    MD3.alert('上传失败，请稍后重试', {title: '上传失败', icon: 'error'});
                 }
             }
         });
@@ -174,42 +171,42 @@
         window.updateInfo = function () {
             var nickName = $("#nickName").val();
             if (!validUserName(nickName)) {
-                layer.alert('请输入正确的昵称!', {title: '提醒', icon: 2});
+                MD3.alert('昵称需为 2-8 位中英文或数字', {title: '提醒', icon: 'error'});
                 return false;
             }
             var location = $("#location").val();
             if (isNull(location)) {
-                layer.alert('请输入所在城市!', {title: '提醒', icon: 2});
+                MD3.alert('请输入所在城市', {title: '提醒', icon: 'error'});
                 return false;
             }
             var introduce = $("#introduce").val();
             if (isNull(introduce)) {
-                layer.alert('请输入个性签名!', {title: '提醒', icon: 2});
+                MD3.alert('请输入个性签名', {title: '提醒', icon: 'error'});
                 return false;
             }
             $.ajax({
                 type: 'POST', url: '/updateUserInfo', data: $("#updateInfoForm").serialize(),
                 success: function (result) {
-                    if (result.resultCode == 200) { layer.alert('修改成功!', {title: '信息', icon: 1}); }
-                    else { layer.msg(result.message); }
+                    if (result.resultCode == 200) { MD3.alert('资料已更新', {title: '修改成功', icon: 'success'}); }
+                    else { MD3.toast(result.message); }
                 },
-                error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
             });
         };
 
         window.updateHeadImg = function () {
             var userHeadImg = $('#userHeadImg')[0].src;
             if (isNull(userHeadImg)) {
-                layer.alert('头像不能为空!', {title: '提醒', icon: 2});
+                MD3.alert('头像不能为空', {title: '提醒', icon: 'error'});
                 return false;
             }
             $.ajax({
                 type: 'POST', url: '/updateHeadImg', data: {userHeadImg: userHeadImg},
                 success: function (result) {
-                    if (result.resultCode == 200) { layer.alert('保存成功!', {title: '信息', icon: 1}); }
-                    else { layer.msg(result.message); }
+                    if (result.resultCode == 200) { MD3.alert('头像已保存', {title: '保存成功', icon: 'success'}); }
+                    else { MD3.toast(result.message); }
                 },
-                error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
             });
         };
 
@@ -218,10 +215,10 @@
                 type: 'POST', url: '/updateEmailNotify',
                 data: {emailNotify: $('#emailNotify').val()},
                 success: function (result) {
-                    if (result.resultCode == 200) { layer.msg('通知设置已保存'); }
-                    else { layer.msg(result.message); }
+                    if (result.resultCode == 200) { MD3.toast('通知设置已保存'); }
+                    else { MD3.toast(result.message); }
                 },
-                error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
             });
         };
 
@@ -230,23 +227,22 @@
             var newPassword = $("#newPassword").val();
             var confirmPassword = $("#confirmPassword").val();
             if (!validPassword(originalPassword) || !validPassword(newPassword)) {
-                layer.alert('请输入正确的密码格式（6-20 位字母或数字）!', {title: '提醒', icon: 2});
+                MD3.alert('密码需为 6 到 20 位字母或数字', {title: '提醒', icon: 'error'});
                 return false;
             }
             if (newPassword !== confirmPassword) {
-                layer.alert('两次输入的新密码不一致!', {title: '提醒', icon: 2});
+                MD3.alert('两次输入的新密码不一致', {title: '提醒', icon: 'error'});
                 return false;
             }
             $.ajax({
                 type: 'POST', url: '/updatePassword', data: $("#passwordForm").serialize(),
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        layer.alert('修改成功，请重新登录!', {title: '信息', icon: 1}, function () {
-                            window.location.href = '/login';
-                        });
-                    } else { layer.msg(result.message); }
+                        MD3.alert('密码修改成功，请重新登录。', {title: '修改成功', icon: 'success', okText: '去登录'})
+                            .then(function () { window.location.href = '/login'; });
+                    } else { MD3.toast(result.message); }
                 },
-                error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
             });
         };
     });

@@ -23,150 +23,212 @@
             <section class="admin-card">
                 <h2>今日概览</h2>
                 <div class="admin-stats">
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.todayTotal}">0</div><div class="admin-stat-label">今日审核</div></div>
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.todayPass}">0</div><div class="admin-stat-label">自动通过</div></div>
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.todayPending}">0</div><div class="admin-stat-label">转人工</div></div>
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.todayReject}">0</div><div class="admin-stat-label">自动拒绝</div></div>
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.postPending}">0</div><div class="admin-stat-label">待审文章</div></div>
-                    <div class="admin-stat"><div class="admin-stat-num" th:text="${modStats.commentPending}">0</div><div class="admin-stat-label">待审评论</div></div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-num" th:text="${modStats.todayTotal}">0</div>
+                        <div class="admin-stat-label">今日审核</div>
+                    </div>
+                    <div class="admin-stat is-accent">
+                        <div class="admin-stat-num" th:text="${modStats.todayPass}">0</div>
+                        <div class="admin-stat-label">自动通过</div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-num" th:text="${modStats.todayPending}">0</div>
+                        <div class="admin-stat-label">转人工</div>
+                    </div>
+                    <div class="admin-stat is-error">
+                        <div class="admin-stat-num" th:text="${modStats.todayReject}">0</div>
+                        <div class="admin-stat-label">自动拒绝</div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-num" th:text="${modStats.postPending}">0</div>
+                        <div class="admin-stat-label">待审文章</div>
+                    </div>
+                    <div class="admin-stat">
+                        <div class="admin-stat-num" th:text="${modStats.commentPending}">0</div>
+                        <div class="admin-stat-label">待审评论</div>
+                    </div>
                 </div>
             </section>
 
             <section class="admin-card">
                 <h2>审核规则</h2>
+                <p class="admin-card-sub">修改后点击底部「保存规则」生效，可随后批量重审积压内容。</p>
                 <form th:action="@{/admin/saveModerationConfig}" method="post">
                     <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                    <table class="admin-table is-compact">
-                        <thead><tr><th>配置项</th><th>键</th><th>值</th><th>说明</th></tr></thead>
-                        <tbody>
-                        <tr>
-                            <td>自动审核总开关</td><td><code>auto_mod_enabled</code></td>
-                            <td><select name="auto_mod_enabled" class="admin-input">
-                                <option value="1" th:selected="${modConfigs['auto_mod_enabled'] == '1'}">开启</option>
-                                <option value="0" th:selected="${modConfigs['auto_mod_enabled'] != '1'}">关闭</option>
-                            </select></td>
-                            <td>关闭后完全回退到原有角色免审策略</td>
-                        </tr>
-                        <tr>
-                            <td>文章审核</td><td><code>auto_mod_post_enabled</code></td>
-                            <td><select name="auto_mod_post_enabled" class="admin-input">
-                                <option value="1" th:selected="${modConfigs['auto_mod_post_enabled'] == '1'}">开启</option>
-                                <option value="0" th:selected="${modConfigs['auto_mod_post_enabled'] != '1'}">关闭</option>
-                            </select></td>
-                            <td>草稿与定时发布不受自动审核影响</td>
-                        </tr>
-                        <tr>
-                            <td>评论审核</td><td><code>auto_mod_comment_enabled</code></td>
-                            <td><select name="auto_mod_comment_enabled" class="admin-input">
-                                <option value="1" th:selected="${modConfigs['auto_mod_comment_enabled'] == '1'}">开启</option>
-                                <option value="0" th:selected="${modConfigs['auto_mod_comment_enabled'] != '1'}">关闭</option>
-                            </select></td>
-                            <td>垃圾评论静默丢弃；原「先审后发」开关仍可叠加</td>
-                        </tr>
-                        <tr>
-                            <td>硬拒绝词</td><td><code>auto_mod_block_words</code></td>
-                            <td><input type="text" name="auto_mod_block_words" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_block_words']}"></td>
-                            <td>命中即拒绝，英文逗号分隔；可信角色也不豁免</td>
-                        </tr>
-                        <tr>
-                            <td>拒绝阈值</td><td><code>auto_mod_reject_score</code></td>
-                            <td><input type="number" name="auto_mod_reject_score" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_reject_score']}"></td>
-                            <td>风险分 ≥ 该值自动拒绝，建议 80</td>
-                        </tr>
-                        <tr>
-                            <td>转人工阈值</td><td><code>auto_mod_pending_score</code></td>
-                            <td><input type="number" name="auto_mod_pending_score" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_pending_score']}"></td>
-                            <td>风险分 ≥ 该值转人工，建议 40</td>
-                        </tr>
-                        <tr>
-                            <td>文章最短字数</td><td><code>auto_mod_min_post_length</code></td>
-                            <td><input type="number" name="auto_mod_min_post_length" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_min_post_length']}"></td>
-                            <td>少于该字数 +25 分</td>
-                        </tr>
-                        <tr>
-                            <td>评论最短字数</td><td><code>auto_mod_min_comment_length</code></td>
-                            <td><input type="number" name="auto_mod_min_comment_length" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_min_comment_length']}"></td>
-                            <td>少于该字数 +10 分</td>
-                        </tr>
-                        <tr>
-                            <td>最大外链数</td><td><code>auto_mod_max_links</code></td>
-                            <td><input type="number" name="auto_mod_max_links" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_max_links']}"></td>
-                            <td>超出后每多一条 +10 分，最多 +30</td>
-                        </tr>
-                        <tr>
-                            <td>信任角色</td><td><code>auto_mod_trust_role</code></td>
-                            <td><input type="number" name="auto_mod_trust_role" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_trust_role']}"></td>
-                            <td>0会员 1作者 2编辑 3管理员 4站长；达到者抵扣 20 分且低风险直通</td>
-                        </tr>
-                        <tr>
-                            <td>信任积分</td><td><code>auto_mod_trust_points</code></td>
-                            <td><input type="number" name="auto_mod_trust_points" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_trust_points']}"></td>
-                            <td>低于该积分 +6 分</td>
-                        </tr>
-                        <tr>
-                            <td>信任注册天数</td><td><code>auto_mod_trust_days</code></td>
-                            <td><input type="number" name="auto_mod_trust_days" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_trust_days']}"></td>
-                            <td>未满该天数 +8 分</td>
-                        </tr>
-                        <tr>
-                            <td>历史被拒次数</td><td><code>auto_mod_reject_history</code></td>
-                            <td><input type="number" name="auto_mod_reject_history" class="admin-input"
-                                       th:value="${modConfigs['auto_mod_reject_history']}"></td>
-                            <td>达到该次数 +25 分</td>
-                        </tr>
-                        </tbody>
-                    </table>
-                    <button type="submit" class="admin-btn is-tonal">保存规则</button>
+                    <div class="md3-table-wrap">
+                        <table class="md3-table is-compact">
+                            <thead><tr><th>配置项</th><th>键</th><th>值</th><th>说明</th></tr></thead>
+                            <tbody>
+                            <tr>
+                                <td>自动审核总开关</td>
+                                <td><code>auto_mod_enabled</code></td>
+                                <td>
+                                    <select name="auto_mod_enabled" class="md3-input">
+                                        <option value="1" th:selected="${modConfigs['auto_mod_enabled'] == '1'}">开启</option>
+                                        <option value="0" th:selected="${modConfigs['auto_mod_enabled'] != '1'}">关闭</option>
+                                    </select>
+                                </td>
+                                <td>关闭后完全回退到原有角色免审策略</td>
+                            </tr>
+                            <tr>
+                                <td>文章审核</td>
+                                <td><code>auto_mod_post_enabled</code></td>
+                                <td>
+                                    <select name="auto_mod_post_enabled" class="md3-input">
+                                        <option value="1" th:selected="${modConfigs['auto_mod_post_enabled'] == '1'}">开启</option>
+                                        <option value="0" th:selected="${modConfigs['auto_mod_post_enabled'] != '1'}">关闭</option>
+                                    </select>
+                                </td>
+                                <td>草稿与定时发布不受自动审核影响</td>
+                            </tr>
+                            <tr>
+                                <td>评论审核</td>
+                                <td><code>auto_mod_comment_enabled</code></td>
+                                <td>
+                                    <select name="auto_mod_comment_enabled" class="md3-input">
+                                        <option value="1" th:selected="${modConfigs['auto_mod_comment_enabled'] == '1'}">开启</option>
+                                        <option value="0" th:selected="${modConfigs['auto_mod_comment_enabled'] != '1'}">关闭</option>
+                                    </select>
+                                </td>
+                                <td>垃圾评论静默丢弃；原「先审后发」开关仍可叠加</td>
+                            </tr>
+                            <tr>
+                                <td>硬拒绝词</td>
+                                <td><code>auto_mod_block_words</code></td>
+                                <td><input type="text" name="auto_mod_block_words" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_block_words']}"></td>
+                                <td>命中即拒绝，英文逗号分隔；可信角色也不豁免</td>
+                            </tr>
+                            <tr>
+                                <td>拒绝阈值</td>
+                                <td><code>auto_mod_reject_score</code></td>
+                                <td><input type="number" name="auto_mod_reject_score" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_reject_score']}"></td>
+                                <td>风险分 ≥ 该值自动拒绝，建议 80</td>
+                            </tr>
+                            <tr>
+                                <td>转人工阈值</td>
+                                <td><code>auto_mod_pending_score</code></td>
+                                <td><input type="number" name="auto_mod_pending_score" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_pending_score']}"></td>
+                                <td>风险分 ≥ 该值转人工，建议 40</td>
+                            </tr>
+                            <tr>
+                                <td>文章最短字数</td>
+                                <td><code>auto_mod_min_post_length</code></td>
+                                <td><input type="number" name="auto_mod_min_post_length" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_min_post_length']}"></td>
+                                <td>少于该字数 +25 分</td>
+                            </tr>
+                            <tr>
+                                <td>评论最短字数</td>
+                                <td><code>auto_mod_min_comment_length</code></td>
+                                <td><input type="number" name="auto_mod_min_comment_length" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_min_comment_length']}"></td>
+                                <td>少于该字数 +10 分</td>
+                            </tr>
+                            <tr>
+                                <td>最大外链数</td>
+                                <td><code>auto_mod_max_links</code></td>
+                                <td><input type="number" name="auto_mod_max_links" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_max_links']}"></td>
+                                <td>超出后每多一条 +10 分，最多 +30</td>
+                            </tr>
+                            <tr>
+                                <td>信任角色</td>
+                                <td><code>auto_mod_trust_role</code></td>
+                                <td><input type="number" name="auto_mod_trust_role" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_trust_role']}"></td>
+                                <td>0会员 1作者 2编辑 3管理员 4站长；达到者抵扣 20 分且低风险直通</td>
+                            </tr>
+                            <tr>
+                                <td>信任积分</td>
+                                <td><code>auto_mod_trust_points</code></td>
+                                <td><input type="number" name="auto_mod_trust_points" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_trust_points']}"></td>
+                                <td>低于该积分 +6 分</td>
+                            </tr>
+                            <tr>
+                                <td>信任注册天数</td>
+                                <td><code>auto_mod_trust_days</code></td>
+                                <td><input type="number" name="auto_mod_trust_days" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_trust_days']}"></td>
+                                <td>未满该天数 +8 分</td>
+                            </tr>
+                            <tr>
+                                <td>历史被拒次数</td>
+                                <td><code>auto_mod_reject_history</code></td>
+                                <td><input type="number" name="auto_mod_reject_history" class="md3-input"
+                                           th:value="${modConfigs['auto_mod_reject_history']}"></td>
+                                <td>达到该次数 +25 分</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="admin-row-actions md3-mt-16">
+                        <button type="submit" class="md3-btn is-tonal">保存规则</button>
+                    </div>
                 </form>
             </section>
 
             <section class="admin-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-                    <h2>待审内容（最近 20 条）</h2>
-                    <form th:action="@{/admin/recheckPending}" method="post">
-                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                        <button type="submit" class="admin-btn is-tonal">按当前规则重审 50 条</button>
-                    </form>
+                <div class="admin-card-head">
+                    <div>
+                        <h2>待审内容（最近 20 条）</h2>
+                        <p>规则调整后可按当前规则重新打分。</p>
+                    </div>
+                    <div class="admin-head-actions">
+                        <form th:action="@{/admin/recheckPending}" method="post">
+                            <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                            <button type="submit" class="md3-btn is-tonal">按当前规则重审 50 条</button>
+                        </form>
+                    </div>
                 </div>
-                <table class="admin-table is-compact">
-                    <thead><tr><th>类型</th><th>ID</th><th>作者</th><th>摘要</th><th>时间</th></tr></thead>
-                    <tbody>
-                    <tr th:each="t : ${modPending}">
-                        <td th:text="${t.targetType == 'post'} ? '文章' : '评论'">文章</td>
-                        <td th:text="${t.targetId}">0</td>
-                        <td th:text="${t.authorId}">0</td>
-                        <td th:text="${t.title != null and t.title != '' ? t.title : t.content}">—</td>
-                        <td th:text="${#dates.format(t.createTime, 'yyyy-MM-dd HH:mm')}">—</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(modPending)}"><td colspan="5">暂无待审内容</td></tr>
-                    </tbody>
-                </table>
+                <div class="md3-table-wrap">
+                    <table class="md3-table is-compact">
+                        <thead><tr><th>类型</th><th>ID</th><th>作者</th><th>摘要</th><th>时间</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${modPending}">
+                            <td>
+                                <span class="md3-badge is-secondary" th:if="${t.targetType == 'post'}">文章</span>
+                                <span class="md3-badge is-tertiary" th:unless="${t.targetType == 'post'}">评论</span>
+                            </td>
+                            <td th:text="${t.targetId}">0</td>
+                            <td th:text="${t.authorId}">0</td>
+                            <td class="md3-cell-title" th:text="${t.title != null and t.title != '' ? t.title : t.content}">—</td>
+                            <td th:text="${#dates.format(t.createTime, 'yyyy-MM-dd HH:mm')}">—</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(modPending)}">
+                            <td colspan="5" class="admin-empty">暂无待审内容</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <section class="admin-card">
                 <h2>最近审核决策（50 条）</h2>
-                <table class="admin-table is-compact">
-                    <thead><tr><th>时间</th><th>类型</th><th>结论</th><th>风险分</th><th>原因</th></tr></thead>
-                    <tbody>
-                    <tr th:each="log : ${modLogs}">
-                        <td th:text="${#dates.format(log.createTime, 'MM-dd HH:mm:ss')}">—</td>
-                        <td th:text="${log.targetType == 'post'} ? '文章' : '评论'">文章</td>
-                        <td th:text="${log.decision == 0} ? '通过' : (${log.decision == 1} ? '待审' : '拒绝')">通过</td>
-                        <td th:text="${log.score}">0</td>
-                        <td th:text="${log.reasons}">—</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(modLogs)}"><td colspan="5">暂无审核记录</td></tr>
-                    </tbody>
-                </table>
+                <div class="md3-table-wrap">
+                    <table class="md3-table is-compact">
+                        <thead><tr><th>时间</th><th>类型</th><th>结论</th><th>风险分</th><th>原因</th></tr></thead>
+                        <tbody>
+                        <tr th:each="log : ${modLogs}">
+                            <td th:text="${#dates.format(log.createTime, 'MM-dd HH:mm:ss')}">—</td>
+                            <td th:text="${log.targetType == 'post'} ? '文章' : '评论'">文章</td>
+                            <td>
+                                <span class="md3-badge is-primary" th:if="${log.decision == 0}">通过</span>
+                                <span class="md3-badge is-tertiary" th:if="${log.decision == 1}">待审</span>
+                                <span class="md3-badge is-error" th:if="${log.decision != 0 and log.decision != 1}">拒绝</span>
+                            </td>
+                            <td th:text="${log.score}">0</td>
+                            <td th:text="${log.reasons}">—</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(modLogs)}">
+                            <td colspan="5" class="admin-empty">暂无审核记录</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>

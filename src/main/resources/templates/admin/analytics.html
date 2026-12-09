@@ -19,38 +19,38 @@
 
             <section class="admin-card">
                 <h2>核心指标</h2>
-                <div class="md3-stat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">今日 PV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.todayPv}">0</strong>
+                <div class="admin-metric-grid">
+                    <div class="admin-metric">
+                        <span>今日 PV</span>
+                        <strong th:text="${analytics.todayPv}">0</strong>
                     </div>
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">今日 UV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.todayUv}">0</strong>
+                    <div class="admin-metric">
+                        <span>今日 UV</span>
+                        <strong th:text="${analytics.todayUv}">0</strong>
                     </div>
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">近 7 天 PV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.weekPv}">0</strong>
+                    <div class="admin-metric">
+                        <span>近 7 天 PV</span>
+                        <strong th:text="${analytics.weekPv}">0</strong>
                     </div>
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">近 7 天 UV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.weekUv}">0</strong>
+                    <div class="admin-metric">
+                        <span>近 7 天 UV</span>
+                        <strong th:text="${analytics.weekUv}">0</strong>
                     </div>
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">累计 PV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.totalPv}">0</strong>
+                    <div class="admin-metric">
+                        <span>累计 PV</span>
+                        <strong th:text="${analytics.totalPv}">0</strong>
                     </div>
-                    <div class="md3-stat-box" style="padding:16px;border-radius:16px;background:var(--md-surface-container)">
-                        <span style="font-size:12px;color:var(--md-on-surface-variant)">累计 UV</span>
-                        <strong style="display:block;font-size:26px" th:text="${analytics.totalUv}">0</strong>
+                    <div class="admin-metric">
+                        <span>累计 UV</span>
+                        <strong th:text="${analytics.totalUv}">0</strong>
                     </div>
                 </div>
             </section>
 
-            <section class="admin-card" style="margin-top:18px">
+            <section class="admin-card">
                 <h2>近 7 天访问趋势</h2>
-                <div class="admin-table-wrap">
-                    <table class="admin-table is-compact">
+                <div class="md3-table-wrap">
+                    <table class="md3-table is-compact">
                         <thead><tr><th>日期</th><th>PV</th><th>UV</th></tr></thead>
                         <tbody>
                         <tr th:each="d : ${analytics.trend}">
@@ -58,39 +58,47 @@
                             <td th:text="${d.pv}">0</td>
                             <td th:text="${d.uv}">0</td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(analytics.trend)}"><td colspan="3" style="text-align:center;color:var(--md-on-surface-variant)">暂无浏览数据</td></tr>
+                        <tr th:if="${#lists.isEmpty(analytics.trend)}">
+                            <td colspan="3" class="admin-empty">暂无浏览数据</td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px">
+            <div class="admin-two-col">
                 <section class="admin-card">
                     <h2>来源分布</h2>
-                    <div class="admin-table-wrap">
-                        <table class="admin-table is-compact">
+                    <div class="md3-table-wrap">
+                        <table class="md3-table is-compact">
                             <thead><tr><th>来源</th><th>次数</th></tr></thead>
                             <tbody>
                             <tr th:each="s : ${analytics.sources}">
                                 <td th:text="${s.referer}">直接访问</td>
                                 <td th:text="${s.cnt}">0</td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(analytics.sources)}"><td colspan="2" style="text-align:center">暂无数据</td></tr>
+                            <tr th:if="${#lists.isEmpty(analytics.sources)}">
+                                <td colspan="2" class="admin-empty">暂无数据</td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
                 <section class="admin-card">
                     <h2>热门文章 TOP 10</h2>
-                    <div class="admin-table-wrap">
-                        <table class="admin-table is-compact">
+                    <div class="md3-table-wrap">
+                        <table class="md3-table is-compact">
                             <thead><tr><th>标题</th><th>浏览</th></tr></thead>
                             <tbody>
                             <tr th:each="p : ${analytics.hotPosts}">
-                                <td><a th:href="@{'/detail/'+${p.postId}}" th:text="${p.postTitle}" target="_blank">文章</a></td>
+                                <td class="md3-cell-title">
+                                    <a th:href="@{'/detail/'+${p.postId}}" th:text="${p.postTitle}" target="_blank">文章</a>
+                                </td>
                                 <td th:text="${p.views}">0</td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(analytics.hotPosts)}"><td colspan="2" style="text-align:center">暂无数据</td></tr>
+                            <tr th:if="${#lists.isEmpty(analytics.hotPosts)}">
+                                <td colspan="2" class="admin-empty">暂无数据</td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>

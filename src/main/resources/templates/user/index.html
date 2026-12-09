@@ -7,7 +7,6 @@
 
 <div class="md3-user-shell">
     <div class="md3-user-grid">
-        <!-- M3 侧边导航：替代 Layui 树导航，元素全部在文档流内 -->
         <nav class="md3-user-nav" aria-label="用户导航">
             <span class="md3-user-nav-title">我的空间</span>
             <a th:href="@{${'/userCenter/'+swBlogUser.userId}}">
@@ -24,36 +23,37 @@
             </a>
         </nav>
 
-        <main class="md3-user-card" style="min-width:0">
+        <main class="md3-user-card">
             <h2>用户中心</h2>
-            <div class="md3-user-tabs" id="md3CenterTabs">
-                <button type="button" class="is-active" data-pane="pane-posts"
+            <div class="md3-tabs" id="md3CenterTabs" role="tablist">
+                <button type="button" class="md3-tab is-active" data-pane="pane-posts"
                         th:text="|我发的帖（${swBlogPostCount}）|">我发的帖</button>
-                <button type="button" data-pane="pane-collects"
+                <button type="button" class="md3-tab" data-pane="pane-collects"
                         th:text="|我收藏的帖（${myCollectSWBlogPostCount}）|">我收藏的帖</button>
             </div>
 
-            <div class="md3-user-pane is-active" id="pane-posts">
+            <div class="md3-pane is-active md3-mt-16" id="pane-posts">
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(swBlogPostList)}">
                     <li th:each="swBlogPost : ${swBlogPostList}">
-                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank"
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank" rel="noopener"
                            th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
                         <span class="md3-user-item-meta"
                               th:text="${#dates.format(swBlogPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
                         <span class="md3-user-item-meta"
                               th:text="|${swBlogPost.postViews} 阅 / ${swBlogPost.postComments} 答|">0 阅 / 0 答</span>
-                        <a class="md3-mini-btn" th:href="@{${'/editPostPage/'+swBlogPost.postId}}">编辑</a>
-                        <button type="button" class="md3-mini-btn is-danger"
-                                th:attr="data-post-id=${swBlogPost.postId}" onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
+                        <a class="md3-btn is-text is-small" th:href="@{${'/editPostPage/'+swBlogPost.postId}}">编辑</a>
+                        <button type="button" class="md3-btn is-danger-text is-small"
+                                th:attr="data-post-id=${swBlogPost.postId}"
+                                onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
                     </li>
                 </ul>
                 <div class="md3-user-empty" th:if="${#lists.isEmpty(swBlogPostList)}">还没有发布过帖子，去写一篇吧</div>
             </div>
 
-            <div class="md3-user-pane" id="pane-collects">
+            <div class="md3-pane md3-mt-16" id="pane-collects">
                 <ul class="md3-user-list" th:if="${not #lists.isEmpty(collectRecords)}">
                     <li th:each="swBlogPost : ${collectRecords}">
-                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank"
+                        <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank" rel="noopener"
                            th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
                         <span class="md3-user-item-meta" th:text="|${swBlogPost.postCollects} 人收藏|">0 人收藏</span>
                     </li>
@@ -64,22 +64,18 @@
     </div>
 </div>
 
-<div class="fly-footer">
-    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
-    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
-    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
-</div>
+<div th:replace="header::footer-fragment"></div>
 
 <script th:src="@{/layui/layui.js}"></script>
 <script type="text/javascript">
-    /* M3 segmented tabs：原生切换，避免 Layui 旧 tab 结构与新栅格互相挤压 */
+    /* M3 tabs：原生切换 */
     (function () {
-        var tabs = document.querySelectorAll('#md3CenterTabs button');
+        var tabs = document.querySelectorAll('#md3CenterTabs [data-pane]');
         Array.prototype.forEach.call(tabs, function (btn) {
             btn.addEventListener('click', function () {
                 Array.prototype.forEach.call(tabs, function (b) { b.classList.remove('is-active'); });
                 btn.classList.add('is-active');
-                Array.prototype.forEach.call(document.querySelectorAll('.md3-user-pane'), function (p) {
+                Array.prototype.forEach.call(document.querySelectorAll('.md3-pane'), function (p) {
                     p.classList.toggle('is-active', p.id === btn.getAttribute('data-pane'));
                 });
             });
@@ -87,21 +83,27 @@
     })();
 </script>
 <script type="text/javascript">
-    layui.use(['layer', 'jquery'], function () {
-        var layer = layui.layer, $ = layui.$;
+    layui.use(['jquery'], function () {
+        var $ = layui.$;
         window.delPost = function (postId) {
-            layer.confirm('确定删除这篇文章吗？', {icon: 3, title: '提示'}, function (index) {
-                layer.close(index);
+            MD3.confirm('确定删除这篇文章吗？删除后无法恢复。', {
+                title: '删除文章',
+                danger: true,
+                okText: '删除'
+            }).then(function (ok) {
+                if (!ok) { return; }
                 $.ajax({
                     type: 'POST', url: '/delPost/' + postId,
                     success: function (result) {
-                        if (result.resultCode == 200) { window.location.reload(); }
-                        else { layer.msg(result.message); }
+                        if (result.resultCode == 200) {
+                            MD3.toast('删除成功，正在刷新…');
+                            window.setTimeout(function () { window.location.reload(); }, 500);
+                        } else { MD3.toast(result.message); }
                     },
-                    error: function () { layer.alert('操作失败!', {title: '提醒', icon: 2}); }
+                    error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
                 });
             });
-        }
+        };
     });
 </script>
 </body>

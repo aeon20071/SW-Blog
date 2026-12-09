@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<!-- v2.1.0 后台公共 head：与前台共用同一套 M3 主题引导 / 设计系统 / 交互 -->
+<!-- 后台公共 head：与前台共用同一套 M3 主题引导 / 设计系统 / 弹窗组件 -->
 <head th:fragment="head(title)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title}">SW-Blog 后台管理</title>
     <link rel="shortcut icon" th:href="@{/images/sw-blog-icon.png}">
     <script th:src="@{/js/material3-theme.js}"></script>
+    <script th:src="@{/js/material3-dialog.js}"></script>
     <link rel="stylesheet" th:href="@{/css/material3.css}">
     <link rel="stylesheet" th:href="@{/css/admin-m3.css}">
     <script th:src="@{/js/material3.js}" defer></script>

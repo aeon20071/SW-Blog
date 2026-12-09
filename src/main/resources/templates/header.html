@@ -5,7 +5,7 @@
     <title th:text="${title}">首页</title>
     <link rel="shortcut icon" th:href="@{/images/sw-blog-icon.png}">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <!-- v3.2.0 SEO：站点级 description/keywords，详情页可用 postSummaryForMeta 覆盖 -->
+    <!-- SEO：站点级 description/keywords，详情页可用 postSummaryForMeta 覆盖 -->
     <meta name="description" th:content="${postSummaryForMeta != null ? postSummaryForMeta : (site != null ? site['site_description'] : '')}">
     <meta name="keywords" th:content="${site != null ? site['site_keywords'] : ''}">
     <link rel="canonical" th:if="${canonicalUrl != null}" th:href="${canonicalUrl}">
@@ -21,24 +21,28 @@
     <meta name="twitter:title" th:content="${title}">
     <meta name="twitter:description" th:content="${postSummaryForMeta != null ? postSummaryForMeta : (site != null ? site['site_description'] : '')}">
     <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
-    <!-- v3.2.0 BlogPosting 结构化数据（详情页注入） -->
+    <!-- BlogPosting 结构化数据（详情页注入） -->
     <th:block th:if="${jsonLd != null}"><script type="application/ld+json" th:utext="${jsonLd}"></script></th:block>
-    <link rel="stylesheet" th:href="@{/layui/css/layui.css}">
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <!-- Material Design 3：同步主题引导（防闪烁） → 设计系统 → 交互 -->
+
+    <!-- Material Design 3：同步主题引导（防闪烁） → 弹窗组件 → 设计系统 → 交互 -->
     <script th:src="@{/js/material3-theme.js}"></script>
+    <script th:src="@{/js/material3-dialog.js}"></script>
     <link rel="stylesheet" th:href="@{/css/material3.css}">
+    <link rel="stylesheet" th:href="@{/css/material3-front.css}">
     <script th:src="@{/js/material3.js}" defer></script>
+    <script th:src="@{/js/material3-search.js}" defer></script>
     <script th:src="@{/js/material3-notice.js}" defer></script>
     <script th:src="@{/js/material3-community.js}" defer></script>
-
 </head>
 
-<div th:fragment="header-fragment" class="fly-header layui-bg-cyan">
-    <div class="layui-container">
-        <a class="fly-logo md3-logo" href="/" aria-label="SW-Blog 软件协会官方博客首页">
+<!-- ====================================================================
+     Top app bar
+     ==================================================================== -->
+<header th:fragment="header-fragment" class="md3-appbar">
+    <div class="md3-container md3-appbar-inner">
+        <a class="md3-logo" href="/" aria-label="SW-Blog 软件协会官方博客首页">
             <span class="md3-logo-mark" aria-hidden="true">
-                <svg viewBox="0 0 744 512" width="28" height="20" fill="none" aria-hidden="true">
+                <svg viewBox="0 0 744 512" fill="none">
                     <g fill="currentColor" fill-rule="evenodd" transform="translate(12,12)">
                         <path d="M193.00,0.00 L150.00,4.00 L118.00,21.00 L94.00,49.00 L82.00,84.00 L82.00,112.00 L179.00,279.00 L179.00,288.00 L173.00,295.00 L161.00,297.00 L155.00,292.00 L98.00,192.00 L0.00,192.00 L93.00,346.00 L120.00,367.00 L152.00,377.00 L192.00,374.00 L227.00,355.00 L250.00,326.00 L261.00,287.00 L260.00,265.00 L165.00,100.00 L165.00,87.00 L175.00,79.00 L184.00,79.00 L191.00,85.00 L249.00,185.00 L341.00,185.00 L257.00,38.00 L225.00,11.00 Z"/>
                         <path d="M262.00,207.00 L297.00,269.00 L302.00,276.00 L304.00,281.00 L309.00,288.00 L315.00,300.00 L357.00,371.00 L359.00,369.00 L381.00,325.00 L383.00,323.00 L393.00,302.00 L395.00,300.00 L400.00,290.00 L400.00,286.00 L356.00,209.00 L354.00,207.00 Z M718.00,197.00 L516.00,197.00 L515.00,198.00 L616.00,374.00 L717.00,200.00 L719.00,199.00 Z M380.00,197.00 L379.00,199.00 L551.00,487.00 L595.00,412.00 L596.00,406.00 L479.00,206.00 L472.00,197.00 Z"/>
@@ -50,72 +54,177 @@
                 <span class="md3-logo-sub">软件协会官方博客</span>
             </span>
         </a>
-        <ul class="layui-nav fly-nav layui-hide-xs">
-            <li class="layui-nav-item layui-this">
 
-            </li>
-            <li class="layui-nav-item">
+        <nav class="md3-appbar-nav md3-hide-mobile" aria-label="主导航">
+            <a class="md3-appbar-link" th:href="@{/index}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z"/></svg>
+                首页
+            </a>
+            <a class="md3-appbar-link" th:href="@{/tag}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.41 11.58 12.42 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.41l8.99 8.99a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.82ZM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8Z"/></svg>
+                标签
+            </a>
+            <a class="md3-appbar-link" th:href="@{/subscribe}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4.24-8 5-8-5V6l8 5 8-5v2.24Z"/></svg>
+                订阅
+            </a>
+        </nav>
 
-            </li>
-            <li class="layui-nav-item layui-this">
+        <div class="md3-appbar-actions">
+            <!-- 语言切换（Cookie 记住选择） -->
+            <div class="md3-menu-anchor md3-hide-mobile">
+                <button type="button" class="md3-icon-btn" data-md3-menu-toggle aria-label="切换语言">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a7.9 7.9 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95a15.6 15.6 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.08 16Zm2.95-8H5.08a8.03 8.03 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.03 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56A15.6 15.6 0 0 0 15.97 16h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.9 7.9 0 0 1 0 4h-3.38Z"/></svg>
+                </button>
+                <div class="md3-menu" role="menu">
+                    <a class="md3-menu-item" role="menuitem" href="?lang=zh_CN" th:text="#{nav.lang.zh}">中文</a>
+                    <a class="md3-menu-item" role="menuitem" href="?lang=en_US" th:text="#{nav.lang.en}">English</a>
+                </div>
+            </div>
 
-            </li>
-        </ul>
+            <!-- 外观设置入口由 material3.js 挂载 -->
+            <span data-md3-theme-slot></span>
 
-        <ul class="layui-nav fly-nav-user">
-
-            <!-- v3.8.0 i18n：语言切换，Cookie 记住选择 -->
-            <li class="layui-nav-item layui-hide-xs">
-                <a href="?lang=zh_CN" th:text="#{nav.lang.zh}">中文</a>
-            </li>
-            <li class="layui-nav-item layui-hide-xs">
-                <a href="?lang=en_US" th:text="#{nav.lang.en}">English</a>
-            </li>
-
-            <!-- 未登入的状态 -->
+            <!-- 未登录 -->
             <th:block th:if="${session.swBlogUser==null}">
-                <li class="layui-nav-item">
-                    <a class="iconfont icon-touxiang layui-hide-xs" href="user/login.html"></a>
-                </li>
-                <li class="layui-nav-item">
-                    <a th:href="@{/login}">登入</a>
-                </li>
-                <li class="layui-nav-item">
-                    <a th:href="@{/register}">注册</a>
-                </li>
+                <a class="md3-btn is-text" th:href="@{/login}">登入</a>
+                <a class="md3-btn is-tonal is-small" th:href="@{/register}">注册</a>
             </th:block>
 
-
-            <!-- 登入后的状态 -->
+            <!-- 已登录 -->
             <th:block th:unless="${session.swBlogUser==null}">
-                <li class="layui-nav-item">
-                    <a class="fly-nav-avatar" href="javascript:;">
-                        <cite class="layui-hide-xs" th:text="${session.swBlogUser.nickName}">软件协会会员</cite>
-                        <th:block th:if="${session.swBlogUser.gender=='男'}">
-                            <i class="iconfont icon-nan"></i>
-                        </th:block>
-                        <th:block th:if="${session.swBlogUser.gender=='女'}">
-                            <i class="iconfont icon-nv"></i>
-                        </th:block>
-                        <th:block th:if="${session.swBlogUser.gender=='未知'}">
-                            <i class="iconfont icon-biaoqing"></i>
-                        </th:block>
-                        <img th:src="@{${session.swBlogUser.headImgUrl}}">
-                        <span class="layui-nav-more"></span>
-                    </a>
-                    <dl class="layui-nav-child md3-menu">
-                        <dd><a th:href="@{/userSet}"><span class="md3-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.1 7.1 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94L14.4 2.81a.5.5 0 0 0-.5-.41h-3.8a.5.5 0 0 0-.5.41L9.24 5.35a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.7 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.38.3.61.22l2.39-.96c.5.4 1.04.72 1.62.94l.36 2.54c.04.24.25.41.5.41h3.8c.25 0 .46-.17.5-.41l.36-2.54c.58-.22 1.12-.54 1.62-.94l2.39.96c.23.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg></span>基本设置</a></dd>
-                        <dd><a th:href="@{/myCenter}"><span class="md3-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.2 7.2 0 0 1 12 19.2Z"/></svg></span>用户中心</a></dd>
-                        <!-- v3.0.0 分级：编辑及以上显示后台入口，直达控制台 -->
-                        <dd th:if="${session.swBlogUser.canEnterAdmin()}"><a th:href="@{/admin/toindex}"><span class="md3-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-5h8v13h-8V8Z"/></svg></span>后台管理</a></dd>
-                        <hr>
-                        <dd><a th:href="@{/logout}"><span class="md3-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5ZM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5Z"/></svg></span>退出</a></dd>
-                    </dl>
-                </li>
+                <!-- 站内通知：铃铛 + 红点，面板由 material3-notice.js 渲染 -->
+                <span class="md3-notice-nav-item" id="noticeNavItem"></span>
 
-                <!-- v2.8.0 站内通知：铃铛 + 红点，面板由 material3-notice.js 渲染 -->
-                <li class="md3-notice-nav-item" id="noticeNavItem" th:if="${session.swBlogUser != null}"></li>
+                <div class="md3-menu-anchor">
+                    <button type="button" class="md3-appbar-user" data-md3-menu-toggle aria-label="账户菜单">
+                        <span class="md3-hide-mobile" th:text="${session.swBlogUser.nickName}">软件协会会员</span>
+                        <span class="md3-gender" th:if="${session.swBlogUser.gender=='男'}" aria-label="男">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4a5.5 5.5 0 0 0-1.6 10.75V18H6v2h1.9v2h2v-2H12v-2H9.9v-3.25A5.5 5.5 0 0 0 9.5 4Zm0 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM16 4v2h2.6l-3.2 3.2 1.4 1.4L20 7.4V10h2V4h-6Z"/></svg>
+                        </span>
+                        <span class="md3-gender" th:if="${session.swBlogUser.gender=='女'}" aria-label="女">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 0 0-1.5 11.81V16H8.5v2h2V20h3v-2h2v-2h-2v-2.19A6 6 0 0 0 12 2Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+                        </span>
+                        <span class="md3-avatar">
+                            <img th:src="@{${session.swBlogUser.headImgUrl}}" alt="">
+                        </span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                    </button>
+                    <div class="md3-menu" role="menu">
+                        <a class="md3-menu-item" role="menuitem" th:href="@{/myCenter}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg>
+                            用户中心
+                        </a>
+                        <a class="md3-menu-item" role="menuitem" th:href="@{/userSet}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.1 7.1 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94L14.4 2.81a.5.5 0 0 0-.5-.41h-3.8a.5.5 0 0 0-.5.41L9.24 5.35a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.7 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.38.3.61.22l2.39-.96c.5.4 1.04.72 1.62.94l.36 2.54c.04.24.25.41.5.41h3.8c.25 0 .46-.17.5-.41l.36-2.54c.58-.22 1.12-.54 1.62-.94l2.39.96c.23.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+                            基本设置
+                        </a>
+                        <a class="md3-menu-item" role="menuitem" th:if="${session.swBlogUser.canEnterAdmin()}" th:href="@{/admin/toindex}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3ZM3 13h8v8H3v-8Zm10-5h8v13h-8V8Z"/></svg>
+                            后台管理
+                        </a>
+                        <hr class="md3-divider">
+                        <a class="md3-menu-item" role="menuitem" th:href="@{/logout}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5ZM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5Z"/></svg>
+                            退出登录
+                        </a>
+                    </div>
+                </div>
             </th:block>
-        </ul>
+        </div>
     </div>
-</div>
+</header>
+
+<!-- ====================================================================
+     页脚
+     ==================================================================== -->
+<footer th:fragment="footer-fragment" class="md3-footer">
+    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
+    <p><a th:href="@{/subscribe}">邮件订阅</a> · <a href="/rss.xml">RSS</a></p>
+    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
+</footer>
+
+<!-- ====================================================================
+     侧栏卡片（首页 / 详情页共用）
+     ==================================================================== -->
+<aside th:fragment="side-announce" class="md3-card md3-sidecard">
+    <div class="md3-sidecard-head">
+        <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg></span>
+        <span class="md3-sidecard-title">协会公告</span>
+        <span class="md3-side-count" th:text="|${#lists.size(allTitle)} 条|">6 条</span>
+    </div>
+    <ul class="md3-side-list">
+        <li th:each="title:${allTitle}" th:if="${titleStat.count<=6}">
+            <span class="md3-side-dot"></span>
+            <a class="md3-side-link" th:href="${title.getTurl()}" target="_blank" rel="noopener" th:text="${title.getTitle()}">协会公告</a>
+            <span class="md3-side-meta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg>
+            </span>
+        </li>
+    </ul>
+</aside>
+
+<aside th:fragment="side-hot" class="md3-card md3-sidecard">
+    <div class="md3-sidecard-head">
+        <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6Z"/></svg></span>
+        <span class="md3-sidecard-title">本周热议</span>
+        <span class="md3-side-count" th:text="|${#lists.size(hotTopicSWBlogPostList)} 篇|">6 篇</span>
+    </div>
+    <ul class="md3-side-list">
+        <th:block th:if="${#lists.isEmpty(hotTopicSWBlogPostList)}">
+            <li><span class="md3-side-dot"></span><span class="md3-side-link">暂无数据</span></li>
+        </th:block>
+        <th:block th:unless="${#lists.isEmpty(hotTopicSWBlogPostList)}">
+            <li th:each="swBlogEntity : ${hotTopicSWBlogPostList}">
+                <span class="md3-side-dot"></span>
+                <a class="md3-side-link" th:href="@{'/detail/'+${swBlogEntity.postId}}" th:text="${swBlogEntity.postTitle}">软件协会招新补录通知</a>
+                <span class="md3-side-meta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg>
+                    <span th:text="${swBlogEntity.postComments}">0</span>
+                </span>
+            </li>
+        </th:block>
+    </ul>
+</aside>
+
+<aside th:fragment="side-resources" class="md3-card md3-sidecard">
+    <div class="md3-sidecard-head">
+        <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg></span>
+        <span class="md3-sidecard-title">协会常用资源</span>
+        <span class="md3-side-count">7 个</span>
+    </div>
+    <ul class="md3-side-list">
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com" target="_blank" rel="noopener">GitHub · 代码托管与开源协作</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">MDN Web Docs · Web 开发权威文档</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://www.icourse163.org/" target="_blank" rel="noopener">中国大学 MOOC · 优质课程资源</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://leetcode.cn/" target="_blank" rel="noopener">力扣 LeetCode · 算法刷题与竞赛</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://dasai.lanqiao.cn/" target="_blank" rel="noopener">蓝桥杯大赛 · 竞赛信息与报名</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.aliyun.com/" target="_blank" rel="noopener">阿里云开发者社区 · 技术文章与实战</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com/aeon20071/SW-Blog" target="_blank" rel="noopener">SW-Blog 开源仓库 · 协会博客源码</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+    </ul>
+</aside>
+
+<!-- ====================================================================
+     分类条（首页 / 详情页共用）
+     ==================================================================== -->
+<nav th:fragment="category-bar" class="md3-catbar" aria-label="文章分类">
+    <div class="md3-catbar-list">
+        <a class="md3-chip" th:href="@{/index}" th:classappend="${null == categoryId} ? 'is-active' : ''">首页</a>
+        <th:block th:unless="${null == swBlogPostCategories}">
+            <a th:each="c : ${swBlogPostCategories}" class="md3-chip"
+               th:href="@{${'/index?categoryId='+c.categoryId}}"
+               th:classappend="${null != categoryId and categoryId == c.categoryId} ? 'is-active' : ''"
+               th:text="${c.categoryName}">分享</a>
+        </th:block>
+    </div>
+    <div class="md3-catbar-actions">
+        <button type="button" class="md3-icon-btn" id="openSearchDialog" aria-label="搜索" title="搜索">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+        </button>
+        <a class="md3-btn is-small md3-hide-mobile" th:href="@{/addPostPage}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+            发布文章
+        </a>
+    </div>
+</nav>
+</html>

@@ -11,7 +11,7 @@ This is a Java web blog for a university software association, adapted from an o
 | 层次 | 技术 |
 | --- | --- |
 | 后端 | Java 17 · Spring Boot 2.7.18 · MyBatis 2.3.2 |
-| 视图 | Thymeleaf 3.0 · Layui |
+| 视图 | Thymeleaf 3.0（`layui.js` 仅保留 jQuery / ajax 能力，视觉层已全部替换为自建 M3 组件） |
 | 数据库 | MySQL 8（utf8mb4） · HikariCP |
 | 构建 | Maven 3.6+ · 可执行 jar |
 | 前端 | 自建 Material Design 3 设计系统（CSS 变量 / tonal palette / state layer / motion） |
@@ -69,6 +69,7 @@ This is a Java web blog for a university software association, adapted from an o
 - Material Design 3 自建设计系统：设计令牌、形状尺度、层级、state layer 与动效。
 - 浅色 / 深色 / 跟随系统三态；5 套配色（经典紫、深海蓝、松石绿、玫瑰红、暖阳橙）按 M3 tonal palette 从种子色实时派生。
 - 主题偏好保存在浏览器 `localStorage`，首屏同步执行避免闪烁；动效兼容 `prefers-reduced-motion`。
+- **M3 弹窗与动效（v3.11.0）**：全站提示 / 确认 / 输入对话框由自建原生 `<dialog>` 组件提供（Snackbar、alert、confirm、prompt），替代 layui layer 与原生 `alert` / `confirm`；动效含列表交错入场、整页淡入、页面间容器变换、点赞 / 关注弹跳与数字跳动、tab 滑动指示条，时长与缓动全部取自 M3 motion token，`prefers-reduced-motion` 下复位。
 - **多端响应式（v3.3.0）**：覆盖 280px 折叠屏外屏、手机、折叠屏展开态、平板竖 / 横屏与 PC；分类栏在平板恢复单排横向滚动，窄屏顶栏 / 表单 / Hero 自动压缩，后台表格在小屏自动转为带列名的卡片，无横向溢出。
 
 ### 2.4 工程化 Engineering（v3.8.0）
@@ -123,7 +124,7 @@ MySQL 8  ──  sw_blog_db
 | `com.sw.blog.common` | 常量、返回枚举 |
 | `com.sw.blog.advice` | 全局异常处理（405 等方法不支持直接返回正确状态码） |
 | `resources/templates` | 前台、后台、错误页模板与公共片段 |
-| `resources/static` | CSS / JS / 字体 / 图片 / Layui |
+| `resources/static` | CSS / JS / 字体 / 图片；`layui.js` 仅保留 jQuery / ajax，不再引用 layui.css 视觉层 |
 | `resources/mapper` | MyBatis Mapper XML |
 
 ### 3.3 数据库设计 Database Design
@@ -207,9 +208,9 @@ MySQL 8  ──  sw_blog_db
 
 ## 4. 预览 Preview
 
-以下为 SW-Blog 前台、会员中心与后台管理界面预览：
+以下为 SW-Blog 前台、会员中心与后台管理界面预览（截图暂未嵌入本文档，每处界面均标注了访问路径与截取位置，本地运行后可自行截取）：
 
-The following previews cover the front-end, member center, and back-end console.
+The following previews cover the front-end, member center, and back-end console. Images are omitted for now; each entry lists the route and where to capture the corresponding screenshot locally.
 
 ### 4.1 前台门户 Front-end
 
@@ -219,7 +220,7 @@ The following previews cover the front-end, member center, and back-end console.
 
 The homepage consists of the top navigation, hero section, category tabs, post stream, and announcement / hot-topic sidebars.
 
-<img width="720" alt="首页浅色模式" src="docs/screenshots/home-light.png">
+> 截图位置：启动后访问首页 `/`（默认浅色模式）；画面包含顶部导航、Hero 区、分类标签、文章流与右侧公告 / 热议侧栏。
 
 #### 首页 · 深色模式 Home · Dark
 
@@ -227,7 +228,7 @@ The homepage consists of the top navigation, hero section, category tabs, post s
 
 The same page in dark theme; cards and colors are derived from the M3 dark color roles.
 
-<img width="720" alt="首页深色模式" src="docs/screenshots/home-dark.png">
+> 截图位置：仍在首页 `/`，通过顶栏外观面板切换到深色模式后截取；卡片与色彩按 M3 dark color roles 派生。
 
 #### 外观面板 Appearance Panel
 
@@ -235,7 +236,7 @@ The same page in dark theme; cards and colors are derived from the M3 dark color
 
 The appearance panel provides light / dark / system theme modes and five dynamic palettes.
 
-<img width="720" alt="外观面板" src="docs/screenshots/appearance-panel.png">
+> 截图位置：首页顶栏点击外观按钮，弹出底部外观面板；面板内为浅色 / 深色 / 跟随系统三种主题模式与 5 套动态配色。
 
 #### 站内通知 Notifications
 
@@ -243,7 +244,7 @@ The appearance panel provides light / dark / system theme modes and five dynamic
 
 The bell in the top bar shows an unread dot; the dropdown lists approval, post-reply and comment-reply notifications, links to the related post / comment, and supports marking all as read.
 
-<img width="720" alt="站内通知面板" src="docs/screenshots/notice-panel.png">
+> 截图位置：登录后点击顶栏铃铛，展开通知下拉面板；面板展示未读红点、通知来源、摘要与所属文章。
 
 #### 文章详情 Article Detail
 
@@ -251,7 +252,7 @@ The bell in the top bar shows an unread dot; the dropdown lists approval, post-r
 
 The detail page shows the post body, author and metadata, with a favorite / like / share action bar; comments support likes and threaded replies.
 
-<img width="720" alt="文章详情" src="docs/screenshots/detail.png">
+> 截图位置：打开任意已发布文章 `/detail/{postId}`；画面包含正文、作者行、收藏 / 点赞 / 分享互动条与楼中楼评论区。
 
 #### 登录 Login
 
@@ -259,7 +260,7 @@ The detail page shows the post body, author and metadata, with a favorite / like
 
 The login form includes email, password and a captcha, with an optional 30-day remember-me.
 
-<img width="720" alt="登录页" src="docs/screenshots/login.png">
+> 截图位置：访问 `/login`；表单包含邮箱、密码、图形验证码与 30 天记住我勾选框。
 
 #### 注册 Register
 
@@ -267,7 +268,7 @@ The login form includes email, password and a captcha, with an optional 30-day r
 
 The registration form collects email, nickname, password, confirm password and captcha.
 
-<img width="720" alt="注册页" src="docs/screenshots/register.png">
+> 截图位置：访问 `/register`；表单包含邮箱、昵称、密码、确认密码与验证码。
 
 ### 4.2 会员中心 Member Center
 
@@ -277,7 +278,7 @@ The registration form collects email, nickname, password, confirm password and c
 
 The profile page shows the avatar, profile chips, recent posts and latest comments.
 
-<img width="720" alt="用户主页" src="docs/screenshots/user-home.png">
+> 截图位置：进入任意会员主页 `/userCenter/{userId}`；页面展示头像、资料标签、近期发帖与最近评论。
 
 #### 用户中心 My Center
 
@@ -285,7 +286,7 @@ The profile page shows the avatar, profile chips, recent posts and latest commen
 
 The member center lists the member's posts and favorites, with edit and delete actions on their own posts.
 
-<img width="720" alt="用户中心" src="docs/screenshots/user-center.png">
+> 截图位置：登录后访问 `/myCenter`；「我发的帖 / 我收藏的帖」分页列表，可编辑与删除自己的帖子。
 
 #### 基本设置 Profile Settings
 
@@ -293,7 +294,7 @@ The member center lists the member's posts and favorites, with edit and delete a
 
 The settings page edits nickname, gender, city and bio, with tabs for avatar and password.
 
-<img width="720" alt="基本设置" src="docs/screenshots/user-setting.png">
+> 截图位置：访问 `/userSet`；资料、头像、密码三个页签，可修改昵称、性别、城市与个性签名。
 
 ### 4.3 后台管理 Back-end
 
@@ -303,7 +304,7 @@ The settings page edits nickname, gender, city and bio, with tabs for avatar and
 
 The console shows site statistics, quick actions, pending posts, a quick announcement box, and interaction overview.
 
-<img width="720" alt="后台控制台" src="docs/screenshots/admin-console.png">
+> 截图位置：编辑及以上角色登录后进入 `/admin/toindex`；页面含统计卡片、常用功能入口、待审文章、快速公告与互动概览。
 
 #### 文章审核 Post Review
 
@@ -311,7 +312,7 @@ The console shows site statistics, quick actions, pending posts, a quick announc
 
 The full post list supports filtering by category, author, metrics and status, with approve, reject and bulk-approve actions.
 
-<img width="720" alt="文章审核" src="docs/screenshots/admin-posts.png">
+> 截图位置：进入 `/admin/toBlogs`；全站文章列表，可按分类 / 作者 / 数据 / 状态筛选，执行通过、驳回与一键通过待审。
 
 #### 公告管理 Announcements
 
@@ -319,7 +320,7 @@ The full post list supports filtering by category, author, metrics and status, w
 
 The announcement manager lists home-page notices and publishes new ones with an internal post link or external URL.
 
-<img width="720" alt="公告管理" src="docs/screenshots/admin-announcement.png">
+> 截图位置：进入 `/admin/toBlogsSet`；首页公告列表与新公告发布表单（站内帖子地址或外部链接）。
 
 #### 会员管理 Members
 
@@ -327,7 +328,7 @@ The announcement manager lists home-page notices and publishes new ones with an 
 
 The member manager searches users, shows a profile card, and supports mute / unmute, delete and profile links.
 
-<img width="720" alt="会员管理" src="docs/screenshots/admin-members.png">
+> 截图位置：进入 `/admin/toUserAdmin`；会员搜索、资料卡，以及禁言 / 解禁、删除与主页跳转等操作。
 
 ## 5. 快速开始 Getting Started
 
@@ -368,7 +369,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | --- | --- |
 | `src/main/java/com/sw/blog` | Controller / Service / DAO / entity / util / interceptor / config / common |
 | `src/main/resources/templates` | 前台、后台与错误页 Thymeleaf 模板及公共片段 |
-| `src/main/resources/static` | CSS / JS / 字体 / 图片 / Layui 静态资源 |
+| `src/main/resources/static` | CSS / JS / 字体 / 图片；`layui.js` 仅保留 jQuery / ajax |
 | `src/main/resources/mapper` | MyBatis Mapper XML |
 | `SW-SQL.sql` | 全新安装：建库、建表与演示数据 |
 | `SW-SQL-upgrade-v3.sql` | 旧库到新表结构的迁移脚本（完整复制数据、旧库保留、可重复执行） |
@@ -381,7 +382,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `SW-SQL-upgrade-v10.sql` | P1 补齐升级：媒体库 / 邮件订阅 / Markdown 与 @提及字段 / 浏览来源索引 / 3 项配置（可重复执行） |
 | `db/migration/V1__baseline.sql` | Flyway 全新库基线：完整 schema 与演示数据（已有库由 baseline-version=10 跳过） |
 | `db/migration/V11__engineering.sql` | Flyway 工程化版本标记，新旧库均执行 |
-| `docs/screenshots` | README 项目预览截图 |
+| `docs/screenshots` | 历史归档预览截图（README 暂不引用；各图对应的页面位置见第 4 节，可自行运行截取） |
 
 ## 7. 版本历史 Changelog
 
@@ -679,6 +680,17 @@ The member manager searches users, shows a profile card, and supports mute / unm
   - **Shape**：统一 shape scale — 卡片 `xl(28px)`、媒体 `lg(16px)`、chip `full`。
   - **State / Motion**：目录 hover/focus 用 `state-hover`/`state-focus` token，过渡用 `emphasized easing + short duration`。
 - **验证**：全量 `mvn test` **183/183 通过**；CDP 实测计算样式 — 标题 `57px/700/64px/-0.25px`、正文 `16px/24px/0.5px`、卡片 `28px` 圆角且 `box-shadow:none`、Hero 与卡片 tonal 底色分离、0 JS 错误。
+
+### v3.11.0 · 前端 M3 全面重写：弹窗组件 / 样式分层 / 动效 / 启动脚本（2026-12-09）
+
+- **M3 弹窗组件**：新增 `static/js/material3-dialog.js`，`window.MD3` 基于原生 `<dialog>` 实现 Snackbar（toast）、alert、confirm、prompt 与自定义 dialog，Promise 返回；支持 `data-md3-confirm` 声明式确认；遵循 28px 圆角、`surface-container-high` 底色、32% scrim、焦点锁定、ESC 取消与 text button 按钮。关注反馈、通知清空归档等原 `window.alert` / `window.confirm` 与 layui layer 调用全部接入；组件缺失时回退原生对话框。
+- **全站搜索对话框**：新增 `static/js/material3-search.js`，绑定顶栏搜索按钮，弹出 M3 搜索框，确认后跳转 `/search?keyword=`。
+- **样式分层重构**：新增 `static/css/material3-front.css` 前台页面组合（appbar / hero / 分类条 / 文章列表 / 侧栏卡片 / 详情 / 评论 / 登录注册 / 用户空间 / 编辑器 / 错误页）；`material3.css` 收敛为核心 token 与通用组件层，`admin-m3.css` 只负责后台骨架与后台专属组合；删除旧 `global.css`、`full.css`（layui / fly 视觉层），模板中不再引用 `layui.css`，`layui.js` 仅保留 jQuery / ajax 能力。
+- **形状 / 间距 / 对齐统一**：新增形状语义别名与间距 token（卡片 12px、弹窗 28px、chip 8px、列表行直角 full-bleed；内边距 24 / 紧凑 16、卡片间距 24、列表行最小高 56）；列表项、菜单项、目录项等改为直角 full-bleed，卡片 `overflow:hidden` 裁剪悬停态；侧栏卡片与列表文字基线对齐。
+- **全面去线 + 全套 M3 motion**：分隔线与描边改为 surface-container tonal 色阶差，仅保留文本框 outline、表格行分隔、outlined 按钮等规范要求项；`material3.js` 新增 tab 滑动指示条、列表交错入场、整页淡入、容器变换、数字跳动 / 按钮弹跳五个动效模块，时长 / 缓动取自 motion token，`prefers-reduced-motion` 下复位。
+- **模板改写与缺陷修复**：32 个前台 / 后台 / 错误页模板去掉 layui / fly 旧类名，接入 M3 结构；修复首页误用 `SWBlogPostListEntity.postSummary`（实体无该字段）导致的模板解析异常；修复详情页侧栏「本页目录」隐藏卡通过相邻兄弟选择器把公告卡挤下 24px 的错位——侧栏包裹 `.md3-side` flex 布局，隐藏卡改用 `hidden` 属性（`display:none` 元素不参与 flex gap）。
+- **启动脚本重写**：`start-app.bat` 改为 `%~dp0` 相对定位；java 探测顺序 JAVA_HOME → 固定 JDK17 → PATH；自动取 `target/` 下最新 jar（排除 `.original`）；8080 已监听则直接开浏览器；3306 未监听调用 `start-mysql.bat` 轮询 40s，MySQL 客户端连通性校验降级为 WARN 不再阻断；应用在独立窗口启动，轮询 `/login`（最长 90s）成功后打开首页；等待用 `ping` 而非 `timeout`，避免 Git Bash 下 coreutils 版 `timeout` 失效。
+- 本轮为纯前端与启动脚本改动：后端接口、数据库表结构与测试未变更。
 
 ## 8. 许可证 License
 

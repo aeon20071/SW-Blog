@@ -33,15 +33,25 @@
                 if (counter && typeof r.data.followers === 'number') {
                     counter.textContent = String(r.data.followers);
                 }
+                notify(following ? '已关注该用户' : '已取消关注');
             } else {
-                window.alert(r && r.message ? r.message : '操作失败，请先登录');
+                notify(r && r.message ? r.message : '操作失败，请先登录', true);
                 btn.textContent = original;
             }
         }).catch(function () {
-            window.alert('网络异常，请稍后重试');
+            notify('网络异常，请稍后重试', true);
             btn.textContent = original;
         }).finally(function () {
             busy = false;
         });
     });
+
+    function notify(message, isAlert) {
+        if (window.MD3) {
+            if (isAlert) { window.MD3.alert(message, {title: '提示', icon: 'error'}); }
+            else { window.MD3.toast(message); }
+            return;
+        }
+        window.alert(message);
+    }
 })(window, document);

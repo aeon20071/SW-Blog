@@ -1,8 +1,8 @@
 /*!
- * SW-Blog · Material Design 3 interactions
+ * SW-Blog · Material Design 3 交互
  * ---------------------------------------------------------------------------
- * - 主题切换 UI：app bar icon button（或错误页/后台登录页的 FAB）+ M3 bottom sheet
- * - 明暗三态（浅色 / 深色 / 跟随系统）与 5 组 Material You 动态配色
+ * - 外观面板（bottom/side sheet）：明暗三态 + 5 组 Material You 动态配色
+ * - M3 菜单（.md3-menu-anchor + [data-md3-menu-toggle]）：点击展开、ESC/外部关闭
  * - state layer ripple、卡片入场、top app bar 滚动 elevation、主题平滑过渡
  * - 尊重 prefers-reduced-motion；不触碰任何表单与业务逻辑
  */
@@ -23,7 +23,7 @@
     }
 
     /* ------------------------------------------------------------------
-     * Theme switcher sheet
+     * 外观面板（side sheet）
      * ------------------------------------------------------------------ */
     function buildSheet() {
         var sheet = make('aside', 'md3-sheet');
@@ -86,31 +86,19 @@
         currentName.id = 'md3-palette-name';
         sheet.appendChild(currentName);
 
-        var foot = make('div', 'md3-sheet-foot',
-            '配色按 M3 tonal palette 规则从种子色实时生成，偏好保存在本机浏览器。');
-        sheet.appendChild(foot);
+        sheet.appendChild(make('div', 'md3-sheet-foot',
+            '配色按 M3 tonal palette 规则从种子色实时生成，偏好保存在本机浏览器。'));
         document.body.appendChild(sheet);
         return sheet;
     }
 
     function mountTrigger(sheet) {
-        var front = document.querySelector('.fly-header .fly-nav-user');
-        var admin = document.querySelector('.navbar-static-top');
+        var slot = document.querySelector('[data-md3-theme-slot]');
         var trigger;
-
-        if (front) {
+        if (slot) {
             trigger = make('button', 'md3-icon-btn md3-theme-trigger', ICON_PALETTE);
             trigger.type = 'button';
-            var wrap = make('li', 'md3-theme-nav-item');
-            wrap.style.cssText = 'line-height:1;list-style:none;';
-            wrap.appendChild(trigger);
-            front.appendChild(wrap);
-            sheet.classList.add('is-top');
-        } else if (admin) {
-            trigger = make('button', 'md3-icon-btn md3-theme-trigger', ICON_PALETTE);
-            trigger.type = 'button';
-            admin.appendChild(trigger);
-            sheet.classList.add('is-top');
+            slot.appendChild(trigger);
         } else {
             trigger = make('button', 'md3-fab md3-theme-trigger', ICON_PALETTE);
             trigger.type = 'button';
@@ -151,16 +139,56 @@
     }
 
     /* ------------------------------------------------------------------
+     * M3 菜单
+     * ------------------------------------------------------------------ */
+    var openMenu = null;
+
+    function closeMenu(restoreFocus) {
+        if (!openMenu) { return; }
+        openMenu.menu.dataset.open = 'false';
+        openMenu.toggle.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) { openMenu.toggle.focus(); }
+        openMenu = null;
+    }
+
+    function initMenus() {
+        var anchors = document.querySelectorAll('.md3-menu-anchor');
+        Array.prototype.forEach.call(anchors, function (anchor) {
+            var toggle = anchor.querySelector('[data-md3-menu-toggle]');
+            var menu = anchor.querySelector('.md3-menu');
+            if (!toggle || !menu) { return; }
+            menu.dataset.open = 'false';
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-haspopup', 'menu');
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var isOpen = menu.dataset.open === 'true';
+                closeMenu(false);
+                if (!isOpen) {
+                    menu.dataset.open = 'true';
+                    toggle.setAttribute('aria-expanded', 'true');
+                    openMenu = {menu: menu, toggle: toggle, anchor: anchor};
+                }
+            });
+
+            menu.addEventListener('click', function (e) {
+                if (e.target.closest('a, button')) { closeMenu(false); }
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------
      * Ripple (M3 state layer)
      * ------------------------------------------------------------------ */
-    var RIPPLE_TARGETS = '.layui-btn, .btn, .md3-icon-btn, .md3-fab, .md3-swatch, ' +
-        '.md3-segment button, .layui-layer-btn a, .laypage-main a, ' +
-        '.pagination > li > a, .fly-column ul li a, .fly-filter a';
+    var RIPPLE_TARGETS = '.md3-btn, .md3-icon-btn, .md3-fab, .md3-chip, .md3-tab, ' +
+        '.md3-swatch, .md3-segment > button, .md3-pager-item, .md3-action-btn, ' +
+        '.md3-appbar-link, .md3-appbar-user, .md3-menu-item';
 
     function ripple(e) {
         if (reduced || e.button > 0) { return; }
         var target = e.target && e.target.closest ? e.target.closest(RIPPLE_TARGETS) : null;
-        if (!target || target.disabled || target.classList.contains('layui-btn-disabled')) { return; }
+        if (!target || target.disabled) { return; }
         var rect = target.getBoundingClientRect();
         if (!rect.width || !rect.height) { return; }
         var cs = getComputedStyle(target);
@@ -172,16 +200,18 @@
         dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
         dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
         target.appendChild(dot);
-        window.setTimeout(function () { if (dot.parentNode) { dot.parentNode.removeChild(dot); } }, 520);
+        window.setTimeout(function () {
+            if (dot.parentNode) { dot.parentNode.removeChild(dot); }
+        }, 520);
     }
 
     /* ------------------------------------------------------------------
-     * Staggered card reveal + app bar scroll elevation
+     * 入场动画 + app bar 滚动 elevation
      * ------------------------------------------------------------------ */
     function reveal() {
         if (reduced || !('IntersectionObserver' in window)) { return; }
         var nodes = Array.prototype.slice.call(document.querySelectorAll(
-            '.fly-panel:not(.fly-column), .ibox, .panel.padder-v.item, .middle-box.loginscreen, .md3-auth-card'
+            '.md3-card, .admin-card, .md3-sidecard, .md3-user-card, .md3-auth, .md3-error-card'
         )).slice(0, 24);
         var list = nodes.filter(function (el) {
             return !nodes.some(function (other) { return other !== el && other.contains(el); });
@@ -207,7 +237,7 @@
     }
 
     function scrollElevation() {
-        var bar = document.querySelector('.fly-header') || document.querySelector('.navbar-static-top');
+        var bar = document.querySelector('.md3-appbar');
         if (!bar) { return; }
         var ticking = false;
         var update = function () {
@@ -221,29 +251,193 @@
     }
 
     /* ------------------------------------------------------------------
-     * Wire everything up
+     * Tab 指示条滑动
+     * 注入一个绝对定位的指示条，跟随激活 tab 的位置与宽度做 transform 过渡。
+     * ------------------------------------------------------------------ */
+    function tabIndicators() {
+        var bars = Array.prototype.slice.call(document.querySelectorAll('.md3-tabs'));
+        bars.forEach(function (bar) {
+            if (bar.querySelector('.md3-tabs-indicator')) { return; }
+            var ind = document.createElement('span');
+            ind.className = 'md3-tabs-indicator';
+            bar.appendChild(ind);
+            var first = true;
+            var place = function () {
+                var active = bar.querySelector('.md3-tab.is-active');
+                if (!active) { ind.style.opacity = '0'; return; }
+                ind.style.opacity = '1';
+                var barRect = bar.getBoundingClientRect();
+                var r = active.getBoundingClientRect();
+                var inset = Math.min(16, r.width / 4);
+                ind.style.width = Math.max(0, r.width - inset * 2) + 'px';
+                ind.style.transform = 'translateX(' + (r.left - barRect.left + bar.scrollLeft + inset) + 'px)';
+                /* 首次定位不做过渡，避免从 0 滑过来 */
+                if (first) {
+                    first = false;
+                    ind.style.transition = 'none';
+                    void ind.offsetWidth;
+                    ind.style.transition = '';
+                }
+            };
+            place();
+            bar.addEventListener('click', function (e) {
+                if (!e.target.closest('.md3-tab')) { return; }
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(place);
+                });
+            });
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(place).observe(bar);
+            }
+            window.addEventListener('resize', place);
+            window.setTimeout(place, 300);
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * 列表项交错入场（staggered list）
+     * 给列表容器加 .md3-stagger，进入视口时逐项上浮淡入。
+     * ------------------------------------------------------------------ */
+    function staggerLists() {
+        if (reduced || !('IntersectionObserver' in window)) { return; }
+        var groups = Array.prototype.slice.call(document.querySelectorAll(
+            '.md3-post-list, .md3-side-list, .md3-related-list, .md3-revision-list, ' +
+            '.md3-user-list, .md3-comment-list, .md3-notice-list, .admin-stats, .admin-quick-grid'
+        ));
+        if (!groups.length) { return; }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            });
+        }, {rootMargin: '0px 0px -24px 0px', threshold: .04});
+        groups.forEach(function (g) {
+            var kids = Array.prototype.slice.call(g.children);
+            if (!kids.length) { return; }
+            g.classList.add('md3-stagger');
+            kids.forEach(function (kid, i) {
+                kid.style.setProperty('--md3-delay', Math.min(i * 40, 320) + 'ms');
+            });
+            io.observe(g);
+        });
+        /* 兜底：不要因为观察器没触发而留下不可见内容 */
+        window.setTimeout(function () {
+            groups.forEach(function (g) { g.classList.add('is-visible'); });
+        }, 1800);
+    }
+
+    /* ------------------------------------------------------------------
+     * 页面切换过渡
+     * 多页应用每次导航都是新文档，这里在首屏渲染后做一次整页淡入。
+     * ------------------------------------------------------------------ */
+    function pageEnter() {
+        if (reduced) { return; }
+        var main = document.querySelector('main');
+        if (!main || main.classList.contains('md3-page-enter')) { return; }
+        main.classList.add('md3-page-enter');
+        window.setTimeout(function () { main.classList.remove('md3-page-enter'); }, 420);
+    }
+
+    /* ------------------------------------------------------------------
+     * 容器变换（container transform）：卡片 → 详情的共享元素过渡
+     * 点击带 data-md3-ct 的链接时记录源卡片几何到 sessionStorage，
+     * 目标页读取后让目标容器从源位置展开。
+     * ------------------------------------------------------------------ */
+    var CT_KEY = 'md3-ct';
+    function containerTransform() {
+        var target = document.querySelector('[data-md3-ct-target]');
+        if (target && !reduced) {
+            try {
+                var raw = window.sessionStorage.getItem(CT_KEY);
+                window.sessionStorage.removeItem(CT_KEY);
+                if (raw) {
+                    var s = JSON.parse(raw);
+                    if (Date.now() - s.t < 3000) {
+                        var r = target.getBoundingClientRect();
+                        target.style.setProperty('--md3-ct-x', (s.x - r.left) + 'px');
+                        target.style.setProperty('--md3-ct-y', (s.y - r.top) + 'px');
+                        target.style.setProperty('--md3-ct-sx', Math.max(.2, s.w / r.width).toFixed(3));
+                        target.style.setProperty('--md3-ct-sy', Math.max(.2, s.h / r.height).toFixed(3));
+                        target.classList.add('md3-ct-target');
+                    }
+                }
+            } catch (err) { /* 忽略 */ }
+        }
+        if (reduced) { return; }
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('a[data-md3-ct]');
+            if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) { return; }
+            var card = link.closest('.md3-card, .md3-post-item, .admin-card');
+            if (!card) { return; }
+            try {
+                var b = card.getBoundingClientRect();
+                window.sessionStorage.setItem(CT_KEY, JSON.stringify({
+                    x: Math.round(b.left), y: Math.round(b.top + window.scrollY),
+                    w: Math.round(b.width), h: Math.round(b.height), t: Date.now()
+                }));
+            } catch (err) { /* 忽略 */ }
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * 点赞 / 关注 / 收藏微交互
+     * 监听带 data-md3-count 的计数节点，数值变化时触发跳动动画；
+     * 按钮 aria-pressed 切换时触发 .md3-pop。
+     * ------------------------------------------------------------------ */
+    function microInteractions() {
+        if (reduced) { return; }
+        var bump = function (el) {
+            el.classList.remove('md3-count-bump');
+            void el.offsetWidth;
+            el.classList.add('md3-count-bump');
+        };
+        var watch = function (el) {
+            var last = (el.textContent || '').trim();
+            new MutationObserver(function () {
+                var now = (el.textContent || '').trim();
+                if (now !== last) { last = now; bump(el); }
+            }).observe(el, {childList: true, characterData: true, subtree: true});
+        };
+        document.querySelectorAll('[data-md3-count]').forEach(watch);
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.md3-action-btn, [data-md3-pop]');
+            if (!btn) { return; }
+            btn.classList.remove('md3-pop');
+            void btn.offsetWidth;
+            btn.classList.add('md3-pop');
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * 启动
      * ------------------------------------------------------------------ */
     function init() {
         if (document.getElementById('md3-theme-sheet')) { return; }
         sheet = buildSheet();
         trigger = mountTrigger(sheet);
         syncUI();
+        initMenus();
 
-        trigger.addEventListener('click', function () {
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
             setOpen(sheet.dataset.open !== 'true');
         });
         document.addEventListener('pointerdown', function (e) {
             if (sheet.dataset.open === 'true' &&
                 !sheet.contains(e.target) && !trigger.contains(e.target)) { setOpen(false); }
+            if (openMenu && !openMenu.anchor.contains(e.target)) { closeMenu(false); }
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && sheet.dataset.open === 'true') { setOpen(false); trigger.focus(); }
+            if (e.key !== 'Escape') { return; }
+            if (openMenu) { closeMenu(true); return; }
+            if (sheet.dataset.open === 'true') { setOpen(false); trigger.focus(); }
         });
         document.addEventListener('pointerdown', ripple);
 
         /* 主题变化时平滑过渡颜色，并同步分段按钮/色点状态 */
         var timer;
-        /* MD3Theme 在 window 上派发事件，必须监听 window（自定义事件默认不冒泡到 document） */
         window.addEventListener(Theme ? Theme.event : 'md3:themechange', function () {
             syncUI();
             if (reduced) { return; }
@@ -255,13 +449,18 @@
 
         reveal();
         scrollElevation();
+        tabIndicators();
+        staggerLists();
+        pageEnter();
+        containerTransform();
+        microInteractions();
 
         /* ?md3ui=theme 可直接打开外观面板，便于分享/调试 */
         try {
             if (new URLSearchParams(window.location.search).get('md3ui') === 'theme') {
                 window.setTimeout(function () { setOpen(true); }, 120);
             }
-        } catch (e) { /* 忽略 */ }
+        } catch (err) { /* 忽略 */ }
     }
 
     if (document.readyState === 'loading') {

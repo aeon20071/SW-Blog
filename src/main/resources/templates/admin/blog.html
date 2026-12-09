@@ -14,52 +14,59 @@
                     <p th:text="|共 ${#lists.size(allPost)} 篇文章|">共 0 篇文章</p>
                 </div>
                 <div class="admin-head-actions">
-                    <form method="post" th:action="@{/admin/approveAll}" onsubmit="return confirm('确定一键通过全部待审核文章吗？')" style="display:inline">
+                    <form method="post" th:action="@{/admin/approveAll}"
+                          data-md3-confirm="确定一键通过全部待审核文章吗？"
+                          data-md3-confirm-title="批量通过"
+                          data-md3-confirm-danger="false"
+                          data-md3-confirm-ok="全部通过">
                         <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                        <button class="admin-btn is-tonal" type="submit">一键通过待审</button>
+                        <button class="md3-btn is-tonal" type="submit">一键通过待审</button>
                     </form>
-                    <a class="admin-btn" th:href="@{/addPostPage}">写新文章</a>
+                    <a class="md3-btn" th:href="@{/addPostPage}">写新文章</a>
                 </div>
             </div>
 
             <section class="admin-card">
-                <table class="admin-table">
-                    <thead>
-                    <tr><th>文章标题</th><th>分类</th><th>作者 ID</th><th>数据</th><th>状态</th><th>操作</th></tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="post : ${allPost}">
-                        <td class="admin-cell-title">
-                            <a th:href="@{'/detail/'+${post.getPostId()}}" th:text="${post.getPostTitle()}" style="color:var(--md-primary)">文章标题</a>
-                            <div class="admin-hint" th:text="${#dates.format(post.getCreateTime(), 'yyyy-MM-dd HH:mm')}">2026-01-01</div>
-                        </td>
-                        <td><span class="admin-badge" th:text="${post.getPostCategoryName()}">技术分享</span></td>
-                        <td th:text="${post.getPublishUserId()}">1</td>
-                        <td th:text="|${post.getPostViews()} 阅 / ${post.getPostComments()} 评 / ${post.getPostCollects()} 藏|">0 / 0 / 0</td>
-                        <td>
-                            <span class="admin-badge is-warning" th:if="${post.getPostStatus()==0}">待审核</span>
-                            <span class="admin-badge" th:if="${post.getPostStatus()==1}">已发布</span>
-                            <span class="admin-badge is-error" th:if="${post.getPostStatus()==2}">未通过</span>
-                        </td>
-                        <td>
-                            <div class="admin-row-actions" th:if="${post.getPostStatus()==0}">
-                                <form method="post" th:action="@{'/admin/changPostOne/'+${post.getPostId()}}" style="display:inline">
-                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <button class="admin-btn is-tonal is-small" type="submit">通过</button>
-                                </form>
-                                <form method="post" th:action="@{'/admin/changPostTwo/'+${post.getPostId()}}" style="display:inline">
-                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <button class="admin-btn is-danger is-small" type="submit">驳回</button>
-                                </form>
-                            </div>
-                            <span class="admin-hint" th:unless="${post.getPostStatus()==0}">已处理</span>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(allPost)}">
-                        <td colspan="6" class="admin-empty">还没有任何文章</td>
-                    </tr>
-                    </tbody>
-                </table>
+                <div class="md3-table-wrap">
+                    <table class="md3-table">
+                        <thead>
+                        <tr><th>文章标题</th><th>分类</th><th>作者 ID</th><th>数据</th><th>状态</th><th>操作</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="post : ${allPost}">
+                            <td class="md3-cell-title">
+                                <a th:href="@{'/detail/'+${post.getPostId()}}" th:text="${post.getPostTitle()}">文章标题</a>
+                                <div class="admin-hint" th:text="${#dates.format(post.getCreateTime(), 'yyyy-MM-dd HH:mm')}">2026-01-01</div>
+                            </td>
+                            <td><span class="md3-badge is-secondary" th:text="${post.getPostCategoryName()}">技术分享</span></td>
+                            <td th:text="${post.getPublishUserId()}">1</td>
+                            <td th:text="|${post.getPostViews()} 阅 / ${post.getPostComments()} 评 / ${post.getPostCollects()} 藏|">0 / 0 / 0</td>
+                            <td>
+                                <span class="md3-badge is-tertiary" th:if="${post.getPostStatus()==0}">待审核</span>
+                                <span class="md3-badge is-primary" th:if="${post.getPostStatus()==1}">已发布</span>
+                                <span class="md3-badge is-error" th:if="${post.getPostStatus()==2}">未通过</span>
+                            </td>
+                            <td>
+                                <div class="md3-cell-actions" th:if="${post.getPostStatus()==0}">
+                                    <form method="post" th:action="@{'/admin/changPostOne/'+${post.getPostId()}}">
+                                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                        <button class="md3-btn is-tonal is-small" type="submit">通过</button>
+                                    </form>
+                                    <form method="post" th:action="@{'/admin/changPostTwo/'+${post.getPostId()}}"
+                                          data-md3-confirm="确定驳回这篇文章吗？">
+                                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                        <button class="md3-btn is-danger-tonal is-small" type="submit">驳回</button>
+                                    </form>
+                                </div>
+                                <span class="admin-hint" th:unless="${post.getPostStatus()==0}">已处理</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(allPost)}">
+                            <td colspan="6" class="admin-empty">还没有任何文章</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>

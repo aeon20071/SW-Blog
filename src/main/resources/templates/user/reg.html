@@ -1,141 +1,124 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('注册')">
+<head th:replace="header::head-fragment('注册 · SW-Blog')">
 </head>
 <body>
-
 <div th:replace="header::header-fragment"></div>
 
-<div class="layui-container fly-marginTop">
-    <div class="fly-panel fly-panel-user md3-auth-card" pad20>
-        <div class="layui-tab layui-tab-brief" lay-filter="user">
-            <ul class="layui-tab-title">
-                <li><a th:href="@{/login}">登入</a></li>
-                <li class="layui-this">注册</li>
-            </ul>
-            <div class="layui-form layui-tab-content" id="LAY_ucm" style="padding: 20px 0;">
-                <div class="layui-tab-item layui-show">
-                    <div class="layui-form layui-form-pane">
-                        <form method="post" id="registerForm" onsubmit="return false;" action="##">
-                            <div class="layui-form-item">
-                                <label for="loginName" class="layui-form-label">邮箱</label>
-                                <div class="layui-input-inline">
-                                    <input type="text" id="loginName" name="loginName" required lay-verify="email"
-                                           autocomplete="off" class="layui-input">
-                                </div>
-                                <div class="layui-form-mid layui-word-aux">将会成为您唯一的登入名</div>
-                            </div>
-                            <div class="layui-form-item">
-                                <label for="nickName" class="layui-form-label">昵称</label>
-                                <div class="layui-input-inline">
-                                    <input type="text" id="nickName" name="nickName" required lay-verify="required"
-                                           autocomplete="off" class="layui-input">
-                                </div>
-                            </div>
-                            <div class="layui-form-item">
-                                <label for="password" class="layui-form-label">密码</label>
-                                <div class="layui-input-inline">
-                                    <input type="password" id="password" name="password" required lay-verify="required"
-                                           autocomplete="off" class="layui-input">
-                                </div>
-                                <div class="layui-form-mid layui-word-aux">6到20个字符</div>
-                            </div>
-                            <div class="layui-form-item">
-                                <label for="repass" class="layui-form-label">确认密码</label>
-                                <div class="layui-input-inline">
-                                    <input type="password" id="repass" name="repass" required lay-verify="required"
-                                           autocomplete="off" class="layui-input">
-                                </div>
-                            </div>
-                            <div class="layui-form-item">
-                                <label for="verifyCode" class="layui-form-label">验证码</label>
-                                <div class="layui-input-inline">
-                                    <input type="text" id="verifyCode" name="verifyCode" required lay-verify="required"
-                                           placeholder="请输入验证码" autocomplete="off" class="layui-input sw-captcha-input" maxlength="4">
-                                </div>
-                                <div class="layui-form-mid sw-captcha-mid">
-                  <span class="sw-captcha-box">
-                      <img class="sw-captcha" th:src="@{/common/captcha}"
-                           onclick="refreshCaptcha(this)"
-                           title="看不清？点击换一张" alt="验证码">
-                      <span class="sw-captcha-hint">点击换一张</span>
-                  </span>
-                                </div>
-                            </div>
-                            <div class="layui-form-item">
-                                <button class="layui-btn" lay-filter="*" lay-submit onclick="register()">立即注册</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+<main class="md3-auth">
+    <div class="md3-auth-head">
+        <span class="md3-auth-logo" aria-hidden="true">
+            <svg viewBox="0 0 744 512" fill="none">
+                <g fill="currentColor" fill-rule="evenodd" transform="translate(12,12)">
+                    <path d="M193.00,0.00 L150.00,4.00 L118.00,21.00 L94.00,49.00 L82.00,84.00 L82.00,112.00 L179.00,279.00 L179.00,288.00 L173.00,295.00 L161.00,297.00 L155.00,292.00 L98.00,192.00 L0.00,192.00 L93.00,346.00 L120.00,367.00 L152.00,377.00 L192.00,374.00 L227.00,355.00 L250.00,326.00 L261.00,287.00 L260.00,265.00 L165.00,100.00 L165.00,87.00 L175.00,79.00 L184.00,79.00 L191.00,85.00 L249.00,185.00 L341.00,185.00 L257.00,38.00 L225.00,11.00 Z"/>
+                    <path d="M262.00,207.00 L297.00,269.00 L302.00,276.00 L304.00,281.00 L309.00,288.00 L315.00,300.00 L357.00,371.00 L359.00,369.00 L381.00,325.00 L383.00,323.00 L393.00,302.00 L395.00,300.00 L400.00,290.00 L400.00,286.00 L356.00,209.00 L354.00,207.00 Z M718.00,197.00 L516.00,197.00 L515.00,198.00 L616.00,374.00 L717.00,200.00 L719.00,199.00 Z M380.00,197.00 L379.00,199.00 L551.00,487.00 L595.00,412.00 L596.00,406.00 L479.00,206.00 L472.00,197.00 Z"/>
+                </g>
+            </svg>
+        </span>
+        <h1>加入 SW-Blog</h1>
+        <p>注册账号，开始记录你的技术成长</p>
     </div>
 
-</div>
+    <div class="md3-tabs md3-mb-24" role="tablist">
+        <a class="md3-tab" role="tab" th:href="@{/login}">登入</a>
+        <span class="md3-tab is-active" role="tab" aria-selected="true">注册</span>
+    </div>
 
-<div class="fly-footer">
-    <p th:text="${site != null ? site['footer_text'] : '信息学院软件协会官方博客'} + ' &copy; 2026 aeon20071'">信息学院软件协会官方博客 &copy; 2026 aeon20071</p>
-    <p><a href="/subscribe" style="color:var(--md-primary)">邮件订阅</a></p>
-    <p th:if="${site != null and site['icp_no'] != null and site['icp_no'] != ''}" th:text="${site['icp_no']}"></p>
-</div>
+    <form method="post" id="registerForm" onsubmit="return false;" action="##">
+        <div class="md3-stack">
+            <div class="md3-field">
+                <label for="loginName">邮箱</label>
+                <input type="text" id="loginName" name="loginName" required autocomplete="off" placeholder="your@email.com">
+                <span class="md3-field-hint">将会成为您唯一的登入名</span>
+            </div>
+            <div class="md3-field">
+                <label for="nickName">昵称</label>
+                <input type="text" id="nickName" name="nickName" required autocomplete="off" placeholder="2-8 位中英文或数字">
+            </div>
+            <div class="md3-field">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required autocomplete="off" placeholder="6 到 20 个字符">
+                <span class="md3-field-hint">6 到 20 个字符</span>
+            </div>
+            <div class="md3-field">
+                <label for="repass">确认密码</label>
+                <input type="password" id="repass" name="repass" required autocomplete="off" placeholder="再次输入密码">
+            </div>
+            <div class="md3-captcha-row">
+                <div class="md3-field">
+                    <label for="verifyCode">验证码</label>
+                    <input type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+                           placeholder="请输入验证码" maxlength="4">
+                </div>
+                <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                     title="看不清？点击换一张" alt="验证码">
+            </div>
+        </div>
+
+        <div class="md3-form-actions">
+            <button class="md3-btn is-large" type="button" onclick="register()">立即注册</button>
+        </div>
+    </form>
+
+    <p class="md3-auth-alt">已有账号？<a th:href="@{/login}">去登入</a></p>
+</main>
+
+<div th:replace="header::footer-fragment"></div>
 
 <script th:src="@{/js/public.js}"></script>
 <script th:src="@{/layui/layui.js}"></script>
 <script type="text/javascript">
-    layui.use(['layer', 'jquery'], function () {
-        var layer = layui.layer;
+    layui.use(['jquery'], function () {
         var $ = layui.$;
         window.register = function () {
-            var $ = layui.$;
             var loginName = $("#loginName").val();
             if (!validEmail(loginName)) {
-                layer.alert('请输入正确的登录名!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('请输入正确的登录邮箱', {title: '提醒', icon: 'error'});
                 return false;
             }
             var nickName = $("#nickName").val();
             if (!validUserName(nickName)) {
-                layer.alert('请输入正确的昵称!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('昵称需为 2-8 位中英文或数字', {title: '提醒', icon: 'error'});
                 return false;
             }
             var password = $("#password").val();
             if (!validPassword(password)) {
-                layer.alert('请输入正确的密码格式!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('密码需为 6 到 20 位字母或数字', {title: '提醒', icon: 'error'});
                 return false;
             }
             var repass = $("#repass").val();
             if (!validPassword(repass)) {
-                layer.alert('请输入正确的密码格式!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('确认密码需为 6 到 20 位字母或数字', {title: '提醒', icon: 'error'});
                 return false;
             }
             if (repass != password) {
-                layer.alert('确认密码与密码字段不相同!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('两次输入的密码不一致', {title: '提醒', icon: 'error'});
                 return false;
             }
             var verifyCode = $("#verifyCode").val();
             if (verifyCode.trim().length !== 4) {
-                layer.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                MD3.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', icon: 'error'});
                 return false;
             }
             var params = $("#registerForm").serialize();
             var url = '/register';
             $.ajax({
-                type: 'POST',//方法类型
+                type: 'POST',
                 url: url,
                 data: params,
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        layer.alert('注册成功!', {title: '信息', skin: 'layui-layer-molv', icon: 1});
+                        MD3.alert('注册成功，现在可以登录了。', {title: '注册成功', icon: 'success', okText: '去登入'})
+                            .then(function () { window.location.href = '/login'; });
                     } else {
-                        layer.msg(result.message);
+                        MD3.toast(result.message);
                     }
-                    ;
                 },
                 error: function () {
-                    layer.alert('操作失败!', {title: '提醒', skin: 'layui-layer-molv', icon: 2});
+                    MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'});
                 }
             });
-        }
+        };
     });
 </script>
 </body>

@@ -231,10 +231,19 @@
     });
     moreBtn.addEventListener('click', function () { loadList(currentPage + 1, true); });
     clearBtn.addEventListener('click', function () {
-        if (!window.confirm('确定清空所有已归档通知吗？此操作不可恢复。')) { return; }
-        api('/notification/clearArchived', 'POST').then(function () {
-            refreshCount(); loadList(1, false);
-        }).catch(function () {});
+        var msg = '确定清空所有已归档通知吗？此操作不可恢复。';
+        function doClear() {
+            api('/notification/clearArchived', 'POST').then(function () {
+                refreshCount(); loadList(1, false);
+            }).catch(function () {});
+        }
+        if (window.MD3 && window.MD3.confirm) {
+            window.MD3.confirm(msg, {title: '清空归档', danger: true, okText: '清空'}).then(function (ok) {
+                if (ok) { doClear(); }
+            });
+            return;
+        }
+        if (window.confirm(msg)) { doClear(); }
     });
 
     listEl.addEventListener('click', function (e) {

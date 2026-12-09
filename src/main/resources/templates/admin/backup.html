@@ -22,10 +22,17 @@
             <div th:if="${param.error}" class="admin-notice is-danger" th:text="|操作失败：${param.error[0]}|">操作失败</div>
 
             <section class="admin-card">
-                <h2>导出备份</h2>
-                <p class="admin-hint">当前可备份 <strong th:text="${#lists.size(tables)}">0</strong> 张业务表。</p>
-                <div class="admin-table-wrap" th:if="${not #lists.isEmpty(tables)}">
-                    <table class="admin-table is-compact">
+                <div class="admin-card-head">
+                    <div>
+                        <h2>导出备份</h2>
+                        <p>当前可备份 <strong th:text="${#lists.size(tables)}">0</strong> 张业务表。</p>
+                    </div>
+                    <div class="admin-head-actions">
+                        <a class="md3-btn" th:href="@{/admin/backup/export}">下载 SQL 备份</a>
+                    </div>
+                </div>
+                <div class="md3-table-wrap" th:if="${not #lists.isEmpty(tables)}">
+                    <table class="md3-table is-compact">
                         <thead><tr><th>序号</th><th>表名</th></tr></thead>
                         <tbody>
                         <tr th:each="table,stat : ${tables}">
@@ -35,50 +42,63 @@
                         </tbody>
                     </table>
                 </div>
-                <a class="admin-btn" th:href="@{/admin/backup/export}">下载 SQL 备份</a>
+                <div class="admin-empty" th:if="${#lists.isEmpty(tables)}">没有可备份的业务表</div>
             </section>
 
-            <section class="admin-card" style="margin-top:18px">
+            <section class="admin-card">
                 <h2>从 SQL 脚本恢复</h2>
-                <p class="admin-hint">仅接受 UTF-8 编码、10MB 以内的 .sql 文件。危险语句（删库 / 改权限 / TRUNCATE / ALTER TABLE / 无 IF EXISTS 的 DROP TABLE 等）会被拒绝；恢复前自动创建快照，失败或核心表校验异常时自动回滚。</p>
+                <p class="admin-card-sub">仅接受 UTF-8 编码、10MB 以内的 .sql 文件。危险语句（删库 / 改权限 / TRUNCATE / ALTER TABLE / 无 IF EXISTS 的 DROP TABLE 等）会被拒绝；恢复前自动创建快照，失败或核心表校验异常时自动回滚。</p>
                 <form th:action="@{/admin/restore}" method="post" enctype="multipart/form-data"
-                      onsubmit="return confirm('恢复会覆盖同名表，确定继续吗？');">
+                      data-md3-confirm="恢复会覆盖同名表，确定继续吗？">
                     <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                    <input type="file" name="sqlFile" accept=".sql,text/plain" required>
-                    <button type="submit" class="admin-btn is-danger">执行恢复</button>
+                    <div class="admin-form-row">
+                        <div class="md3-field">
+                            <label for="sqlFile">SQL 脚本文件</label>
+                            <input class="md3-input" id="sqlFile" type="file" name="sqlFile" accept=".sql,text/plain" required>
+                        </div>
+                        <button type="submit" class="md3-btn is-danger">执行恢复</button>
+                    </div>
                 </form>
             </section>
 
-            <section class="admin-card" style="margin-top:18px">
-                <h2>恢复快照</h2>
-                <p class="admin-hint">恢复前会自动生成快照，最多保留最近 5 份。回滚同样需要 CSRF 令牌与站长权限。</p>
-                <form th:action="@{/admin/snapshot/create}" method="post" style="margin-bottom:12px">
-                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                    <button type="submit" class="admin-btn">立即创建快照</button>
-                </form>
-                <div th:if="${#lists.isEmpty(snapshots)}" class="admin-hint">暂无快照。</div>
-                <div class="admin-table-wrap" th:unless="${#lists.isEmpty(snapshots)}">
-                    <table class="admin-table is-compact">
+            <section class="admin-card">
+                <div class="admin-card-head">
+                    <div>
+                        <h2>恢复快照</h2>
+                        <p>恢复前会自动生成快照，最多保留最近 5 份。回滚同样需要 CSRF 令牌与站长权限。</p>
+                    </div>
+                    <div class="admin-head-actions">
+                        <form th:action="@{/admin/snapshot/create}" method="post">
+                            <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                            <button type="submit" class="md3-btn is-tonal">立即创建快照</button>
+                        </form>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(snapshots)}" class="admin-empty">暂无快照</div>
+                <div class="md3-table-wrap" th:unless="${#lists.isEmpty(snapshots)}">
+                    <table class="md3-table is-compact">
                         <thead><tr><th>快照文件</th><th>创建时间</th><th>来源</th><th>大小</th><th>操作</th></tr></thead>
                         <tbody>
                         <tr th:each="snap : ${snapshots}">
                             <td><code th:text="${snap.fileName}">snapshot.sql</code></td>
                             <td th:text="${#dates.format(snap.createTime, 'yyyy-MM-dd HH:mm:ss')}">时间</td>
-                            <td th:text="${snap.reason}">restore</td>
+                            <td><span class="md3-badge is-secondary" th:text="${snap.reason}">restore</span></td>
                             <td th:text="|${snap.size} 字节|">0 字节</td>
                             <td>
-                                <form th:action="@{/admin/snapshot/rollback}" method="post" style="display:inline"
-                                      onsubmit="return confirm('回滚会覆盖当前数据，确定继续吗？');">
-                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <input type="hidden" name="fileName" th:value="${snap.fileName}">
-                                    <button type="submit" class="admin-btn is-danger">回滚到此快照</button>
-                                </form>
-                                <form th:action="@{/admin/snapshot/delete}" method="post" style="display:inline"
-                                      onsubmit="return confirm('确定删除该快照？');">
-                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                    <input type="hidden" name="fileName" th:value="${snap.fileName}">
-                                    <button type="submit" class="admin-btn">删除</button>
-                                </form>
+                                <div class="md3-cell-actions">
+                                    <form th:action="@{/admin/snapshot/rollback}" method="post"
+                                          data-md3-confirm="回滚会覆盖当前数据，确定继续吗？">
+                                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                        <input type="hidden" name="fileName" th:value="${snap.fileName}">
+                                        <button type="submit" class="md3-btn is-danger is-small">回滚到此快照</button>
+                                    </form>
+                                    <form th:action="@{/admin/snapshot/delete}" method="post"
+                                          data-md3-confirm="确定删除该快照？">
+                                        <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                        <input type="hidden" name="fileName" th:value="${snap.fileName}">
+                                        <button type="submit" class="md3-btn is-outlined is-small">删除</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         </tbody>

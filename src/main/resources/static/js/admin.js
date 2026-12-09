@@ -49,7 +49,7 @@
 (function (window, document) {
     'use strict';
     function labelTables() {
-        var tables = document.querySelectorAll('.admin-table');
+        var tables = document.querySelectorAll('.md3-table');
         Array.prototype.forEach.call(tables, function (table) {
             if (table.getAttribute('data-responsive-labelled') === '1') { return; }
             var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {

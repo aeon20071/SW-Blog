@@ -15,25 +15,28 @@
                 </div>
             </div>
             <section class="admin-card">
-                <table class="admin-table is-compact">
-                    <thead><tr><th>配置项</th><th>键</th><th>当前值</th><th>说明</th><th>操作</th></tr></thead>
-                    <tbody>
-                    <tr th:each="cfg : ${configs}">
-                        <td th:text="${cfg.configDesc}">说明</td>
-                        <td><code th:text="${cfg.configKey}">key</code></td>
-                        <td>
-                            <form th:action="@{/admin/saveSiteConfig}" method="post" style="display:flex;gap:6px;align-items:center">
-                                <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
-                                <input type="hidden" name="configKey" th:value="${cfg.configKey}">
-                                <input type="text" name="configValue" th:value="${cfg.configValue}" class="admin-input" style="min-width:220px">
-                                <button type="submit" class="admin-btn is-mini">保存</button>
-                            </form>
-                        </td>
-                        <td th:text="${cfg.configDesc}">—</td>
-                        <td th:text="${#dates.format(cfg.updateTime, 'yyyy-MM-dd HH:mm')}">—</td>
-                    </tr>
-                    </tbody>
-                </table>
+                <div class="md3-table-wrap">
+                    <table class="md3-table is-compact">
+                        <thead><tr><th>配置项</th><th>键</th><th>当前值</th><th>说明</th><th>更新时间</th></tr></thead>
+                        <tbody>
+                        <tr th:each="cfg : ${configs}">
+                            <td th:text="${cfg.configDesc}">说明</td>
+                            <td><code th:text="${cfg.configKey}">key</code></td>
+                            <td>
+                                <form th:action="@{/admin/saveSiteConfig}" method="post" class="admin-form-row">
+                                    <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
+                                    <input type="hidden" name="configKey" th:value="${cfg.configKey}">
+                                    <input type="text" name="configValue" th:value="${cfg.configValue}" class="md3-input"
+                                           style="min-width: 220px">
+                                    <button type="submit" class="md3-btn is-small">保存</button>
+                                </form>
+                            </td>
+                            <td class="admin-hint" th:text="${cfg.configDesc}">—</td>
+                            <td th:text="${#dates.format(cfg.updateTime, 'yyyy-MM-dd HH:mm')}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>
