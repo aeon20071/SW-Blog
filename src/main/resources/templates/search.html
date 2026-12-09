@@ -1,32 +1,33 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('搜索 · SW-Blog')"></head>
+<head th:replace="header::head-fragment(#{search.title} + ' · SW-Blog')"></head>
 <body>
 <div th:replace="header::header-fragment"></div>
 
 <main class="md3-container">
     <section class="md3-card md3-search-head">
-        <h1>搜索文章</h1>
+        <h1 th:text="#{search.title}">搜索文章</h1>
         <form class="md3-search-form" method="get" th:action="@{/search}">
             <div class="md3-field">
-                <label for="searchKeyword">关键词</label>
+                <label for="searchKeyword" th:text="#{search.field.keyword}">关键词</label>
                 <input type="search" id="searchKeyword" name="keyword" th:value="${keyword}"
-                       placeholder="输入关键词，空格分隔可组合多个词" required>
+                       th:placeholder="#{search.placeholder.keyword}" required>
             </div>
             <input type="hidden" th:if="${categoryId != null}" name="categoryId" th:value="${categoryId}">
-            <button type="submit" class="md3-btn">搜索</button>
+            <button type="submit" class="md3-btn" th:text="#{search.submit}">搜索</button>
         </form>
-        <p class="md3-search-hint" th:if="${not #lists.isEmpty(terms)}">
+        <p class="md3-search-hint" th:if="${not #lists.isEmpty(terms)}"
+           th:text="#{search.result.found(${pageResult.totalCount},${keyword})}">
             找到 <strong th:text="${pageResult.totalCount}">0</strong> 篇与
             <strong th:text="${keyword}">关键词</strong> 相关的文章
         </p>
-        <p class="md3-search-hint is-warn" th:if="${tooShort}">关键词至少需要 2 个字符，请重新输入。</p>
+        <p class="md3-search-hint is-warn" th:if="${tooShort}" th:text="#{search.result.tooshort}">关键词至少需要 2 个字符，请重新输入。</p>
     </section>
 
     <div class="md3-search-toolbar">
         <div class="md3-search-filters">
             <a class="md3-chip" th:href="@{/search(keyword=${keyword},sort=${sort})}"
-               th:classappend="${categoryId == null} ? 'is-active' : ''">全部分类</a>
+               th:classappend="${categoryId == null} ? 'is-active' : ''" th:text="#{search.cat.all}">全部分类</a>
             <th:block th:each="c : ${swBlogPostCategories}">
                 <a th:classappend="${categoryId != null and categoryId == c.categoryId} ? 'is-active' : ''"
                    class="md3-chip"
@@ -36,11 +37,11 @@
         </div>
         <div class="md3-search-sorts">
             <a class="md3-chip" th:classappend="${sort == null or sort == ''} ? 'is-active' : ''"
-               th:href="@{/search(keyword=${keyword},categoryId=${categoryId})}">相关度</a>
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId})}" th:text="#{search.sort.rel}">相关度</a>
             <a class="md3-chip" th:classappend="${sort == 'new'} ? 'is-active' : ''"
-               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='new')}">最新</a>
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='new')}" th:text="#{search.sort.new}">最新</a>
             <a class="md3-chip" th:classappend="${sort == 'hot'} ? 'is-active' : ''"
-               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='hot')}">热门</a>
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort='hot')}" th:text="#{search.sort.hot}">热门</a>
         </div>
     </div>
 
@@ -49,7 +50,7 @@
             <li class="md3-post-item" th:each="item : ${pageResult.list}">
                 <a class="md3-avatar" th:href="@{${'/userCenter/'+item.publishUserId}}">
                     <img th:src="${item.headImgUrl != null and item.headImgUrl != '' ? item.headImgUrl : '/images/sw-blog-icon.png'}"
-                         th:alt="${item.nickName != null ? item.nickName : 'SW-Blog 会员'}">
+                         th:alt="${item.nickName}">
                 </a>
                 <div class="md3-post-main">
                     <div class="md3-post-title-row">
@@ -58,18 +59,18 @@
                     </div>
                     <p class="md3-post-summary" th:utext="${item.postSummary}">摘要</p>
                     <div class="md3-post-meta">
-                        <span th:text="${item.nickName != null ? item.nickName : 'SW-Blog 会员'}">会员</span>
+                        <span th:text="${item.nickName}">会员</span>
                         <span th:text="${#dates.format(item.createTime, 'yyyy-MM-dd')}">日期</span>
-                        <span th:text="|阅读 ${item.postViews}|">阅读 0</span>
-                        <span th:text="|评论 ${item.postComments}|">评论 0</span>
+                        <span th:text="|#{search.meta.read} ${item.postViews}|">阅读 0</span>
+                        <span th:text="|#{search.meta.comment} ${item.postComments}|">评论 0</span>
                     </div>
                 </div>
             </li>
         </ul>
 
-        <nav class="md3-pager" th:if="${pageResult.totalPage > 1}" aria-label="分页">
+        <nav class="md3-pager" th:if="${pageResult.totalPage > 1}" th:attr="aria-label=#{pager.aria}">
             <a class="md3-pager-item" th:if="${pageResult.currPage > 1}"
-               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage-1})}">上一页</a>
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage-1})}" th:text="#{pager.prev}">上一页</a>
             <th:block th:each="p : ${pageResult.pageItems}">
                 <span class="md3-pager-ellipsis" th:if="${p.ellipsis}">…</span>
                 <a class="md3-pager-item" th:unless="${p.ellipsis}"
@@ -78,14 +79,14 @@
                    th:text="${p.page}">1</a>
             </th:block>
             <a class="md3-pager-item" th:if="${pageResult.currPage < pageResult.totalPage}"
-               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage+1})}">下一页</a>
+               th:href="@{/search(keyword=${keyword},categoryId=${categoryId},sort=${sort},page=${pageResult.currPage+1})}" th:text="#{pager.next}">下一页</a>
         </nav>
     </section>
 
     <section class="md3-card" th:if="${#lists.isEmpty(pageResult.list) and not #lists.isEmpty(terms)}">
         <div class="md3-empty">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
-            没有找到匹配的文章，试试更简短的关键词。
+            <span th:text="#{search.empty}">没有找到匹配的文章，试试更简短的关键词。</span>
         </div>
     </section>
 </main>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>请求无效 | 400 · SW-Blog</title>
+    <title th:text="#{error.400.title} + ' | 400 · SW-Blog'">请求无效 | 400 · SW-Blog</title>
     <link rel="shortcut icon" href="/images/sw-blog-icon.png">
     <script src="/js/material3-theme.js"></script>
     <script src="/js/material3-dialog.js"></script>
@@ -14,10 +14,10 @@
 <body class="md3-error-page">
 <main class="md3-error-card">
     <div class="md3-error-code">400</div>
-    <h1>请求无效</h1>
-    <p>服务器无法处理该请求，可能是参数格式有误。请检查后重试。</p>
+    <h1 th:text="#{error.400.title}">请求无效</h1>
+    <p th:text="#{error.400.desc}">服务器无法处理该请求，可能是参数格式有误。请检查后重试。</p>
     <div class="md3-row">
-        <a class="md3-btn" href="/index">返回首页</a>
+        <a class="md3-btn" href="/index" th:text="#{error.back_home}">返回首页</a>
     </div>
 </main>
 <footer class="md3-error-foot">SW-Blog · &copy; 2026 aeon20071</footer>

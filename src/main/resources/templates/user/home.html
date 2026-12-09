@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('用户主页')">
+<head th:replace="header::head-fragment(#{user.nav.home})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
@@ -12,17 +12,17 @@
         <div class="md3-profile-body">
             <h1>
                 <span th:text="${swBlogUser.nickName}">协会成员</span>
-                <span th:if="${swBlogUser.gender=='男'}" aria-label="男">&#9794;</span>
-                <span th:if="${swBlogUser.gender=='女'}" aria-label="女">&#9792;</span>
+                <span th:if="${swBlogUser.gender=='男'}" th:attr="aria-label=#{set.gender.male}">&#9794;</span>
+                <span th:if="${swBlogUser.gender=='女'}" th:attr="aria-label=#{set.gender.female}">&#9792;</span>
             </h1>
             <p th:text="${swBlogUser.introduce}">我不怕千万人阻挡，只怕自己投降</p>
             <div class="md3-profile-chips">
-                <span th:text="${swBlogUser.userStatus==0 ? '账号正常' : '账号已被禁言'}">账号正常</span>
-                <span th:text="${#dates.format(swBlogUser.createTime, 'yyyy-MM-dd')+' 加入'}">2026-01-01 加入</span>
+                <span th:text="${swBlogUser.userStatus==0} ? #{home.status.normal} : #{home.status.banned}">账号正常</span>
+                <span th:text="#{home.joined(${#dates.format(swBlogUser.createTime, 'yyyy-MM-dd')})}">2026-01-01 加入</span>
                 <span th:text="${swBlogUser.location}">信院</span>
                 <span th:text="|Lv.${swBlogUser.level} ${swBlogUser.levelLabel}|">Lv.1 见习会员</span>
-                <span th:text="|${swBlogUser.userPoints ?: 0} 积分|">0 积分</span>
-                <span><span th:text="${followingCount}">0</span> 关注 · <span id="followerCount" th:text="${followerCount}">0</span> 粉丝</span>
+                <span th:text="#{home.points(${swBlogUser.userPoints ?: 0})}">0 积分</span>
+                <span th:text="#{home.followers(${followingCount},${followerCount})}"><span th:text="${followingCount}">0</span> 关注 · <span id="followerCount" th:text="${followerCount}">0</span> 粉丝</span>
             </div>
             <div class="md3-profile-badges" th:if="${not #lists.isEmpty(userBadges)}">
                 <span class="md3-badge" th:each="badge : ${userBadges}"
@@ -36,20 +36,20 @@
         <button type="button" class="md3-btn md3-self-start" id="followBtn"
                 th:if="${not isSelf and viewerPoints >= 0}"
                 th:attr="data-userid=${swBlogUser.userId},data-following=${isFollowing}"
-                th:text="${isFollowing} ? '已关注' : '+ 关注'"
+                th:text="${isFollowing} ? #{home.followed} : #{home.follow}"
                 th:classappend="${isFollowing} ? 'is-tonal' : ''">关注</button>
     </header>
 
     <!-- 文章 / 评论 / 收藏分栏 -->
     <div class="md3-tabs md3-mt-24" id="md3ProfileTabs" role="tablist">
-        <button type="button" class="md3-tab is-active" data-tab="posts" onclick="switchProfileTab('posts')">文章</button>
-        <button type="button" class="md3-tab" data-tab="comments" onclick="switchProfileTab('comments')">评论</button>
-        <button type="button" class="md3-tab" data-tab="collects" onclick="switchProfileTab('collects')">收藏</button>
+        <button type="button" class="md3-tab is-active" data-tab="posts" onclick="switchProfileTab('posts')" th:text="#{home.tab.posts}">文章</button>
+        <button type="button" class="md3-tab" data-tab="comments" onclick="switchProfileTab('comments')" th:text="#{home.tab.comments}">评论</button>
+        <button type="button" class="md3-tab" data-tab="collects" onclick="switchProfileTab('collects')" th:text="#{home.tab.collects}">收藏</button>
     </div>
 
     <div class="md3-pane is-active md3-mt-20" data-profile-panel="posts">
         <section class="md3-user-card">
-            <h2 th:text="|${swBlogUser.nickName} · 发布的文章|">发布的文章</h2>
+            <h2 th:text="#{home.posts.title(${swBlogUser.nickName})}">发布的文章</h2>
             <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentPostList)}">
                 <li th:each="swBlogPost : ${recentPostList}">
                     <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}"
@@ -57,44 +57,44 @@
                     <span class="md3-user-item-meta"
                           th:text="${#dates.format(swBlogPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
                     <span class="md3-user-item-meta"
-                          th:text="|${swBlogPost.postViews} 阅 / ${swBlogPost.postComments} 答|">0 阅 / 0 答</span>
+                          th:text="|${swBlogPost.postViews} #{user.center.views} / ${swBlogPost.postComments} #{user.center.answers}|">0 阅 / 0 答</span>
                 </li>
             </ul>
-            <div class="md3-user-empty" th:if="${#lists.isEmpty(recentPostList)}">没有发布任何帖子</div>
+            <div class="md3-user-empty" th:if="${#lists.isEmpty(recentPostList)}" th:text="#{home.posts.empty}">没有发布任何帖子</div>
         </section>
     </div>
 
     <div class="md3-pane md3-mt-20" data-profile-panel="comments">
         <section class="md3-user-card">
-            <h2 th:text="|${swBlogUser.nickName} · 最近的评论|">最近的评论</h2>
+            <h2 th:text="#{home.comments.title(${swBlogUser.nickName})}">最近的评论</h2>
             <ul class="md3-user-list" th:if="${not #lists.isEmpty(recentCommentList)}">
                 <li th:each="recentComment : ${recentCommentList}" style="align-items:flex-start">
                     <div style="flex:1 1 100%; min-width:0">
                         <span class="md3-user-item-meta"
                               th:text="${#dates.format(recentComment.commentCreateTime, 'yyyy/MM/dd HH:mm')}">1分钟前</span>
-                        在 <a th:href="@{${'/detail/'+recentComment.postId}}" th:text="${recentComment.postTitle}"
-                             target="_blank" rel="noopener">SW-Blog开源啦</a> 中评论：
+                        <span th:text="#{home.comments.in}">在</span> <a th:href="@{${'/detail/'+recentComment.postId}}" th:text="${recentComment.postTitle}"
+                             target="_blank" rel="noopener">SW-Blog开源啦</a> <span th:text="#{home.comments.delimiter}">中评论：</span>
                         <p style="margin:8px 0 0; color:var(--md-on-surface)"
                            th:text="${recentComment.commentBody}">评论内容</p>
                     </div>
                 </li>
             </ul>
-            <div class="md3-user-empty" th:if="${#lists.isEmpty(recentCommentList)}">近期没有回复</div>
+            <div class="md3-user-empty" th:if="${#lists.isEmpty(recentCommentList)}" th:text="#{home.comments.empty}">近期没有回复</div>
         </section>
     </div>
 
     <div class="md3-pane md3-mt-20" data-profile-panel="collects">
         <section class="md3-user-card">
-            <h2 th:text="|${swBlogUser.nickName} · 收藏的文章|">收藏的文章</h2>
+            <h2 th:text="#{home.collects.title(${swBlogUser.nickName})}">收藏的文章</h2>
             <ul class="md3-user-list" th:if="${not #lists.isEmpty(collectedPostList)}">
                 <li th:each="p : ${collectedPostList}">
                     <a class="md3-user-item-title" th:href="@{${'/detail/'+p.postId}}" th:text="${p.postTitle}">收藏文章</a>
                     <span class="md3-user-item-meta"
                           th:text="${#dates.format(p.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
-                    <span class="md3-user-item-meta" th:text="|${p.postViews} 阅读|">0 阅读</span>
+                    <span class="md3-user-item-meta" th:text="|${p.postViews} #{home.collects.meta}|">0 阅读</span>
                 </li>
             </ul>
-            <div class="md3-user-empty" th:if="${#lists.isEmpty(collectedPostList)}">暂无收藏</div>
+            <div class="md3-user-empty" th:if="${#lists.isEmpty(collectedPostList)}" th:text="#{home.collects.empty}">暂无收藏</div>
         </section>
     </div>
 </div>

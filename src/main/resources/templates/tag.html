@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('标签归档')"></head>
+<head th:replace="header::head-fragment(#{nav.tag})"></head>
 <body>
 <div th:replace="header::header-fragment"></div>
 
@@ -9,8 +9,8 @@
         <div class="md3-stack">
             <section class="md3-card">
                 <div class="md3-filterbar">
-                    <a class="md3-chip" th:href="@{/tag}" th:classappend="${currentTag == null} ? 'is-active' : ''">全部标签</a>
-                    <span class="md3-badge is-primary" th:if="${currentTag != null}" th:text="${'当前：' + currentTag}">当前标签</span>
+                    <a class="md3-chip" th:href="@{/tag}" th:classappend="${currentTag == null} ? 'is-active' : ''" th:text="#{tag.all}">全部标签</a>
+                    <span class="md3-badge is-primary" th:if="${currentTag != null}" th:text="#{tag.current(${currentTag})}">当前标签</span>
                 </div>
                 <div class="md3-tag-cloud md3-pt-16">
                     <a th:each="t : ${allTags}" th:href="@{'/tag/'+${t.tagName}}"
@@ -21,10 +21,10 @@
 
             <section class="md3-card">
                 <div class="md3-card-header">
-                    <h2 th:text="${currentTag != null ? ('标签「' + currentTag + '」下的文章') : '选择一个标签查看文章'}">标签文章</h2>
+                    <h2 th:text="${currentTag != null} ? #{tag.list.title(${currentTag})} : #{tag.list.empty_tag}">标签文章</h2>
                 </div>
                 <th:block th:if="${currentTag != null and #lists.isEmpty(posts)}">
-                    <div class="md3-empty">该标签下暂无文章</div>
+                    <div class="md3-empty" th:text="#{tag.empty}">该标签下暂无文章</div>
                 </th:block>
                 <ul class="md3-post-list" th:if="${currentTag != null and !#lists.isEmpty(posts)}">
                     <li class="md3-post-item" th:each="post : ${posts}">
@@ -39,11 +39,11 @@
                             <div class="md3-post-meta">
                                 <a th:href="@{${'/userCenter/'+post.publishUserId}}" th:text="${post.nickName}">作者</a>
                                 <span th:text="${#dates.format(post.createTime, 'yyyy-MM-dd')}">日期</span>
-                                <span class="md3-stat" title="阅读">
+                                <span class="md3-stat" th:attr="title=#{search.meta.read}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5Zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
                                     <span th:text="${post.postViews}">0</span>
                                 </span>
-                                <span class="md3-stat" title="评论">
+                                <span class="md3-stat" th:attr="title=#{search.meta.comment}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg>
                                     <span th:text="${post.postComments}">0</span>
                                 </span>

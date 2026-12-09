@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('文章详情')">
+<head th:replace="header::head-fragment(#{detail.head_title})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
@@ -19,7 +19,7 @@
                         <div class="md3-article-eyebrow">
                             <span class="md3-article-eyebrow-tag" th:if="${swBlogPost.postCategoryName != null}"
                                   th:text="${swBlogPost.postCategoryName}">技术分享</span>
-                            <time th:text="${#dates.format(swBlogPost.createTime, 'yyyy年MM月dd日')}">2026年12月08日</time>
+                            <time th:text="${#dates.format(swBlogPost.createTime, 'yyyy-MM-dd')}">2026-12-08</time>
                         </div>
                         <h1 th:text="${swBlogPost.postTitle}">软件协会官方博客已开通</h1>
                         <p class="md3-article-lede" th:if="${swBlogPost.postSummary != null and swBlogPost.postSummary != ''}"
@@ -47,13 +47,13 @@
                         </div>
                     </div>
                     <div class="md3-article-meta" id="LAY_jieAdmin">
-                        <span class="md3-article-read-time" th:text="${'最新修改 '+#dates.format(swBlogPost.lastUpdateTime, 'yyyy-MM-dd HH:mm')}">最新修改</span>
-                        <a class="md3-btn is-tonal is-small" th:href="@{'/editPostPage/'+${swBlogPost.postId}}">编辑</a>
-                        <span class="md3-article-stat" title="评论数">
+                        <span class="md3-article-read-time" th:text="#{detail.updated(${#dates.format(swBlogPost.lastUpdateTime, 'yyyy-MM-dd HH:mm')})}">最新修改</span>
+                        <a class="md3-btn is-tonal is-small" th:href="@{'/editPostPage/'+${swBlogPost.postId}}" th:text="#{detail.edit}">编辑</a>
+                        <span class="md3-article-stat" th:attr="title=#{detail.title.comments}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg>
                             <th:block th:text="${swBlogPost.postComments}">0</th:block>
                         </span>
-                        <span class="md3-article-stat" title="阅读量">
+                        <span class="md3-article-stat" th:attr="title=#{detail.title.views}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5Zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
                             <th:block th:text="${swBlogPost.postViews}">0</th:block>
                         </span>
@@ -68,11 +68,11 @@
                 <!-- 相关阅读 -->
                 <div class="md3-related-inline"
                      th:if="${tagRelatedPosts != null and !#lists.isEmpty(tagRelatedPosts)}">
-                    <h2 class="md3-section-title">相关阅读 <small>按共同标签推荐</small></h2>
+                    <h2 class="md3-section-title"><span th:text="#{detail.related}">相关阅读</span> <small th:text="#{detail.related.by_tag}">按共同标签推荐</small></h2>
                     <ul class="md3-related-list">
                         <li th:each="rp : ${tagRelatedPosts}">
                             <a th:href="@{'/detail/'+${rp.postId}}" th:text="${rp.postTitle}">相关文章</a>
-                            <span th:text="${rp.postViews} + ' 阅读'">0 阅读</span>
+                            <span th:text="#{detail.related.views(${rp.postViews})}">0 阅读</span>
                         </li>
                     </ul>
                 </div>
@@ -82,19 +82,19 @@
                     <button type="button" class="md3-action-btn" id="collectBtn"
                             th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm0 15-5-2.18L7 18V5h10v13Z"/></svg>
-                        <span id="collectLabel" th:text="${currentUserCollectFlag ? '已收藏' : '收藏'}">收藏</span>
+                        <span id="collectLabel" th:text="${currentUserCollectFlag} ? #{detail.collected} : #{detail.collect}">收藏</span>
                         <span class="md3-action-count" id="collectCount" data-md3-count th:text="${swBlogPost.postCollects}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="likeBtn"
                             th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
-                        <span id="likeLabel" th:text="${currentUserLikeFlag ? '已点赞' : '点赞'}">点赞</span>
+                        <span id="likeLabel" th:text="${currentUserLikeFlag} ? #{detail.liked} : #{detail.like}">点赞</span>
                         <span class="md3-action-count" id="likeCount" data-md3-count th:text="${postLikeCount}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="shareBtn"
                             th:attr="data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .04.49L8.03 9.6a3 3 0 1 0 0 4.8l7.01 4.11a3.4 3.4 0 0 0-.04.49 2.99 2.99 0 1 0 3-3Z"/></svg>
-                        <span>分享</span>
+                        <span th:text="#{detail.share}">分享</span>
                         <span class="md3-action-count" id="shareCount" data-md3-count th:text="${postShareCount}">0</span>
                     </button>
                 </div>
@@ -102,13 +102,13 @@
 
             <!-- 版本历史（编辑及以上可见） -->
             <section class="md3-card md3-p-24" th:if="${canManagePost and revisions != null and !#lists.isEmpty(revisions)}">
-                <h2 class="md3-section-title">版本历史 <small th:text="${'共 ' + #lists.size(revisions) + ' 个存档'}">存档</small></h2>
+                <h2 class="md3-section-title"><span th:text="#{detail.revisions}">版本历史</span> <small th:text="#{detail.revisions.count(${#lists.size(revisions)})}">存档</small></h2>
                 <ul class="md3-revision-list">
                     <li th:each="rev : ${revisions}">
                         <span class="md3-rev-badge" th:text="${'v' + rev.versionNo}">v1</span>
                         <span class="md3-rev-meta" th:text="${rev.postTitle}">标题</span>
-                        <span class="md3-rev-meta" th:text="${(rev.editorName != null ? rev.editorName : '系统') + ' · ' + #dates.format(rev.createTime, 'yyyy-MM-dd HH:mm')}">编辑人</span>
-                        <a th:href="@{'/revision/'+${rev.revisionId}}" target="_blank" rel="noopener">查看</a>
+                        <span class="md3-rev-meta"><span th:if="${rev.editorName != null}" th:text="${rev.editorName}"></span><span th:if="${rev.editorName == null}" th:text="#{detail.revision.system}"></span> · <span th:text="${#dates.format(rev.createTime, 'yyyy-MM-dd HH:mm')}"></span></span>
+                        <a th:href="@{'/revision/'+${rev.revisionId}}" target="_blank" rel="noopener" th:text="#{detail.revision.view}">查看</a>
                     </li>
                 </ul>
             </section>
@@ -116,25 +116,25 @@
             <!-- 评论区 -->
             <section class="md3-card md3-p-24" id="comments">
                 <h2 class="md3-section-title">
-                    评论 <small th:text="${swBlogPost.postComments + ' 条'}">条评论</small>
+                    <span th:text="#{detail.comments}">评论</span> <small th:text="#{detail.comments.count(${swBlogPost.postComments})}">条评论</small>
                     <span class="md3-section-actions">
                         <a class="md3-chip" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentSort=new#comments'}"
-                           th:classappend="${commentSort != 'hot'} ? 'is-active' : ''">最新</a>
+                           th:classappend="${commentSort != 'hot'} ? 'is-active' : ''" th:text="#{detail.comment.sort.new}">最新</a>
                         <a class="md3-chip" th:href="@{'/detail/'+${swBlogPost.postId}+'?commentSort=hot#comments'}"
-                           th:classappend="${commentSort == 'hot'} ? 'is-active' : ''">最赞</a>
+                           th:classappend="${commentSort == 'hot'} ? 'is-active' : ''" th:text="#{detail.comment.sort.hot}">最赞</a>
                     </span>
                 </h2>
 
                 <ul class="md3-comment-list" id="jieda">
                     <th:block th:if="${#lists.isEmpty(commentsPage.list)}">
-                        <li class="md3-empty">消灭零评论</li>
+                        <li class="md3-empty" th:text="#{detail.comment.empty}">消灭零评论</li>
                     </th:block>
                     <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
                         <li class="md3-comment" th:each="c : ${commentsPage.list}" th:attr="data-comment-id=${c.commentId}"
                             th:classappend="${c.folded} ? 'is-folded' : ''">
                             <a th:name="${'item-'+c.commentId}"></a>
                             <div class="md3-fold-hint" th:attr="data-cid=${c.commentId}" onclick="unfoldComment(this)">
-                                该评论点赞数较低已折叠，点击展开
+                                <span th:text="#{detail.comment.folded}">该评论点赞数较低已折叠，点击展开</span>
                             </div>
                             <div class="md3-comment-head">
                                 <a class="md3-avatar" th:href="@{${'/userCenter/'+c.commentUserId}}">
@@ -143,7 +143,7 @@
                                 <a class="md3-comment-name" th:href="@{${'/userCenter/'+c.commentUserId}}">
                                     <span th:text="${c.nickName}">软件协会会员</span>
                                     <span class="md3-comment-reply-to" th:if="${c.replyToNickName != null}"
-                                          th:text="${'回复 @' + c.replyToNickName}">回复 @会员</span>
+                                          th:text="#{detail.comment.reply_to(${c.replyToNickName})}">回复 @会员</span>
                                 </a>
                                 <span class="md3-comment-time" th:text="${#dates.format(c.commentCreateTime, 'yyyy-MM-dd HH:mm:ss')}">2021-08-01</span>
                             </div>
@@ -156,30 +156,30 @@
                                 <button type="button" class="md3-btn is-text is-small md3-comment-like"
                                         th:attr="data-comment-id=${c.commentId},aria-pressed=${c.currentUserLiked}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
-                                    <span>赞</span>
+                                    <span th:text="#{detail.comment.like}">赞</span>
                                     <span class="md3-c-count" th:text="${c.likeCount}">0</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-reply-btn"
                                         th:attr="data-uid=${c.commentUserId},data-nick=${c.nickName}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11Z"/></svg>
-                                    回复
+                                    <span th:text="#{detail.comment.reply}">回复</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-edit-reply"
                                         th:if="${currentUserId != null and currentUserId == c.commentUserId}"
                                         th:attr="data-cid=${c.commentId},data-body=${c.commentBody}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>
-                                    编辑
+                                    <span th:text="#{detail.comment.edit}">编辑</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-report-btn"
                                         th:if="${currentUserId != null and currentUserId != c.commentUserId}"
                                         th:attr="data-cid=${c.commentId}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2Zm1 14h-2v-2h2v2Zm0-4h-2V8h2v4Z"/></svg>
-                                    举报
+                                    <span th:text="#{detail.comment.report}">举报</span>
                                 </button>
                                 <button type="button" class="md3-btn is-danger-text is-small"
                                         th:onclick="'delReply('+${c.commentId}+')'">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></svg>
-                                    删除
+                                    <span th:text="#{detail.comment.delete}">删除</span>
                                 </button>
                             </div>
                         </li>
@@ -187,13 +187,13 @@
                 </ul>
 
                 <th:block th:unless="${#lists.isEmpty(commentsPage.list)}">
-                    <nav class="md3-pager" aria-label="评论分页">
+                    <nav class="md3-pager" th:attr="aria-label=#{detail.comment.pager.aria}">
                         <a th:if="${commentsPage.currPage>1}" class="md3-pager-item"
-                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=1#comments'}" aria-label="首页">«</a>
+                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=1#comments'}" th:attr="aria-label=#{pager.first}">«</a>
                         <span th:if="${commentsPage.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">«</span>
 
                         <a th:if="${commentsPage.currPage>1}" class="md3-pager-item"
-                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" aria-label="上一页">&lt;</a>
+                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage-1}+'#comments'}" th:attr="aria-label=#{pager.prev}">&lt;</a>
                         <span th:if="${commentsPage.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">&lt;</span>
 
                         <th:block th:each="item : ${commentsPage.pageItems}">
@@ -206,11 +206,11 @@
                         </th:block>
 
                         <a th:if="${commentsPage.currPage<commentsPage.totalPage}" class="md3-pager-item"
-                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" aria-label="下一页">&gt;</a>
+                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.currPage+1}+'#comments'}" th:attr="aria-label=#{pager.next}">&gt;</a>
                         <span th:if="${commentsPage.currPage==commentsPage.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">&gt;</span>
 
                         <a th:if="${commentsPage.currPage<commentsPage.totalPage}" class="md3-pager-item"
-                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.totalPage}+'#comments'}" aria-label="尾页">»</a>
+                           th:href="@{'/detail/'+${swBlogPost.postId}+'?commentPage=' + ${commentsPage.totalPage}+'#comments'}" th:attr="aria-label=#{pager.last}">»</a>
                         <span th:if="${commentsPage.currPage==commentsPage.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">»</span>
                     </nav>
                 </th:block>
@@ -220,27 +220,27 @@
                     <input type="hidden" id="postId" name="postId" th:value="${swBlogPost.postId}">
                     <input type="hidden" id="parentCommentUserId" name="parentCommentUserId" value="0">
                     <div class="md3-reply-chip" id="replyChip" style="display:none">
-                        <span id="replyChipText">回复某人</span>
-                        <button type="button" onclick="cancelReply()" aria-label="取消回复">
+                        <span id="replyChipText" th:text="#{detail.reply.chip}">回复某人</span>
+                        <button type="button" onclick="cancelReply()" th:attr="aria-label=#{detail.reply.cancel}">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 6.3 19.7 4.9 18.3 11.2 12 4.9 5.7l1.4-1.4L12 10.6l4.9-6.3z"/></svg>
                         </button>
                     </div>
                     <div class="md3-field">
-                        <label for="commentBody">写下你的评论</label>
-                        <textarea id="commentBody" name="commentBody" required placeholder="写下你的评论…"></textarea>
+                        <label for="commentBody" th:text="#{detail.reply.label}">写下你的评论</label>
+                        <textarea id="commentBody" name="commentBody" required th:placeholder="#{detail.reply.placeholder}"></textarea>
                     </div>
                     <div class="md3-field md3-captcha-field md3-mt-16">
-                        <label for="verifyCode">验证码</label>
+                        <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
                         <div class="md3-captcha-row">
                             <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
-                                   placeholder="4 位验证码（点图片可换）" maxlength="4">
+                                   th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
                             <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                                 title="看不清？点击换一张" alt="验证码">
+                                 th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
                         </div>
                     </div>
                     <div class="md3-form-actions is-end">
-                        <button type="button" class="md3-btn is-text" onclick="cancelReply()">清空回复对象</button>
-                        <button type="button" class="md3-btn" onclick="reply()">提交评论</button>
+                        <button type="button" class="md3-btn is-text" onclick="cancelReply()" th:text="#{detail.reply.clear}">清空回复对象</button>
+                        <button type="button" class="md3-btn" onclick="reply()" th:text="#{detail.reply.submit}">提交评论</button>
                     </div>
                 </form>
             </section>
@@ -251,9 +251,9 @@
             <aside class="md3-card md3-sidecard" id="md3TocCard" hidden>
                 <div class="md3-sidecard-head">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v2H3V5Zm0 6h12v2H3v-2Zm0 6h8v2H3v-2Zm14-9 3 3-3 3-1.41-1.41L16.17 12l-1.41-1.41L17 9.17l-3-3Z"/></svg></span>
-                    <span class="md3-sidecard-title">本页目录</span>
+                    <span class="md3-sidecard-title" th:text="#{detail.toc}">本页目录</span>
                 </div>
-                <nav class="md3-toc" id="md3Toc" aria-label="本页目录"></nav>
+                <nav class="md3-toc" id="md3Toc" th:attr="aria-label=#{detail.toc}"></nav>
             </aside>
 
             <aside th:replace="header::side-announce"></aside>
@@ -262,8 +262,8 @@
             <aside class="md3-card md3-sidecard" th:if="${relatedPosts != null and !#lists.isEmpty(relatedPosts)}">
                 <div class="md3-sidecard-head">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2ZM9 20h6v1H9v-1Z"/></svg></span>
-                    <span class="md3-sidecard-title">相关文章</span>
-                    <span class="md3-side-count" th:text="|${#lists.size(relatedPosts)} 篇|">5 篇</span>
+                    <span class="md3-sidecard-title" th:text="#{detail.related_posts}">相关文章</span>
+                    <span class="md3-side-count" th:text="#{detail.related.count(${#lists.size(relatedPosts)})}">5 篇</span>
                 </div>
                 <ul class="md3-side-list">
                     <li th:each="rp : ${relatedPosts}">
@@ -283,9 +283,14 @@
 
 <script th:src="@{/js/public.js}"></script>
 <script th:src="@{/layui/layui.js}"></script>
-<script type="text/javascript">
+<script type="text/javascript" th:inline="javascript">
     layui.use(['jquery'], function () {
         var $ = layui.$;
+        var msgCollect = [[#{detail.collect}]];
+        var msgCollected = [[#{detail.collected}]];
+        var msgLike = [[#{detail.like}]];
+        var msgLiked = [[#{detail.liked}]];
+        var replyPrefix = [[#{detail.comment.reply_to('')}]];
 
         function toast(msg) { MD3.toast(msg); }
 
@@ -302,13 +307,13 @@
                     if (r.resultCode == 200) {
                         var next = !liked;
                         btn.setAttribute('aria-pressed', String(next));
-                        document.getElementById('collectLabel').textContent = next ? '已收藏' : '收藏';
+                        document.getElementById('collectLabel').textContent = next ? msgCollected : msgCollect;
                         var count = document.getElementById('collectCount');
                         count.textContent = Math.max(0, (parseInt(count.textContent, 10) || 0) + (next ? 1 : -1));
-                        toast(next ? '已加入收藏' : '已取消收藏');
+                        toast(next ? [[#{msg.collect_added}]] : [[#{msg.collect_removed}]]);
                     } else { toast(r.message); }
                 },
-                error: function () { btn.classList.remove('is-busy'); toast('操作失败，请稍后重试'); }
+                error: function () { btn.classList.remove('is-busy'); toast([[#{msg.op_failed}]]); }
             });
         };
 
@@ -322,12 +327,12 @@
                     btn.classList.remove('is-busy');
                     if (r.resultCode == 200 && r.data) {
                         btn.setAttribute('aria-pressed', String(r.data.liked));
-                        document.getElementById('likeLabel').textContent = r.data.liked ? '已点赞' : '点赞';
+                        document.getElementById('likeLabel').textContent = r.data.liked ? msgLiked : msgLike;
                         document.getElementById('likeCount').textContent = r.data.count;
-                        toast(r.data.liked ? '点赞成功' : '已取消点赞');
-                    } else { toast(r.message || '操作失败'); }
+                        toast(r.data.liked ? [[#{msg.like_success}]] : [[#{msg.like_removed}]]);
+                    } else { toast(r.message || [[#{msg.op_failed_plain}]]); }
                 },
-                error: function () { btn.classList.remove('is-busy'); toast('操作失败，请稍后重试'); }
+                error: function () { btn.classList.remove('is-busy'); toast([[#{msg.op_failed}]]); }
             });
         };
 
@@ -336,16 +341,16 @@
             var postId = btn.getAttribute('data-post-id');
             var url = window.location.origin + '/detail/' + postId;
             function afterCopy(ok) {
-                if (!ok) { toast('复制失败，请手动复制地址栏链接'); return; }
+                if (!ok) { toast([[#{msg.copy_failed}]]); return; }
                 $.ajax({
                     type: 'POST', url: '/share/' + postId,
                     success: function (r) {
                         if (r.resultCode == 200) {
                             document.getElementById('shareCount').textContent = r.data;
                         }
-                        toast('文章链接已复制，快分享给同学吧');
+                        toast([[#{msg.share_copied}]]);
                     },
-                    error: function () { toast('文章链接已复制'); }
+                    error: function () { toast([[#{msg.share_copied_plain}]]); }
                 });
             }
             if (navigator.clipboard && window.isSecureContext) {
@@ -380,10 +385,10 @@
                     if (r.resultCode == 200 && r.data) {
                         btn.setAttribute('aria-pressed', String(r.data.liked));
                         btn.querySelector('.md3-c-count').textContent = r.data.count;
-                        toast(r.data.liked ? '已赞这条评论' : '已取消点赞');
-                    } else { toast(r.message || '操作失败'); }
+                        toast(r.data.liked ? [[#{msg.comment_liked}]] : [[#{msg.comment_unliked}]]);
+                    } else { toast(r.message || [[#{msg.op_failed_plain}]]); }
                 },
-                error: function () { toast('操作失败，请稍后重试'); }
+                error: function () { toast([[#{msg.op_failed}]]); }
             });
         });
 
@@ -392,7 +397,7 @@
             var uid = this.getAttribute('data-uid');
             var nick = this.getAttribute('data-nick');
             $('#parentCommentUserId').val(uid);
-            $('#replyChipText').text('回复 @' + nick);
+            $('#replyChipText').text(replyPrefix + nick);
             $('#replyChip').show();
             document.getElementById('replyForm').scrollIntoView({behavior: 'smooth', block: 'center'});
             $('#commentBody').focus();
@@ -408,44 +413,44 @@
             var btn = this;
             var cid = btn.getAttribute('data-cid');
             var oldBody = btn.getAttribute('data-body');
-            MD3.prompt('编辑评论内容', {
-                title: '编辑评论',
+            MD3.prompt([[#{msg.comment.edit.prompt}]], {
+                title: [[#{msg.comment.edit.title}]],
                 multiline: true,
                 value: oldBody,
                 maxlength: 200
             }).then(function (text) {
                 if (text === null) { return; }
-                if (!String(text).trim()) { MD3.toast('内容不能为空'); return; }
+                if (!String(text).trim()) { MD3.toast([[#{msg.comment.empty_body}]]); return; }
                 $.ajax({
                     type: 'POST', url: '/editReply',
                     data: {commentId: cid, commentBody: text},
                     success: function (r) {
                         if (r.resultCode == 200) {
-                            toast('评论已更新');
+                            toast([[#{msg.comment.updated}]]);
                             window.location.reload();
                         } else { MD3.toast(r.message); }
                     },
-                    error: function () { MD3.toast('操作失败'); }
+                    error: function () { MD3.toast([[#{msg.op_failed_plain}]]); }
                 });
             });
         });
 
         $('#jieda').on('click', '.md3-report-btn', function () {
             var cid = this.getAttribute('data-cid');
-            MD3.prompt('请填写举报原因（可选）', {
-                title: '举报评论',
+            MD3.prompt([[#{msg.report.prompt}]], {
+                title: [[#{msg.report.title}]],
                 multiline: true,
                 maxlength: 120,
-                placeholder: '例如：广告、辱骂、灌水…'
+                placeholder: [[#{msg.report.placeholder}]]
             }).then(function (text) {
                 if (text === null) { return; }
                 $.ajax({
                     type: 'POST', url: '/reportComment',
                     data: {commentId: cid, reason: text || ''},
                     success: function (r) {
-                        toast(r.resultCode == 200 ? '举报已提交，感谢反馈' : (r.message || '提交失败'));
+                        toast(r.resultCode == 200 ? [[#{msg.report_success}]] : (r.message || [[#{msg.report_failed}]]));
                     },
-                    error: function () { MD3.toast('操作失败'); }
+                    error: function () { MD3.toast([[#{msg.op_failed_plain}]]); }
                 });
             });
         });
@@ -454,42 +459,42 @@
         window.reply = function () {
             var verifyCode = $("#verifyCode").val();
             if (verifyCode.trim().length !== 4) {
-                MD3.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.captcha_invalid}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return false;
             }
             var commentBody = $("#commentBody").val();
             if (isNull(commentBody)) {
-                MD3.alert('请输入评论内容', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.comment_required}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return false;
             }
             $.ajax({
                 type: 'POST', url: '/replyPost', data: $("#replyForm").serialize(),
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        MD3.toast('评论成功，正在刷新页面…');
+                        MD3.toast([[#{msg.comment_success}]]);
                         window.setTimeout(function () { window.location.reload(); }, 700);
                     } else { MD3.toast(result.message); }
                 },
-                error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
+                error: function () { MD3.alert([[#{msg.op_failed}]], {title: [[#{msg.reminder}]], icon: 'error'}); }
             });
         };
 
         window.delReply = function (commentId) {
-            MD3.confirm('确定删除这条评论吗？删除后无法恢复。', {
-                title: '删除评论',
+            MD3.confirm([[#{msg.delete_comment_confirm}]], {
+                title: [[#{msg.delete_comment.title}]],
                 danger: true,
-                okText: '删除'
+                okText: [[#{msg.delete.ok}]]
             }).then(function (ok) {
                 if (!ok) { return; }
                 $.ajax({
                     type: 'POST', url: '/delReply/' + commentId,
                     success: function (result) {
                         if (result.resultCode == 200) {
-                            MD3.toast('删除成功，正在刷新页面…');
+                            MD3.toast([[#{msg.comment_deleted}]]);
                             window.setTimeout(function () { window.location.reload(); }, 700);
                         } else { MD3.toast(result.message); }
                     },
-                    error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
+                    error: function () { MD3.alert([[#{msg.op_failed}]], {title: [[#{msg.reminder}]], icon: 'error'}); }
                 });
             });
         };

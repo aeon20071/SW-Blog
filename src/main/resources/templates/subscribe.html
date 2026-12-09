@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('邮件订阅')">
+<head th:replace="header::head-fragment(#{sub.title})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
@@ -10,61 +10,61 @@
         <span class="md3-auth-logo" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4.24-8 5-8-5V6l8 5 8-5v2.24Z"/></svg>
         </span>
-        <h1>订阅 SW-Blog 更新</h1>
-        <p>订阅后，每当站长发布新文章，你都会收到一封邮件通知。每封邮件都附带一键退订链接。</p>
+        <h1 th:text="#{sub.title}">订阅 SW-Blog 更新</h1>
+        <p th:text="#{sub.sub}">订阅后，每当站长发布新文章，你都会收到一封邮件通知。每封邮件都附带一键退订链接。</p>
     </div>
 
     <div th:if="${confirmed}" class="md3-notice-banner is-success">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.6-4.2-4.2 1.4-1.4 2.8 2.8 5.6-5.6 1.4 1.4-7 7Z"/></svg>
-        订阅已确认，后续新文章会发到你的邮箱。
+        <span th:text="#{sub.confirmed}">订阅已确认，后续新文章会发到你的邮箱。</span>
     </div>
     <div th:if="${confirmed != null and !confirmed}" class="md3-notice-banner is-error">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
-        确认链接无效或已过期，请重新订阅。
+        <span th:text="#{sub.invalid}">确认链接无效或已过期，请重新订阅。</span>
     </div>
     <div th:if="${unsubscribed}" class="md3-notice-banner is-success">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.6-4.2-4.2 1.4-1.4 2.8 2.8 5.6-5.6 1.4 1.4-7 7Z"/></svg>
-        已退订成功，你不会再收到更新邮件。
+        <span th:text="#{sub.unsubscribed}">已退订成功，你不会再收到更新邮件。</span>
     </div>
     <div th:if="${unsubscribed != null and !unsubscribed}" class="md3-notice-banner is-error">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
-        退订链接无效。
+        <span th:text="#{sub.unsubscribe_invalid}">退订链接无效。</span>
     </div>
     <div th:if="${!enabled}" class="md3-notice-banner is-error">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/></svg>
-        站点暂未开启邮件订阅，请联系站长。
+        <span th:text="#{sub.disabled}">站点暂未开启邮件订阅，请联系站长。</span>
     </div>
 
     <form id="subscribeForm" onsubmit="return false;" th:if="${enabled}">
         <div class="md3-field">
-            <label for="subEmail">邮箱</label>
+            <label for="subEmail" th:text="#{sub.field.email}">邮箱</label>
             <input type="email" id="subEmail" name="email" required placeholder="your@email.com">
         </div>
         <div class="md3-form-actions">
-            <button type="button" class="md3-btn is-large" onclick="submitSubscribe()">订阅更新</button>
+            <button type="button" class="md3-btn is-large" onclick="submitSubscribe()" th:text="#{sub.submit}">订阅更新</button>
         </div>
     </form>
 </main>
 
 <div th:replace="header::footer-fragment"></div>
 
-<script>
+<script th:inline="javascript">
     function submitSubscribe() {
         var email = document.getElementById('subEmail').value.trim();
-        if (!email) { MD3.alert('请输入邮箱地址', {title: '提醒', icon: 'error'}); return; }
+        if (!email) { MD3.alert([[#{msg.email_required}]], {title: [[#{msg.reminder}]], icon: 'error'}); return; }
         fetch('/subscribe', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'email=' + encodeURIComponent(email)
         }).then(function (r) { return r.json(); }).then(function (res) {
             var ok = res.resultCode === 200;
-            MD3.alert(res.message || (ok ? '操作成功' : '操作失败'), {
-                title: ok ? '订阅成功' : '订阅失败',
+            MD3.alert(res.message || (ok ? [[#{msg.op_success}]] : [[#{msg.op_failed_plain}]]), {
+                title: ok ? [[#{msg.sub_success}]] : [[#{msg.sub_failed}]],
                 icon: ok ? 'success' : 'error'
             });
             if (ok) { document.getElementById('subEmail').value = ''; }
         }).catch(function () {
-            MD3.alert('订阅失败，请稍后重试', {title: '订阅失败', icon: 'error'});
+            MD3.alert([[#{msg.sub_failed_retry}]], {title: [[#{msg.sub_failed}]], icon: 'error'});
         });
     }
 </script>

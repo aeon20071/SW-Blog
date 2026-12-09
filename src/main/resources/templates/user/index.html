@@ -1,35 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('用户中心')">
+<head th:replace="header::head-fragment(#{user.center.title})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
 
 <div class="md3-user-shell">
     <div class="md3-user-grid">
-        <nav class="md3-user-nav" aria-label="用户导航">
-            <span class="md3-user-nav-title">我的空间</span>
+        <nav class="md3-user-nav" th:attr="aria-label=#{user.nav.title}">
+            <span class="md3-user-nav-title" th:text="#{user.nav.title}">我的空间</span>
             <a th:href="@{${'/userCenter/'+swBlogUser.userId}}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.2 7.2 0 0 1 12 19.2Z"/></svg>
-                我的主页
+                <span th:text="#{user.nav.home}">我的主页</span>
             </a>
             <a th:href="@{/myCenter}" class="is-active">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg>
-                用户中心
+                <span th:text="#{user.nav.center}">用户中心</span>
             </a>
             <a th:href="@{/userSet}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.1 7.1 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94L14.4 2.81a.5.5 0 0 0-.5-.41h-3.8a.5.5 0 0 0-.5.41L9.24 5.35a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.7 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7.1 7.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.38.3.61.22l2.39-.96c.5.4 1.04.72 1.62.94l.36 2.54c.04.24.25.41.5.41h3.8c.25 0 .46-.17.5-.41l.36-2.54c.58-.22 1.12-.54 1.62-.94l2.39.96c.23.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
-                基本设置
+                <span th:text="#{user.nav.settings}">基本设置</span>
             </a>
         </nav>
 
         <main class="md3-user-card">
-            <h2>用户中心</h2>
+            <h2 th:text="#{user.center.title}">用户中心</h2>
             <div class="md3-tabs" id="md3CenterTabs" role="tablist">
                 <button type="button" class="md3-tab is-active" data-pane="pane-posts"
-                        th:text="|我发的帖（${swBlogPostCount}）|">我发的帖</button>
+                        th:text="#{user.center.posts(${swBlogPostCount})}">我发的帖</button>
                 <button type="button" class="md3-tab" data-pane="pane-collects"
-                        th:text="|我收藏的帖（${myCollectSWBlogPostCount}）|">我收藏的帖</button>
+                        th:text="#{user.center.collects(${myCollectSWBlogPostCount})}">我收藏的帖</button>
             </div>
 
             <div class="md3-pane is-active md3-mt-16" id="pane-posts">
@@ -40,14 +40,14 @@
                         <span class="md3-user-item-meta"
                               th:text="${#dates.format(swBlogPost.createTime, 'yyyy/MM/dd HH:mm')}">2021/08/01</span>
                         <span class="md3-user-item-meta"
-                              th:text="|${swBlogPost.postViews} 阅 / ${swBlogPost.postComments} 答|">0 阅 / 0 答</span>
-                        <a class="md3-btn is-text is-small" th:href="@{${'/editPostPage/'+swBlogPost.postId}}">编辑</a>
+                              th:text="|${swBlogPost.postViews} #{user.center.views} / ${swBlogPost.postComments} #{user.center.answers}|">0 阅 / 0 答</span>
+                        <a class="md3-btn is-text is-small" th:href="@{${'/editPostPage/'+swBlogPost.postId}}" th:text="#{user.center.edit}">编辑</a>
                         <button type="button" class="md3-btn is-danger-text is-small"
                                 th:attr="data-post-id=${swBlogPost.postId}"
-                                onclick="delPost(this.getAttribute('data-post-id'))">删除</button>
+                                onclick="delPost(this.getAttribute('data-post-id'))" th:text="#{user.center.delete}">删除</button>
                     </li>
                 </ul>
-                <div class="md3-user-empty" th:if="${#lists.isEmpty(swBlogPostList)}">还没有发布过帖子，去写一篇吧</div>
+                <div class="md3-user-empty" th:if="${#lists.isEmpty(swBlogPostList)}" th:text="#{user.center.posts.empty}">还没有发布过帖子，去写一篇吧</div>
             </div>
 
             <div class="md3-pane md3-mt-16" id="pane-collects">
@@ -55,10 +55,10 @@
                     <li th:each="swBlogPost : ${collectRecords}">
                         <a class="md3-user-item-title" th:href="@{${'/detail/'+swBlogPost.postId}}" target="_blank" rel="noopener"
                            th:text="${swBlogPost.postTitle}">SW-Blog开源啦</a>
-                        <span class="md3-user-item-meta" th:text="|${swBlogPost.postCollects} 人收藏|">0 人收藏</span>
+                        <span class="md3-user-item-meta" th:text="|${swBlogPost.postCollects} #{user.center.collect.meta}|">0 人收藏</span>
                     </li>
                 </ul>
-                <div class="md3-user-empty" th:if="${#lists.isEmpty(collectRecords)}">还没有收藏的帖子</div>
+                <div class="md3-user-empty" th:if="${#lists.isEmpty(collectRecords)}" th:text="#{user.center.collects.empty}">还没有收藏的帖子</div>
             </div>
         </main>
     </div>
@@ -82,25 +82,25 @@
         });
     })();
 </script>
-<script type="text/javascript">
+<script type="text/javascript" th:inline="javascript">
     layui.use(['jquery'], function () {
         var $ = layui.$;
         window.delPost = function (postId) {
-            MD3.confirm('确定删除这篇文章吗？删除后无法恢复。', {
-                title: '删除文章',
+            MD3.confirm([[#{msg.delete_post_confirm}]], {
+                title: [[#{msg.delete_post.title}]],
                 danger: true,
-                okText: '删除'
+                okText: [[#{msg.delete.ok}]]
             }).then(function (ok) {
                 if (!ok) { return; }
                 $.ajax({
                     type: 'POST', url: '/delPost/' + postId,
                     success: function (result) {
                         if (result.resultCode == 200) {
-                            MD3.toast('删除成功，正在刷新…');
+                            MD3.toast([[#{msg.delete_success}]]);
                             window.setTimeout(function () { window.location.reload(); }, 500);
                         } else { MD3.toast(result.message); }
                     },
-                    error: function () { MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'}); }
+                    error: function () { MD3.alert([[#{msg.op_failed}]], {title: [[#{msg.reminder}]], icon: 'error'}); }
                 });
             });
         };

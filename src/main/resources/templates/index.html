@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('软件协会官方博客')">
+<head th:replace="header::head-fragment(#{site.tagline})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
@@ -9,11 +9,11 @@
     <div class="md3-container md3-hero-inner">
         <div class="md3-hero-copy">
             <p class="md3-hero-eyebrow">SW-BLOG · SOFTWARE ASSOCIATION</p>
-            <h1 class="md3-hero-title">软件协会<br>官方博客</h1>
-            <p class="md3-hero-sub">分享技术、记录活动，连接每一个热爱写代码的你。</p>
+            <h1 class="md3-hero-title" th:text="#{hero.title}">软件协会官方博客</h1>
+            <p class="md3-hero-sub" th:text="#{hero.sub}">分享技术、记录活动，连接每一个热爱写代码的你。</p>
             <div class="md3-hero-actions">
-                <a th:href="@{/addPostPage}" class="md3-btn is-large">开始写作</a>
-                <a href="#post-list" class="md3-btn is-text is-large">浏览文章</a>
+                <a th:href="@{/addPostPage}" class="md3-btn is-large" th:text="#{hero.cta.write}">开始写作</a>
+                <a href="#post-list" class="md3-btn is-text is-large" th:text="#{hero.cta.browse}">浏览文章</a>
             </div>
         </div>
         <div class="md3-hero-art" aria-hidden="true">
@@ -39,23 +39,23 @@
         <section class="md3-card">
             <div class="md3-filterbar">
                 <a class="md3-chip" th:href="@{/index(keyword=${keyword},categoryId=${categoryId})}"
-                   th:classappend="${period == null and (orderBy == null or orderBy == '')} ? 'is-active' : ''">默认</a>
+                   th:classappend="${period == null and (orderBy == null or orderBy == '')} ? 'is-active' : ''" th:text="#{filter.default}">默认</a>
                 <a class="md3-chip" th:classappend="${period == 'hot7'} ? 'is-active' : ''"
-                   th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId})}">周榜</a>
+                   th:href="@{/index(period='hot7',keyword=${keyword},categoryId=${categoryId})}" th:text="#{filter.week}">周榜</a>
                 <a class="md3-chip" th:classappend="${period == 'hot30'} ? 'is-active' : ''"
-                   th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId})}">月榜</a>
+                   th:href="@{/index(period='hot30',keyword=${keyword},categoryId=${categoryId})}" th:text="#{filter.month}">月榜</a>
                 <span class="md3-filter-right md3-hide-mobile">
                     <a class="md3-chip" th:href="@{/index(orderBy='new',period=${period},keyword=${keyword},categoryId=${categoryId})}"
-                       th:classappend="${orderBy == 'new'} ? 'is-active' : ''">按最新</a>
+                       th:classappend="${orderBy == 'new'} ? 'is-active' : ''" th:text="#{filter.latest}">按最新</a>
                     <a class="md3-chip" th:href="@{/index(orderBy='comment',period=${period},keyword=${keyword},categoryId=${categoryId})}"
-                       th:classappend="${orderBy == 'comment'} ? 'is-active' : ''">按热议</a>
+                       th:classappend="${orderBy == 'comment'} ? 'is-active' : ''" th:text="#{filter.hot}">按热议</a>
                 </span>
             </div>
 
             <th:block th:if="${#lists.isEmpty(pageResult.list)}">
                 <div class="md3-empty">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V5h14v14ZM7 7h10v2H7V7Zm0 4h10v2H7v-2Zm0 4h7v2H7v-2Z"/></svg>
-                    没有相关数据
+                    <span th:text="#{list.empty}">没有相关数据</span>
                 </div>
             </th:block>
 
@@ -75,11 +75,11 @@
                             <div class="md3-post-meta">
                                 <a th:href="@{${'/userCenter/'+swBlogPostListEntity.publishUserId}}" th:text="${swBlogPostListEntity.nickName}">软件协会会员</a>
                                 <span th:text="${#dates.format(swBlogPostListEntity.createTime, 'yyyy-MM-dd HH:mm')}">刚刚</span>
-                                <span class="md3-stat" title="点赞">
+                                <span class="md3-stat" th:attr="title=#{list.title.collect}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
                                     <th:block th:text="${swBlogPostListEntity.postCollects}">0</th:block>
                                 </span>
-                                <span class="md3-stat" title="评论">
+                                <span class="md3-stat" th:attr="title=#{list.title.comment}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Z"/></svg>
                                     <th:block th:text="${swBlogPostListEntity.postComments}">0</th:block>
                                 </span>
@@ -89,15 +89,15 @@
                 </ul>
 
                 <!-- 分页 -->
-                <nav class="md3-pager" aria-label="分页">
+                <nav class="md3-pager" th:attr="aria-label=#{pager.aria}">
                     <a th:if="${pageResult.currPage>1}" class="md3-pager-item"
                        th:href="@{/index(period=${period},page=1,keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                       aria-label="首页">«</a>
+                       th:attr="aria-label=#{pager.first}">«</a>
                     <span th:if="${pageResult.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">«</span>
 
                     <a th:if="${pageResult.currPage>1}" class="md3-pager-item"
                        th:href="@{/index(period=${period},page=${pageResult.currPage-1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                       aria-label="上一页">&lt;</a>
+                       th:attr="aria-label=#{pager.prev}">&lt;</a>
                     <span th:if="${pageResult.currPage==1}" class="md3-pager-item is-disabled" aria-hidden="true">&lt;</span>
 
                     <th:block th:each="item : ${pageResult.pageItems}">
@@ -111,12 +111,12 @@
 
                     <a th:if="${pageResult.currPage<pageResult.totalPage}" class="md3-pager-item"
                        th:href="@{/index(period=${period},page=${pageResult.currPage+1},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                       aria-label="下一页">&gt;</a>
+                       th:attr="aria-label=#{pager.next}">&gt;</a>
                     <span th:if="${pageResult.currPage==pageResult.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">&gt;</span>
 
                     <a th:if="${pageResult.currPage<pageResult.totalPage}" class="md3-pager-item"
                        th:href="@{/index(period=${period},page=${pageResult.totalPage},keyword=${keyword},categoryId=${categoryId},orderBy=${orderBy})}"
-                       aria-label="尾页">»</a>
+                       th:attr="aria-label=#{pager.last}">»</a>
                     <span th:if="${pageResult.currPage==pageResult.totalPage}" class="md3-pager-item is-disabled" aria-hidden="true">»</span>
                 </nav>
             </th:block>

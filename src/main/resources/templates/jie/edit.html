@@ -1,27 +1,27 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="header::head-fragment('编辑文章')">
+<head th:replace="header::head-fragment(#{editor.title.edit})">
 </head>
 <body>
 <div th:replace="header::header-fragment"></div>
 
 <main class="md3-container">
     <section class="md3-card md3-editor-card">
-        <h1>编辑文章</h1>
+        <h1 th:text="#{editor.title.edit}">编辑文章</h1>
 
         <form method="post" id="postForm" onsubmit="return false;" action="##">
             <input type="hidden" id="postId" th:value="${swBlogPost.postId}">
 
             <div class="md3-form-grid">
                 <div class="md3-field">
-                    <label for="postTitle">文章标题</label>
+                    <label for="postTitle" th:text="#{editor.field.title}">文章标题</label>
                     <input type="text" id="postTitle" name="postTitle" required autocomplete="off"
-                           placeholder="输入文章标题" th:value="${swBlogPost.postTitle}">
+                           th:placeholder="#{editor.placeholder.title}" th:value="${swBlogPost.postTitle}">
                 </div>
                 <div class="md3-field">
-                    <label for="postCategoryId">所属专栏</label>
+                    <label for="postCategoryId" th:text="#{editor.field.category}">所属专栏</label>
                     <select name="class" id="postCategoryId">
-                        <option value="0">选择所在专栏</option>
+                        <option value="0" th:text="#{editor.placeholder.category}">选择所在专栏</option>
                         <th:block th:unless="${null == swBlogPostCategories}">
                             <th:block th:each="c : ${swBlogPostCategories}">
                                 <option th:value="${c.categoryId}" th:text="${c.categoryName}"
@@ -32,56 +32,56 @@
                 </div>
 
                 <div class="md3-field is-wide">
-                    <label for="postSummary">文章摘要</label>
+                    <label for="postSummary" th:text="#{editor.field.summary}">文章摘要</label>
                     <input type="text" id="postSummary" name="postSummary" autocomplete="off"
-                           placeholder="用于列表与 SEO 描述，可留空" th:value="${swBlogPost.postSummary}">
+                           th:placeholder="#{editor.placeholder.summary}" th:value="${swBlogPost.postSummary}">
                 </div>
 
                 <div class="md3-field">
-                    <label for="postCover">封面图地址</label>
+                    <label for="postCover" th:text="#{editor.field.cover}">封面图地址</label>
                     <input type="text" id="postCover" name="postCover" autocomplete="off"
-                           placeholder="可留空" th:value="${swBlogPost.postCover}">
+                           th:placeholder="#{editor.placeholder.cover}" th:value="${swBlogPost.postCover}">
                 </div>
                 <div class="md3-field">
-                    <label for="tags">标签</label>
+                    <label for="tags" th:text="#{editor.field.tags}">标签</label>
                     <input type="text" id="tags" name="tags" autocomplete="off"
-                           placeholder="多个用逗号分隔" th:value="${postTags}">
+                           th:placeholder="#{editor.placeholder.tags}" th:value="${postTags}">
                 </div>
             </div>
 
             <div class="md3-mt-24">
-                <div class="md3-editor-tabs" role="group" aria-label="编辑器模式">
+                <div class="md3-editor-tabs" role="group" th:attr="aria-label=#{editor.mode.aria}">
                     <div class="md3-segment">
-                        <button type="button" id="btnEditorRich" onclick="switchEditor('rich')">富文本</button>
-                        <button type="button" id="btnEditorMd" onclick="switchEditor('md')">Markdown</button>
+                        <button type="button" id="btnEditorRich" onclick="switchEditor('rich')" th:text="#{editor.mode.rich}">富文本</button>
+                        <button type="button" id="btnEditorMd" onclick="switchEditor('md')" th:text="#{editor.mode.md}">Markdown</button>
                     </div>
                 </div>
                 <!-- 避免 DOM id 与库全局变量 window.wangEditor 冲突 -->
                 <div class="md3-editor-wrap">
-                    <div id="postEditor" name="postContent" required placeholder="详细描述"
+                    <div id="postEditor" name="postContent" required th:placeholder="#{editor.placeholder.detail}"
                          style="height: auto;" th:utext="${swBlogPost.postContent}"></div>
                 </div>
-                <textarea id="mdContent" name="mdContent" class="md3-input" placeholder="Markdown 原文"
+                <textarea id="mdContent" name="mdContent" class="md3-input" th:placeholder="#{editor.placeholder.md}"
                           style="display:none; min-height: 280px; font-family: ui-monospace, Consolas, monospace; line-height: 1.7"
                           th:text="${swBlogPost.postSource}"></textarea>
                 <input type="hidden" id="postFormat" name="postFormat"
                        th:value="${swBlogPost.postFormat != null and swBlogPost.postFormat == 1} ? '1' : '0'">
-                <p class="md3-editor-hint">富文本支持图片直接拖入；Markdown 语法会在保存时转换为安全的 HTML。</p>
+                <p class="md3-editor-hint" th:text="#{editor.hint.rich_edit}">富文本支持图片直接拖入；Markdown 语法会在保存时转换为安全的 HTML。</p>
             </div>
 
             <div class="md3-field md3-captcha-field md3-mt-24">
-                <label for="verifyCode">验证码</label>
+                <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
                 <div class="md3-captcha-row">
                     <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
-                           placeholder="4 位验证码（点图片可换）" maxlength="4">
+                           th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
                     <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                         title="看不清？点击换一张" alt="验证码">
+                         th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
                 </div>
             </div>
 
             <div class="md3-form-actions is-end">
-                <a class="md3-btn is-text" th:href="@{'/detail/'+${swBlogPost.postId}}">取消</a>
-                <button class="md3-btn" type="button" onclick="editSWBlogPost()">保存并发布</button>
+                <a class="md3-btn is-text" th:href="@{'/detail/'+${swBlogPost.postId}}" th:text="#{editor.cancel}">取消</a>
+                <button class="md3-btn" type="button" onclick="editSWBlogPost()" th:text="#{editor.save_publish}">保存并发布</button>
             </div>
         </form>
     </section>
@@ -94,7 +94,7 @@
 <!-- wangEditor -->
 <script type="text/javascript" th:src="@{/js/vendor/wangEditor.min.js}"></script>
 
-<script type="text/javascript">
+<script type="text/javascript" th:inline="javascript">
     layui.use(['jquery'], function () {
         var $ = layui.$;
         var editorD;
@@ -128,7 +128,7 @@
                 if (result != null && result.resultCode == 200) {
                     result.data.forEach(function (img) { insertImgFn(img); });
                 } else {
-                    MD3.alert('图片插入失败，请稍后重试', {title: '上传失败', icon: 'error'});
+                    MD3.alert([[#{msg.img_failed}]], {title: [[#{msg.upload_failed.title}]], icon: 'error'});
                 }
             }
         };
@@ -149,17 +149,17 @@
             var postId = $("#postId").val();
             var postTitle = $("#postTitle").val();
             if (isNull(postTitle)) {
-                MD3.alert('请输入文章标题', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.title_required}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return;
             }
             var verifyCode = $("#verifyCode").val();
             if (verifyCode.trim().length !== 4) {
-                MD3.alert('请输入 4 位验证码（不区分大小写）', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.captcha_invalid}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return;
             }
             var postCategoryId = $('#postCategoryId option:selected').val();
             if (isNull(postCategoryId)) {
-                MD3.alert('请选择所属专栏', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.category_required}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return;
             }
 
@@ -167,7 +167,7 @@
             var postContent = isMd ? document.getElementById('mdContent').value : editorD.txt.html();
 
             if (!validLength(postContent, 100000)) {
-                MD3.alert('内容超出长度限制', {title: '提醒', icon: 'error'});
+                MD3.alert([[#{msg.too_long}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 return;
             }
             var url = '/editPost';
@@ -186,14 +186,14 @@
                 data: data,
                 success: function (result) {
                     if (result.resultCode == 200) {
-                        MD3.toast('保存成功，正在返回文章…');
+                        MD3.toast([[#{msg.save_success_post}]]);
                         window.setTimeout(function () { window.location.href = '/detail/' + postId; }, 600);
                     } else {
                         MD3.toast(result.message);
                     }
                 },
                 error: function () {
-                    MD3.alert('操作失败，请稍后重试', {title: '提醒', icon: 'error'});
+                    MD3.alert([[#{msg.op_failed}]], {title: [[#{msg.reminder}]], icon: 'error'});
                 }
             });
         };

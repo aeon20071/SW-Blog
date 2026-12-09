@@ -698,6 +698,13 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **顶栏下拉锚定**：外观面板、通知面板由 `body` 级固定定位（右上角固定悬浮）改为挂载到对应按钮的 `.md3-menu-anchor` 容器，绝对定位在按钮正下方、右缘对齐；语言菜单本就锚定按钮，三者行为一致。窄屏仍走底部弹层；后台外观按钮未包锚点容器，沿用原固定面板。
 - **验证码对齐**：登录 / 注册 / 发文 / 编辑 / 评论五处验证码改为「标签独占一行，输入框与验证码图片同行居中」结构，图片固定 132×48、与输入框顶边对齐；修正原先图片相对整个字段（含上方标签）垂直居中导致的错位。
 
+### v3.12.0 · 前台中英文国际化：消息键全量接入并补全英文（2026-12-09）
+
+- **消息体系落地**：复用既有 `MessageSource`（`spring.messages.basename=i18n/messages`）与 `LocaleChangeInterceptor`，将前台模板原先硬编码的可见文案全部抽为分段消息键（`nav / site / footer / side / hero / filter / list / pager / login / reg / user / home / set / search / tag / subscribe / detail / editor / error / msg` 等），`messages_zh_CN.properties`、`messages_en_US.properties` 与回退件 `messages.properties` 各 313 键，键集完全一致；模板引用键经比对无缺失。
+- **覆盖前台页面**：顶栏 / 首页、登录、注册、用户主页、个人中心、设置、搜索、标签、订阅、文章详情、发文 / 编辑页及自定义错误页（400 / 403 / 404 / 5xx）均接入消息解析；带参数文案用 `{0}` / `{1}` 占位（评论数、关注 / 粉丝数、文章数、版本数等）。
+- **脚本文案同步**：内联 `<script>` 中的弹窗 / Toast / 确认 / 举报 / 评论编辑等中文提示改为 Thymeleaf JS 内联（`th:inline="javascript"` + `[[#{key}]]`）；需拼接昵称的回复前缀先渲染为常量再与昵称拼接。
+- **范围边界**：本轮只动前台模板与消息属性文件，不改动数据库与既有表结构；数据库存储的动态内容（昵称、标题、分类名、城市、签名、等级标签等）仍按原文展示。后台管理页面、服务端枚举标签与接口返回提示暂保留中文，留待后续版本接入。
+
 ## 8. 许可证 License
 
 本项目遵循 **GPL-3.0** 开源协议，详见 [LICENSE](LICENSE)。项目中引用的第三方 JS / CSS 库保留其各自原始版权声明。
