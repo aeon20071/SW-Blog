@@ -44,8 +44,8 @@ public class SWBlogAuditLogServiceImpl implements SWBlogAuditLogService {
         try {
             auditLogMapper.insert(log);
         } catch (Exception e) {
-            // 未执行 v5 迁移脚本时审计表不存在，不应阻断业务主流程
-            logger.warn("审计日志写入失败（请先执行 SW-SQL-upgrade-v5.sql）：{}", e.getMessage());
+            // 审计表不存在时不应阻断业务主流程（Flyway 迁移会补齐表结构）
+            logger.warn("审计日志写入失败（请先检查数据库审计表）：{}", e.getMessage());
         }
     }
 
@@ -54,7 +54,7 @@ public class SWBlogAuditLogServiceImpl implements SWBlogAuditLogService {
         try {
             return auditLogMapper.selectRecent(limit);
         } catch (Exception e) {
-            logger.warn("审计日志读取失败（请先执行 SW-SQL-upgrade-v5.sql）：{}", e.getMessage());
+            logger.warn("审计日志读取失败（请先检查数据库审计表）：{}", e.getMessage());
             return new ArrayList<>();
         }
     }

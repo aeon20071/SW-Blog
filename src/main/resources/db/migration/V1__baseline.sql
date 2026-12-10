@@ -1,5 +1,5 @@
 -- Flyway V1 baseline: 全新数据库执行当前完整 schema 与演示数据。
--- 已有数据库由 baseline-version=10 接管，本脚本会被跳过，历史升级仍使用根目录 SW-SQL-upgrade-v*.sql。
+-- 已有数据库由 baseline-version=10 接管，本脚本会被跳过；历史逐版本升级脚本已移除。
 /*
  SW-Blog 初始化脚本 · 信息学院软件协会官方博客
  数据按「大学软件协会」定位重制：协会公告 / 技术分享 / 活动回顾 / 学习资源 / 问答讨论 / 项目展示 / 招新纳新
@@ -336,25 +336,33 @@ INSERT INTO `tb_post_category` (`category_id`,`category_name`,`category_rank`,`i
 /* ---------- 会员 ---------- */
 INSERT INTO `tb_sw_blog_user` (`user_id`,`login_name`,`password_md5`,`nick_name`,`head_img_url`,`gender`,`location`,`introduce`,`user_status`,`last_login_time`,`create_time`) VALUES
 (1,'swa@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','软件协会','/images/avatar/default.png','未知','信院','信息学院软件协会官方账号',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(2,'teacher@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','李老师','/images/avatar/1.jpg','未知','信院','协会指导老师·软件工程',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(3,'president@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','会长阿泽','/images/avatar/2.jpg','男','信院','软件协会会长·后端方向',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(4,'zhou@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部小舟','/images/avatar/3.jpeg','男','信院','技术部负责人·Java/Spring',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(5,'ning@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','前端阿柠','/images/avatar/4.png','女','信院','前端与设计·Vue 爱好者',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(6,'chen@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','算法阿宸','/images/avatar/5.jpg','男','信院','算法组·ACM 集训队',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(7,'man@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','计科小满','/images/avatar/6.png','女','信院','2025级计科·正在学 Java',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(8,'lu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新生小鹿','/images/avatar/00.jpg','未知','信院','2026级新生·请多指教',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
-(9,'backend@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','后端阿远','/images/avatar/2.jpg','男','信院','大三·后端方向',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(10,'tuantuan@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','前端团子','/images/avatar/4.png','女','信院','大二·CSS 爱好者',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(11,'zhou2@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','算法老周','/images/avatar/5.jpg','男','信院','研一·图论方向',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(12,'ke@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','测试小柯','/images/avatar/6.png','女','信院','大二·质量保障',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(13,'kai@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','运维阿凯','/images/avatar/3.jpeg','男','信院','大三·部署与 Linux',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(14,'you@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计阿柚','/images/avatar/00.jpg','女','信院','大三·UI 与交互',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(15,'yue@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新生阿越','/images/avatar/1.jpg','男','信院','2026级·计算机',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(16,'he@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新生阿禾','/images/avatar/4.png','女','信院','2026级·软工',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(17,'lin@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','大数据老林','/images/avatar/5.jpg','男','信院','大四·数据分析',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(18,'mo@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','安卓小默','/images/avatar/2.jpg','男','信院','大二·移动端',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(19,'cheng@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','产品阿澄','/images/avatar/6.png','女','信院','大三·产品与文档',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
-(20,'juzi@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','考研橘子','/images/avatar/00.jpg','女','信院','大四·备考中',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR));
+(2,'teacher@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','指导老师-陈慕远','/images/avatar/1.jpg','男','信院','协会指导老师·软件工程',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(3,'president@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','主席-刘洆洆','/images/avatar/12.jpg','男','信院','软件协会主席·后端方向',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(4,'zhou@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-周亦桁','/images/avatar/3.jpeg','男','信院','技术部部长·Java/Spring',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(5,'ning@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计部-宁晚柠','/images/avatar/2.jpg','女','信院','设计部·视觉与插画',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(6,'chen@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','算法部-陈屿宸','/images/avatar/5.jpg','男','信院','算法部·ACM 集训队',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(7,'man@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-满知夏','/images/avatar/00.jpg','女','信院','2025级计科·Web 前端',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(8,'lu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新生-陆知遥','/images/avatar/4.png','未知','信院','2026级新生·请多指教',0,DATE_SUB(NOW(), INTERVAL 2 HOUR),DATE_SUB(NOW(), INTERVAL 2160 HOUR)),
+(9,'backend@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-袁景行','/images/avatar/16.jpeg','男','信院','大三·后端方向',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(10,'tuantuan@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','活动部-团子','/images/avatar/6.png','未知','信院','大二·活动运营',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(11,'zhou2@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','算法部-周砚舟','/images/avatar/18.jpg','男','信院','研一·图论方向',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(12,'ke@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','测试组-柯然','/images/avatar/7.jpg','未知','信院','大二·质量保障',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(13,'kai@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','运维组-凯文','/images/avatar/10.jpg','未知','信院','大三·部署与 Linux',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(14,'you@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计部-尤柚','/images/avatar/8.jpg','女','信院','大三·UI 与交互',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(15,'yue@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-岳朗','/images/avatar/25.jpg','男','信院','2026级·计算机',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(16,'he@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计部-何清禾','/images/avatar/13.jpg','女','信院','2026级·软工',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(17,'lin@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','大数据组-林叙白','/images/avatar/26.jpg','男','信院','大四·数据分析',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(18,'mo@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','移动端-莫寒','/images/avatar/15.jpeg','未知','信院','大二·移动端',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(19,'cheng@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','产品部-程澄','/images/avatar/14.jpg','未知','信院','大三·产品与文档',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(20,'juzi@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','考研组-橘子','/images/avatar/11.jpg','未知','信院','大四·备考中',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(21,'lin2@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计部-林申燊','/images/avatar/17.jpg','女','信院','设计部·视觉设计',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(22,'shen@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-沈砚','/images/avatar/28.jpg','女','信院','大三·全栈方向',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(23,'xu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','新媒体-徐念','/images/avatar/19.jpg','女','信院','大二·推送与运营',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(24,'gu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','设计部-顾晚','/images/avatar/20.jpg','女','信院','大一·海报与排版',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(25,'tang@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-唐棠','/images/avatar/21.jpg','女','信院','大三·数据可视化',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(26,'jiang@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','算法部-江迟','/images/avatar/22.jpg','女','信院','研一·机器学习',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(27,'wu@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','技术部-吴桐','/images/avatar/24.png','未知','信院','大二·后端开发',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)),
+(28,'zhao@swa.edu.cn','e10adc3949ba59abbe56e057f20f883e','活动部-赵岚','/images/avatar/27.jpg','未知','信院','大一·活动组织',0,DATE_SUB(NOW(), INTERVAL 300 HOUR),DATE_SUB(NOW(), INTERVAL 300 HOUR)));
 
 /* ---------- v3.0.0 角色授权：站长 / 管理员 / 编辑 / 认证作者 ---------- */
 UPDATE `tb_sw_blog_user` SET `user_role`=4 WHERE `login_name`='swa@swa.edu.cn';

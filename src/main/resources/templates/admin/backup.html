@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="admin/common/head_Component::head('数据备份 · SW-Blog 后台')"></head>
+<head th:replace="admin/common/head-component::head('数据备份 · SW-Blog 后台')"></head>
 <body class="admin-body">
 <div class="admin-shell">
-    <div th:replace="admin/common/nav_Component::nav('backup')"></div>
+    <div th:replace="admin/common/nav-component::nav('backup')"></div>
     <div class="admin-main">
-        <div th:replace="admin/common/top2_Component::top('数据备份与恢复', '导出完整 SQL 备份，或从 SQL 脚本恢复')"></div>
+        <div th:replace="admin/common/top-component::top('数据备份与恢复', '导出完整 SQL 备份，或从 SQL 脚本恢复')"></div>
 
         <main class="admin-content">
             <div class="admin-page-head">
@@ -53,8 +53,8 @@
                     <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
                     <div class="admin-form-row">
                         <div class="md3-field">
-                            <label for="sqlFile">SQL 脚本文件</label>
                             <input class="md3-input" id="sqlFile" type="file" name="sqlFile" accept=".sql,text/plain" required>
+                            <label for="sqlFile">SQL 脚本文件</label>
                         </div>
                         <button type="submit" class="md3-btn is-danger">执行恢复</button>
                     </div>

@@ -43,14 +43,15 @@ class SWBlogSearchIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         String html = result.getResponse().getContentAsString();
         assertTrue(html.contains("<mark>搜索专项</mark>"), html.substring(0, Math.min(500, html.length())));
-        assertTrue(html.contains("找到 <strong>"), html);
+        // v3.12.0 i18n：结果数走消息键 search.result.found，渲染为纯文本而非 <strong> 标签
+        assertTrue(html.contains("找到 1 篇"), html);
     }
 
     @Test
     void multipleTermsAreAnded() throws Exception {
         MvcResult hit = mvc.perform(get("/search").param("keyword", "搜索专项 唯一标记"))
                 .andExpect(status().isOk()).andReturn();
-        assertTrue(hit.getResponse().getContentAsString().contains("找到 <strong>1</strong>"));
+        assertTrue(hit.getResponse().getContentAsString().contains("找到 1 篇"));
 
         MvcResult miss = mvc.perform(get("/search").param("keyword", "搜索专项 完全不存在的词"))
                 .andExpect(status().isOk()).andReturn();

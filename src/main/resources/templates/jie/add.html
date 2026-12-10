@@ -5,82 +5,91 @@
 <body>
 <div th:replace="header::header-fragment"></div>
 
-<main class="md3-container">
+<main class="md3-container is-medium">
     <section class="md3-card md3-editor-card">
-        <h1 th:text="#{editor.title.add}">发布文章</h1>
+        <div class="md3-editor-head">
+            <h1 th:text="#{editor.title.add}">发布文章</h1>
+            <p th:text="#{editor.sub}">填写标题与专栏后即可发布；未完成的内容可以先存为草稿。</p>
+        </div>
 
         <form method="post" id="postForm" onsubmit="return false;" action="##">
-            <div class="md3-form-grid">
-                <div class="md3-field">
-                    <label for="postTitle" th:text="#{editor.field.title}">文章标题</label>
-                    <input type="text" id="postTitle" name="postTitle" required autocomplete="off" th:placeholder="#{editor.placeholder.title}">
-                </div>
-                <div class="md3-field">
-                    <label for="postCategoryId" th:text="#{editor.field.category}">所属专栏</label>
-                    <select name="class" id="postCategoryId">
-                        <option value="0" th:text="#{editor.placeholder.category}">选择所在专栏</option>
-                        <th:block th:unless="${null == swBlogPostCategories}">
-                            <th:block th:each="c : ${swBlogPostCategories}">
-                                <option th:value="${c.categoryId}" th:text="${c.categoryName}">提问</option>
+            <div class="md3-editor-body">
+                <div class="md3-form-grid">
+                    <div class="md3-field is-wide">
+                        <input type="text" id="postTitle" name="postTitle" required autocomplete="off" th:placeholder="#{editor.placeholder.title}">
+                        <label for="postTitle" th:text="#{editor.field.title}">文章标题</label>
+                    </div>
+                    <div class="md3-field">
+                        <select name="class" id="postCategoryId">
+                            <option value="0" th:text="#{editor.placeholder.category}">选择所在专栏</option>
+                            <th:block th:unless="${null == swBlogPostCategories}">
+                                <th:block th:each="c : ${swBlogPostCategories}">
+                                    <option th:value="${c.categoryId}" th:text="${c.categoryName}">提问</option>
+                                </th:block>
                             </th:block>
-                        </th:block>
-                    </select>
-                </div>
+                        </select>
+                        <label for="postCategoryId" th:text="#{editor.field.category}">所属专栏</label>
+                    </div>
+                    <div class="md3-field">
+                        <input type="text" id="tags" name="tags" autocomplete="off" th:placeholder="#{editor.placeholder.tags}">
+                        <label for="tags" th:text="#{editor.field.tags}">标签</label>
+                    </div>
 
-                <div class="md3-field is-wide">
-                    <label for="postSummary" th:text="#{editor.field.summary}">文章摘要</label>
-                    <input type="text" id="postSummary" name="postSummary" autocomplete="off"
-                           th:placeholder="#{editor.placeholder.summary}">
-                </div>
+                    <div class="md3-field is-wide">
+                        <input type="text" id="postSummary" name="postSummary" autocomplete="off"
+           th:placeholder="#{editor.placeholder.summary}">
+                        <label for="postSummary" th:text="#{editor.field.summary}">文章摘要</label>
+                    </div>
 
-                <div class="md3-field">
-                    <label for="postCover" th:text="#{editor.field.cover}">封面图地址</label>
-                    <input type="text" id="postCover" name="postCover" autocomplete="off" th:placeholder="#{editor.placeholder.cover}">
-                </div>
-                <div class="md3-field">
-                    <label for="tags" th:text="#{editor.field.tags}">标签</label>
-                    <input type="text" id="tags" name="tags" autocomplete="off" th:placeholder="#{editor.placeholder.tags}">
-                </div>
-
-                <div class="md3-field">
-                    <label for="scheduledTime" th:text="#{editor.field.scheduled}">定时发布</label>
-                    <input type="datetime-local" id="scheduledTime" name="scheduledTime">
-                    <span class="md3-field-hint" th:text="#{editor.hint.scheduled}">留空为立即发布；选时间则定时发布。</span>
-                </div>
-            </div>
-
-            <div class="md3-mt-24">
-                <div class="md3-editor-tabs" role="group" th:attr="aria-label=#{editor.mode.aria}">
-                    <div class="md3-segment">
-                        <button type="button" class="is-active" id="btnEditorRich" onclick="switchEditor('rich')" th:text="#{editor.mode.rich}">富文本</button>
-                        <button type="button" id="btnEditorMd" onclick="switchEditor('md')" th:text="#{editor.mode.md}">Markdown</button>
+                    <div class="md3-field">
+                        <input type="text" id="postCover" name="postCover" autocomplete="off" th:placeholder="#{editor.placeholder.cover}">
+                        <label for="postCover" th:text="#{editor.field.cover}">封面图地址</label>
+                    </div>
+                    <div class="md3-field">
+                        <input type="datetime-local" id="scheduledTime" name="scheduledTime">
+                        <label for="scheduledTime" th:text="#{editor.field.scheduled}">定时发布</label>
+                        <span class="md3-field-hint" th:text="#{editor.hint.scheduled}">留空为立即发布；选时间则定时发布。</span>
                     </div>
                 </div>
-                <!-- ID 不能叫 wangEditor——浏览器会把带 id 的元素暴露为同名全局变量，
-                     覆盖库导出的 window.wangEditor，导致 new E('#wangEditor') 拿到 div 而非构造器。 -->
-                <div class="md3-editor-wrap">
-                    <div id="postEditor" name="postContent" required th:placeholder="#{editor.placeholder.detail}" style="height: auto;"></div>
+
+                <div>
+                    <div class="md3-editor-tabs" role="group" th:attr="aria-label=#{editor.mode.aria}">
+                        <div class="md3-segment">
+                            <button type="button" class="is-active" id="btnEditorRich" onclick="switchEditor('rich')" th:text="#{editor.mode.rich}">富文本</button>
+                            <button type="button" id="btnEditorMd" onclick="switchEditor('md')" th:text="#{editor.mode.md}">Markdown</button>
+                        </div>
+                    </div>
+                    <!-- ID 不能叫 wangEditor——浏览器会把带 id 的元素暴露为同名全局变量，
+                         覆盖库导出的 window.wangEditor，导致 new E('#wangEditor') 拿到 div 而非构造器。 -->
+                    <div class="md3-editor-wrap">
+                        <div id="postEditor" name="postContent" required th:placeholder="#{editor.placeholder.detail}" style="height: auto;"></div>
+                    </div>
+                    <div class="md3-field" id="mdField" style="display:none">
+                        <textarea id="mdContent" name="mdContent" class="md3-editor-md"
+           th:placeholder="#{editor.placeholder.md}"></textarea>
+                        <label for="mdContent" th:text="#{editor.field.content}">Markdown 正文</label>
+                    </div>
+                    <input type="hidden" id="postFormat" name="postFormat" value="0">
+                    <p class="md3-editor-hint" th:text="#{editor.hint.rich}">富文本支持图片直接拖入；Markdown 语法会在发布时转换为安全的 HTML。</p>
                 </div>
-                <textarea id="mdContent" name="mdContent" class="md3-input"
-                          th:placeholder="#{editor.placeholder.md}"
-                          style="display:none; min-height: 280px; font-family: ui-monospace, Consolas, monospace; line-height: 1.7"></textarea>
-                <input type="hidden" id="postFormat" name="postFormat" value="0">
-                <p class="md3-editor-hint" th:text="#{editor.hint.rich}">富文本支持图片直接拖入；Markdown 语法会在发布时转换为安全的 HTML。</p>
             </div>
 
-            <div class="md3-field md3-captcha-field md3-mt-24">
-                <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
-                <div class="md3-captcha-row">
-                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
-                           th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
-                    <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                         th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
+            <div class="md3-editor-foot">
+                <div class="md3-captcha-field">
+                    <div class="md3-captcha-row">
+                        <div class="md3-field md3-captcha-input">
+                            <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+                                       th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
+                            <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
+                        </div>
+                        <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                                   th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
+                    </div>
                 </div>
-            </div>
-
-            <div class="md3-form-actions is-end">
-                <button class="md3-btn is-tonal" type="button" onclick="addSWBlogPost(true)" th:text="#{editor.draft}">存草稿</button>
-                <button class="md3-btn" type="button" onclick="addSWBlogPost(false)" th:text="#{editor.publish}">立即发布</button>
+                <div class="md3-form-actions">
+                    <button class="md3-btn is-tonal" type="button" onclick="addSWBlogPost(true)" th:text="#{editor.draft}">存草稿</button>
+                    <button class="md3-btn" type="button" onclick="addSWBlogPost(false)" th:text="#{editor.publish}">立即发布</button>
+                </div>
             </div>
         </form>
     </section>
@@ -142,7 +151,8 @@
         window.switchEditor = function (mode) {
             var rich = mode === 'rich';
             document.getElementById('postEditor').parentNode.style.display = rich ? '' : 'none';
-            document.getElementById('mdContent').style.display = rich ? 'none' : '';
+            var mdField = document.getElementById('mdField');
+            mdField.style.display = rich ? 'none' : '';
             document.getElementById('postFormat').value = rich ? '0' : '1';
             document.getElementById('btnEditorRich').classList.toggle('is-active', rich);
             document.getElementById('btnEditorMd').classList.toggle('is-active', !rich);

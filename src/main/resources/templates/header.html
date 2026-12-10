@@ -73,13 +73,32 @@
         <div class="md3-appbar-actions">
             <!-- 语言切换（Cookie 记住选择） -->
             <div class="md3-menu-anchor md3-hide-mobile">
-                <button type="button" class="md3-icon-btn" data-md3-menu-toggle th:attr="aria-label=#{nav.lang.switch}">
+                <button type="button" class="md3-icon-btn" data-md3-sheet-toggle aria-controls="md3-lang-panel"
+                        aria-haspopup="dialog" aria-expanded="false" th:attr="aria-label=#{nav.lang.switch}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a7.9 7.9 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95a15.6 15.6 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.08 16Zm2.95-8H5.08a8.03 8.03 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.03 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56A15.6 15.6 0 0 0 15.97 16h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.9 7.9 0 0 1 0 4h-3.38Z"/></svg>
                 </button>
-                <div class="md3-menu" role="menu">
-                    <a class="md3-menu-item" role="menuitem" href="?lang=zh_CN" th:text="#{nav.lang.zh}">中文</a>
-                    <a class="md3-menu-item" role="menuitem" href="?lang=en_US" th:text="#{nav.lang.en}">English</a>
-                </div>
+                <aside id="md3-lang-panel" class="md3-sheet md3-sheet--drop md3-lang-panel" role="dialog"
+                       aria-hidden="true" data-open="false" th:attr="aria-label=#{nav.lang.switch}">
+                    <div class="md3-sheet-header">
+                        <h2 th:text="#{nav.lang.switch}">切换语言</h2>
+                        <button type="button" class="md3-icon-btn" data-md3-sheet-close aria-label="关闭">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 6.3 19.7 4.9 18.3 11.2 12 4.9 5.7l1.4-1.4L12 10.6l4.9-6.3z"/></svg>
+                        </button>
+                    </div>
+                    <p class="md3-sheet-sub" th:text="#{nav.lang.hint}">选择界面显示语言</p>
+                    <a class="md3-menu-item md3-lang-item" role="menuitem" href="?lang=zh_CN"
+                       th:classappend="${#locale.language == 'zh'} ? ' is-active' : ''">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a7.9 7.9 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95a15.6 15.6 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.08 16Zm2.95-8H5.08a8.03 8.03 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.03 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43-1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56A15.6 15.6 0 0 0 15.97 16h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.9 7.9 0 0 1 0 4h-3.38Z"/></svg>
+                        <span th:text="#{nav.lang.zh}">中文</span>
+                        <svg class="md3-lang-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+                    </a>
+                    <a class="md3-menu-item md3-lang-item" role="menuitem" href="?lang=en_US"
+                       th:classappend="${#locale.language == 'en'} ? ' is-active' : ''">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a7.9 7.9 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.82 2h2.95a15.6 15.6 0 0 0 1.38 3.56A8.03 8.03 0 0 1 5.08 16Zm2.95-8H5.08a8.03 8.03 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.03 8ZM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56A15.6 15.6 0 0 0 15.97 16h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a7.9 7.9 0 0 1 0 4h-3.38Z"/></svg>
+                        <span th:text="#{nav.lang.en}">English</span>
+                        <svg class="md3-lang-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+                    </a>
+                </aside>
             </div>
 
             <!-- 外观设置入口由 material3.js 挂载 -->
@@ -203,6 +222,7 @@
         <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://dasai.lanqiao.cn/" target="_blank" rel="noopener" th:text="#{res.lanqiao}">蓝桥杯大赛 · 竞赛信息与报名</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
         <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.aliyun.com/" target="_blank" rel="noopener" th:text="#{res.aliyun}">阿里云开发者社区 · 技术文章与实战</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
         <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://github.com/aeon20071/SW-Blog" target="_blank" rel="noopener" th:text="#{res.repo}">SW-Blog 开源仓库 · 协会博客源码</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
+        <li><span class="md3-side-dot"></span><a class="md3-side-link" href="https://developer.apple.com/wwdc/" target="_blank" rel="noopener" th:text="#{res.wwdc}">Apple WWDC · 苹果全球开发者大会</a><span class="md3-side-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg></span></li>
     </ul>
 </aside>
 

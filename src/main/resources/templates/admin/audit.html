@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="admin/common/head_Component::head('操作审计 · SW-Blog 后台')"></head>
+<head th:replace="admin/common/head-component::head('操作审计 · SW-Blog 后台')"></head>
 <body class="admin-body">
 <div class="admin-shell">
-    <div th:replace="admin/common/nav_Component::nav('audit')"></div>
+    <div th:replace="admin/common/nav-component::nav('audit')"></div>
     <div class="admin-main">
-        <div th:replace="admin/common/top2_Component::top('操作审计', '最近 100 条敏感操作记录')"></div>
+        <div th:replace="admin/common/top-component::top('操作审计', '最近 100 条敏感操作记录')"></div>
 
         <main class="admin-content">
             <div class="admin-page-head">
@@ -28,7 +28,7 @@
                             <td th:text="${log.getIp()}">127.0.0.1</td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(logs)}">
-                            <td colspan="6" class="admin-empty">暂无审计记录，执行 SW-SQL-upgrade-v5.sql 后开始记录</td>
+                            <td colspan="6" class="admin-empty">暂无审计记录</td>
                         </tr>
                         </tbody>
                     </table>

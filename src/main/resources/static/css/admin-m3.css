@@ -10,7 +10,7 @@
 html, body.admin-body { height: 100%; }
 body.admin-body {
     margin: 0;
-    background: var(--md-surface-container-low);
+    background: var(--md-surface);
     color: var(--md-on-surface);
     overflow: hidden;
 }
@@ -34,7 +34,7 @@ body.admin-body {
     flex-direction: column;
     gap: 4px;
     padding: 20px 12px;
-    background: var(--md-surface-container-low);
+    background: var(--md-surface-container);
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -55,7 +55,6 @@ body.admin-body {
     border-radius: var(--md-shape-md); /* 品牌标，与前台 logo-mark 一致 */
     background: var(--md-primary);
     color: var(--md-on-primary);
-    box-shadow: var(--md-elev-1);
 }
 .admin-brand-mark svg { width: 24px; height: 18px; fill: currentColor; }
 .admin-brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -129,7 +128,7 @@ body.admin-body {
     flex: 0 0 auto;
     height: var(--md-appbar-h);
     padding: 0 20px;
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-high);
 }
 .admin-top-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .admin-topbar .admin-title { font: var(--md-type-title-m); letter-spacing: var(--md-track-title-m); color: var(--md-on-surface); }
@@ -161,12 +160,12 @@ body.admin-body {
 /* ==========================================================================
    3. 后台卡片与统计
    ========================================================================== */
-/* Card = medium 12；overflow:hidden 让铺满的表格在卡片圆角处被正确裁剪 */
+/* Card = medium 12；层级走 tonal 色阶（container），不叠阴影。
+   overflow:hidden 让铺满的表格在卡片圆角处被正确裁剪 */
 .admin-card {
     padding: var(--md-pad-card);
     border-radius: var(--md-radius-card);
-    background: var(--md-surface-container-lowest);
-    box-shadow: var(--md-elev-1);
+    background: var(--md-surface-container);
     overflow: hidden;
 }
 .admin-card + .admin-card { margin-top: var(--md-gap-card); }

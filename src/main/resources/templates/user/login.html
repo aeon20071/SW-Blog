@@ -19,7 +19,7 @@
         <p th:text="#{login.sub}">登录 SW-Blog，继续你的创作与讨论</p>
     </div>
 
-    <div class="md3-tabs md3-mb-24" role="tablist">
+    <div class="md3-tabs" role="tablist">
         <span class="md3-tab is-active" role="tab" aria-selected="true" th:text="#{login.tab.login}">登入</span>
         <a class="md3-tab" role="tab" th:href="@{/register}" th:text="#{login.tab.register}">注册</a>
     </div>
@@ -27,21 +27,23 @@
     <form method="post" id="loginForm" onsubmit="return false;" action="##">
         <div class="md3-stack">
             <div class="md3-field">
-                <label for="loginName" th:text="#{login.field.email}">邮箱</label>
                 <input type="text" id="loginName" name="loginName" required autocomplete="off" placeholder="your@email.com">
+                <label for="loginName" th:text="#{login.field.email}">邮箱</label>
             </div>
             <div class="md3-field">
-                <label for="password" th:text="#{login.field.password}">密码</label>
                 <input type="password" id="password" name="password" required autocomplete="off" th:placeholder="#{login.hint.password}">
+                <label for="password" th:text="#{login.field.password}">密码</label>
                 <span class="md3-field-hint" th:text="#{login.hint.password}">6 到 20 个字符</span>
             </div>
-            <div class="md3-field md3-captcha-field">
-                <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
+            <div class="md3-captcha-field">
                 <div class="md3-captcha-row">
-                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
-                           th:placeholder="#{login.placeholder.captcha}" maxlength="4">
+                    <div class="md3-field md3-captcha-input">
+                        <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+                                   th:placeholder="#{login.placeholder.captcha}" maxlength="4">
+                        <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
+                    </div>
                     <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                         th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
+                               th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
                 </div>
             </div>
             <!-- 登录记忆：默认勾选，签发的签名令牌 30 天有效 -->

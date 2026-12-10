@@ -9,9 +9,9 @@
         <h1 th:text="#{search.title}">搜索文章</h1>
         <form class="md3-search-form" method="get" th:action="@{/search}">
             <div class="md3-field">
-                <label for="searchKeyword" th:text="#{search.field.keyword}">关键词</label>
                 <input type="search" id="searchKeyword" name="keyword" th:value="${keyword}"
                        th:placeholder="#{search.placeholder.keyword}" required>
+                <label for="searchKeyword" th:text="#{search.field.keyword}">关键词</label>
             </div>
             <input type="hidden" th:if="${categoryId != null}" name="categoryId" th:value="${categoryId}">
             <button type="submit" class="md3-btn" th:text="#{search.submit}">搜索</button>

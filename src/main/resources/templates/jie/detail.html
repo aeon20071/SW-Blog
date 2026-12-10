@@ -80,19 +80,19 @@
                 <!-- 互动条：收藏 / 点赞 / 分享 -->
                 <div class="md3-action-bar">
                     <button type="button" class="md3-action-btn" id="collectBtn"
-                            th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${swBlogPost.postId}">
+           th:attr="aria-pressed=${currentUserCollectFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm0 15-5-2.18L7 18V5h10v13Z"/></svg>
                         <span id="collectLabel" th:text="${currentUserCollectFlag} ? #{detail.collected} : #{detail.collect}">收藏</span>
                         <span class="md3-action-count" id="collectCount" data-md3-count th:text="${swBlogPost.postCollects}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="likeBtn"
-                            th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${swBlogPost.postId}">
+           th:attr="aria-pressed=${currentUserLikeFlag},data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
                         <span id="likeLabel" th:text="${currentUserLikeFlag} ? #{detail.liked} : #{detail.like}">点赞</span>
                         <span class="md3-action-count" id="likeCount" data-md3-count th:text="${postLikeCount}">0</span>
                     </button>
                     <button type="button" class="md3-action-btn" id="shareBtn"
-                            th:attr="data-post-id=${swBlogPost.postId}">
+           th:attr="data-post-id=${swBlogPost.postId}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .04.49L8.03 9.6a3 3 0 1 0 0 4.8l7.01 4.11a3.4 3.4 0 0 0-.04.49 2.99 2.99 0 1 0 3-3Z"/></svg>
                         <span th:text="#{detail.share}">分享</span>
                         <span class="md3-action-count" id="shareCount" data-md3-count th:text="${postShareCount}">0</span>
@@ -154,25 +154,25 @@
                                th:text="${c.mentionNames}">@提及</p>
                             <div class="md3-comment-actions">
                                 <button type="button" class="md3-btn is-text is-small md3-comment-like"
-                                        th:attr="data-comment-id=${c.commentId},aria-pressed=${c.currentUserLiked}">
+           th:attr="data-comment-id=${c.commentId},aria-pressed=${c.currentUserLiked}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12ZM23 10a2 2 0 0 0-2-2h-6.31l.95-4.57.03-.32a1.5 1.5 0 0 0-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10a2 2 0 0 0 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2Z"/></svg>
                                     <span th:text="#{detail.comment.like}">赞</span>
                                     <span class="md3-c-count" th:text="${c.likeCount}">0</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-reply-btn"
-                                        th:attr="data-uid=${c.commentUserId},data-nick=${c.nickName}">
+           th:attr="data-uid=${c.commentUserId},data-nick=${c.nickName}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11Z"/></svg>
                                     <span th:text="#{detail.comment.reply}">回复</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-edit-reply"
                                         th:if="${currentUserId != null and currentUserId == c.commentUserId}"
-                                        th:attr="data-cid=${c.commentId},data-body=${c.commentBody}">
+           th:attr="data-cid=${c.commentId},data-body=${c.commentBody}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>
                                     <span th:text="#{detail.comment.edit}">编辑</span>
                                 </button>
                                 <button type="button" class="md3-btn is-text is-small md3-report-btn"
                                         th:if="${currentUserId != null and currentUserId != c.commentUserId}"
-                                        th:attr="data-cid=${c.commentId}">
+           th:attr="data-cid=${c.commentId}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2Zm1 14h-2v-2h2v2Zm0-4h-2V8h2v4Z"/></svg>
                                     <span th:text="#{detail.comment.report}">举报</span>
                                 </button>
@@ -216,7 +216,7 @@
                 </th:block>
 
                 <!-- 评论表单 -->
-                <form method="post" id="replyForm" class="md3-mt-24" onsubmit="return false;" action="##">
+                <form method="post" id="replyForm" class="md3-composer" onsubmit="return false;" action="##">
                     <input type="hidden" id="postId" name="postId" th:value="${swBlogPost.postId}">
                     <input type="hidden" id="parentCommentUserId" name="parentCommentUserId" value="0">
                     <div class="md3-reply-chip" id="replyChip" style="display:none">
@@ -225,22 +225,31 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 6.3 19.7 4.9 18.3 11.2 12 4.9 5.7l1.4-1.4L12 10.6l4.9-6.3z"/></svg>
                         </button>
                     </div>
-                    <div class="md3-field">
-                        <label for="commentBody" th:text="#{detail.reply.label}">写下你的评论</label>
-                        <textarea id="commentBody" name="commentBody" required th:placeholder="#{detail.reply.placeholder}"></textarea>
-                    </div>
-                    <div class="md3-field md3-captcha-field md3-mt-16">
-                        <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
-                        <div class="md3-captcha-row">
-                            <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
-                                   th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
-                            <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
-                                 th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
+                    <div class="md3-composer-top">
+                        <span class="md3-avatar" th:if="${session.swBlogUser != null}">
+                            <img th:src="@{${session.swBlogUser.headImgUrl}}" alt="">
+                        </span>
+                        <div class="md3-field">
+                            <textarea id="commentBody" name="commentBody" required th:placeholder="#{detail.reply.placeholder}"></textarea>
+                            <label for="commentBody" th:text="#{detail.reply.label}">写下你的评论</label>
                         </div>
                     </div>
-                    <div class="md3-form-actions is-end">
-                        <button type="button" class="md3-btn is-text" onclick="cancelReply()" th:text="#{detail.reply.clear}">清空回复对象</button>
-                        <button type="button" class="md3-btn" onclick="reply()" th:text="#{detail.reply.submit}">提交评论</button>
+                    <div class="md3-composer-foot">
+                        <div class="md3-captcha-field">
+                            <div class="md3-captcha-row">
+                                <div class="md3-field md3-captcha-input">
+                                    <input class="md3-input" type="text" id="verifyCode" name="verifyCode" required autocomplete="off"
+                                               th:placeholder="#{detail.captcha.placeholder}" maxlength="4">
+                                    <label for="verifyCode" th:text="#{login.field.captcha}">验证码</label>
+                                </div>
+                                <img class="md3-captcha" th:src="@{/common/captcha}" onclick="refreshCaptcha(this)"
+                                           th:attr="title=#{login.captcha.title},alt=#{login.field.captcha}">
+                            </div>
+                        </div>
+                        <div class="md3-form-actions">
+                            <button type="button" class="md3-btn is-text" onclick="cancelReply()" th:text="#{detail.reply.clear}">清空回复对象</button>
+                            <button type="button" class="md3-btn" onclick="reply()" th:text="#{detail.reply.submit}">提交评论</button>
+                        </div>
                     </div>
                 </form>
             </section>

@@ -35,7 +35,7 @@ jobs:
           java-version: '17'
           cache: maven
 
-      # 空库由 Flyway V1 自动建立完整结构与演示数据，无需手工导入 SW-SQL.sql。
+      # 空库由 Flyway V1 自动建立完整结构与演示数据，无需手工导入 sw-sql.sql。
       - name: Test
         run: mvn -B --no-transfer-progress test
 

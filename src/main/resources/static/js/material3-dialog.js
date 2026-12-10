@@ -137,6 +137,12 @@
                 field.appendChild(fieldEl);
                 fieldWrap.appendChild(field);
                 body.appendChild(fieldWrap);
+                /* 弹窗是动态节点：等它挂载后让浮动标签初始化（material3.js 暴露） */
+                window.setTimeout(function () {
+                    if (window.MD3 && typeof window.MD3.floatLabels === 'function') {
+                        window.MD3.floatLabels(dlg);
+                    }
+                }, 0);
             }
 
             var actions = make('div', 'md3-dialog-actions');

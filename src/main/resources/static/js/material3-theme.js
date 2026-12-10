@@ -116,8 +116,10 @@
         var E = dark
             ? {p: 80, onP: 20, pc: 30, onPc: 90}
             : {p: 40, onP: 100, pc: 90, onPc: 10};
+        /* 暗色阶梯比亮色拉得更开：暗色下相邻 tone 的感知差远小于亮色，
+           官方默认的 6/4/10/12/17/22 会让页面底色与卡片底色几乎无法区分。 */
         var N = dark
-            ? {bg: 6, on: 90, sv: 30, onSv: 80, ol: 60, olv: 30, lowest: 4, low: 10, normal: 12, high: 17, highest: 22, inv: 90, invOn: 20}
+            ? {bg: 5, on: 90, sv: 30, onSv: 80, ol: 60, olv: 30, lowest: 2, low: 9, normal: 13, high: 18, highest: 24, inv: 90, invOn: 20}
             : {bg: 98, on: 10, sv: 90, onSv: 30, ol: 50, olv: 80, lowest: 100, low: 96, normal: 94, high: 92, highest: 90, inv: 20, invOn: 95};
 
         var acc = function (hh, sat, o) {

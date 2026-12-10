@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="admin/common/head_Component::head('控制台 · SW-Blog 后台')"></head>
+<head th:replace="admin/common/head-component::head('控制台 · SW-Blog 后台')"></head>
 <body class="admin-body">
 <div class="admin-shell">
-    <div th:replace="admin/common/nav_Component::nav('index')"></div>
+    <div th:replace="admin/common/nav-component::nav('index')"></div>
     <div class="admin-main">
-        <div th:replace="admin/common/top2_Component::top('控制台', '站点概览与常用操作')"></div>
+        <div th:replace="admin/common/top-component::top('控制台', '站点概览与常用操作')"></div>
 
         <main class="admin-content">
             <div class="admin-page-head">
@@ -124,12 +124,12 @@
                             <input type="hidden" name="_csrf" th:value="${session.swBlogCsrfToken}">
                             <div class="md3-stack">
                                 <div class="md3-field">
-                                    <label for="title">公告内容</label>
                                     <input type="text" id="title" name="title" placeholder="例如：春季招新宣讲会通知" required>
+                                    <label for="title">公告内容</label>
                                 </div>
                                 <div class="md3-field">
-                                    <label for="turl">公告链接</label>
                                     <input type="text" id="turl" name="turl" placeholder="/detail/1 或外部链接">
+                                    <label for="turl">公告链接</label>
                                     <span class="md3-field-hint">站内帖子建议填 /detail/文章ID</span>
                                 </div>
                             </div>

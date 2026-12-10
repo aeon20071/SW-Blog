@@ -74,7 +74,7 @@ This is a Java web blog for a university software association, adapted from an o
 
 ### 2.4 工程化 Engineering（v3.8.0）
 
-- **Flyway 版本化迁移**：`db/migration/V1__baseline.sql` 为全新库的完整 schema 与演示数据，`V11__engineering.sql` 登记工程化版本；已有库在版本 10 自动基线接管（不重放历史脚本），应用启动即执行校验，迁移历史落在 `flyway_schema_history`。根目录的 `SW-SQL.sql` 与 `SW-SQL-upgrade-v*.sql` 继续保留，供手工安装 / 排障使用。
+- **Flyway 版本化迁移**：`db/migration/V1__baseline.sql` 为全新库的完整 schema 与演示数据，`V11__engineering.sql` 登记工程化版本；已有库在版本 10 自动基线接管（不重放历史脚本），应用启动即执行校验，迁移历史落在 `flyway_schema_history`。根目录的 `sw-sql.sql` 供手工安装 / 排障使用；历史逐版本升级脚本已移除。
 - **GitHub Actions CI**：`.github/workflows/ci.yml` 使用 JDK 17 + MySQL 8.0 服务，空库由 Flyway 自动建表，推送 / PR 到 `main` 时自动跑全量测试并打包上传 jar。
 - **OpenAPI 3 与 Swagger UI**：`/v3/api-docs` 与 `/swagger-ui.html` 输出接口文档，标注会话 Cookie 与 CSRF 令牌要求。
 - **健康检查与指标**：`/actuator/health`（含 liveness / readiness）、`/actuator/info`（应用版本、时区、数据库迁移版本）、`/actuator/metrics`，仅暴露必要的三类端点。
@@ -333,7 +333,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 ## 5. 快速开始 Getting Started
 
 1. 准备 JDK 17、Maven 3.6+ 与 MySQL 8.0+。
-2. 新建数据库并执行根目录的 `SW-SQL.sql`（全新初始化，自动建库 `sw_blog_db` 与 19 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。从旧版本数据库迁移时依次执行 `SW-SQL-upgrade-v3.sql`（表名迁移）→ `SW-SQL-upgrade-v4.sql`（统一账号：加 `user_role`、删除独立管理员表）→ `SW-SQL-upgrade-v5.sql`（角色分级：建审计表、旧管理员映射、演示角色分配）→ `SW-SQL-upgrade-v6.sql`（安全修复：扩容密码摘要列、增加 `deleted` 软删除标记）→ `SW-SQL-upgrade-v7.sql`（P1 标配能力：摘要 / 封面 / slug / 定时、标签、版本、评论治理、站点配置、浏览记录）→ `SW-SQL-upgrade-v8.sql`（P2 社区与运维：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置）→ `SW-SQL-upgrade-v9.sql`（P0 自动审核：决策日志表与 13 项规则配置）。七个脚本均可重复执行。
+2. 新建数据库并执行根目录的 `sw-sql.sql`（全新初始化，自动建库 `sw_blog_db` 与 19 张业务表并写入演示数据）；在 `src/main/resources/application.properties` 中确认数据库连接（默认 `jdbc:mysql://localhost:3306/sw_blog_db`，账号 `root`，密码 `123456`）。应用启动时会由 Flyway 自动执行 `db/migration` 下的迁移脚本；从旧版本数据库迁移时请先备份并核对表结构，历史逐版本升级脚本已移除。
 3. 构建并运行：
 
    ```bash
@@ -371,15 +371,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 | `src/main/resources/templates` | 前台、后台与错误页 Thymeleaf 模板及公共片段 |
 | `src/main/resources/static` | CSS / JS / 字体 / 图片；`layui.js` 仅保留 jQuery / ajax |
 | `src/main/resources/mapper` | MyBatis Mapper XML |
-| `SW-SQL.sql` | 全新安装：建库、建表与演示数据 |
-| `SW-SQL-upgrade-v3.sql` | 旧库到新表结构的迁移脚本（完整复制数据、旧库保留、可重复执行） |
-| `SW-SQL-upgrade-v4.sql` | 统一账号升级：会员表加 `user_role`、删除独立管理员表（可重复执行） |
-| `SW-SQL-upgrade-v5.sql` | 权限分级升级：审计 / 迁移标记表、角色映射、演示角色分配（可重复执行） |
-| `SW-SQL-upgrade-v6.sql` | 安全修复升级：密码摘要列扩至 varchar(128)、新增 `deleted` 软删除标记（可重复执行） |
-| `SW-SQL-upgrade-v7.sql` | P1 标配能力升级：文章新字段 / 标签 / 版本 / 评论治理 / 站点配置 / 浏览记录（可重复执行） |
-| `SW-SQL-upgrade-v8.sql` | P2 社区与运维升级：积分 / 邮件开关 / 通知归档 / 关注 / 勋章 / SMTP 配置（可重复执行） |
-| `SW-SQL-upgrade-v9.sql` | P0 自动审核升级：决策日志表与 13 项规则配置（可重复执行） |
-| `SW-SQL-upgrade-v10.sql` | P1 补齐升级：媒体库 / 邮件订阅 / Markdown 与 @提及字段 / 浏览来源索引 / 3 项配置（可重复执行） |
+| `sw-sql.sql` | 全新安装：建库、建表与演示数据 |
 | `db/migration/V1__baseline.sql` | Flyway 全新库基线：完整 schema 与演示数据（已有库由 baseline-version=10 跳过） |
 | `db/migration/V11__engineering.sql` | Flyway 工程化版本标记，新旧库均执行 |
 | `docs/screenshots` | 历史归档预览截图（README 暂不引用；各图对应的页面位置见第 4 节，可自行运行截取） |
@@ -406,7 +398,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 
 ### v1.2.0 · 内容重构为软件协会官方博客（2026-12-02）
 
-- 清空旧演示数据，重写建库脚本 `SW-SQL.sql`。
+- 清空旧演示数据，重写建库脚本 `sw-sql.sql`。
 - 新数据：8 个用户、8 个分类、6 条协会公告、20 篇帖子、81 条评论、73 条收藏；时间用 `DATE_SUB(NOW(), INTERVAL n HOUR)` 保证「本周热议」有数据。
 - 首页侧栏改为「协会常用资源」，各页页脚统一 2026 / 软件协会。
 
@@ -505,8 +497,8 @@ The member manager searches users, shows a profile card, and supports mute / unm
 
 - 删除 `static/admin/` 下 222 个 H+ / Bootstrap 旧后台静态资源：后台已改为 M3 Grid，模板中零引用，属于纯遗留。
 - 删除旧版截图与旧品牌 logo（含旧品牌字样与原作者推广水印，README 从未引用）。
-- 删除运行日志、`target/` 构建产物、与 `SW-SQL.sql` 逐字节相同的 schema 副本，以及 2 张未被引用的原作者推广图。
-- 删除语义失效的 v2 增量升级脚本，由 `SW-SQL-upgrade-v3.sql` 取代。
+- 删除运行日志、`target/` 构建产物、与 `sw-sql.sql` 逐字节相同的 schema 副本，以及 2 张未被引用的原作者推广图。
+- 删除语义失效的 v2 增量升级脚本，由 `sw-sql-upgrade-v3.sql` 取代。
 - 保留 `LICENSE`（GPL v3）与第三方 JS / CSS 库的原版权头——它们属于上游作者与 FSF，按协议不得修改。
 
 **2. 全面统一命名（源码 / 配置 / 文件名 / 数据库）**
@@ -514,7 +506,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - Java 包名由旧三段式改为 **`com.sw.blog`**，同步迁移 `src/main/java` 与 `src/test/java` 下两处旧包目录；`@MapperScan`、MyBatis XML 的 `namespace` / `parameterType` / `resultType`、日志级别配置、`pom.xml` 的 `groupId` 全部同步。
 - 40 个文件名去掉旧前缀改为 `SWBlog*`（Controller / Service / DAO / entity / 6 个 Mapper XML），类名、接口名、方法名、变量名与 Thymeleaf model key 一次性有序替换，Java 与模板严格对应。
 - 数据库标识：旧库名改为 **`sw_blog_db`**；5 张带旧标识的表统一为 **`tb_sw_blog_*`**；原本不含旧标识的 `tb_post_category` / `tb_post_collect_record` / `tb_post_comment` 名称不变。
-- 新增 `SW-SQL-upgrade-v3.sql`：`CREATE TABLE ... LIKE` + `INSERT ... SELECT` 把旧库 8 张表完整复制到新库并按新表名重建，旧库原样保留作回滚备份，脚本可重复执行。
+- 新增 `sw-sql-upgrade-v3.sql`：`CREATE TABLE ... LIKE` + `INSERT ... SELECT` 把旧库 8 张表完整复制到新库并按新表名重建，旧库原样保留作回滚备份，脚本可重复执行。
 - 全项目文本文件、文件名与 jar 内 class 名均已无任何旧品牌标识残留。
 
 **3. 个人信息水印**
@@ -543,14 +535,14 @@ The member manager searches users, shows a profile card, and supports mute / unm
 
 - 搜索入口放大镜 SVG 改为 `fill: currentColor`，继承分类栏文字颜色（悬停切为主色），浅色 / 深色模式自动适配，不再固定为黑色。
 - 扩充演示社区数据：新增 12 名不同身份会员、25 篇覆盖技术分享、问答讨论、学习资源、项目展示、活动回顾、协会公告等分类的帖子，配套 84 条楼层评论与盖楼回复、58 条收藏、75 条点赞；发帖人与回复口吻按学生、学长学姐、指导老师、协会负责人等不同角色拟写，帖子上的评论 / 收藏计数与表内实际行数一致。
-- 新增会员、帖子、评论、收藏与点赞记录已并入 `SW-SQL.sql`，全新部署可直接复现；同步刷新首页浅色 / 深色与详情页预览截图。
+- 新增会员、帖子、评论、收藏与点赞记录已并入 `sw-sql.sql`，全新部署可直接复现；同步刷新首页浅色 / 深色与详情页预览截图。
 
 ### v2.8.0 · 站内通知（审核通过 / 帖子被评论 / 评论被回复）（2026-12-07）
 
 - 新增 `tb_sw_blog_notification` 通知表与对应实体、Mapper、Service、REST 接口：未读数、通知列表、单条已读、一键全部已读；接口纳入会员登录拦截。
 - 触发链路：后台审核通过（待审 → 通过）给作者发系统通知；一级评论通知帖主；楼中楼回复通知被回复者；自己操作不通知自己，接收人缺失时忽略。
 - 顶栏在头像与外观按钮之间新增铃铛图标，有未读时显示红点；弹出面板沿用外观 M3 sheet 风格，展示发送人头像 / 昵称、通知摘要、所属文章与时间，未读条目带底色与圆点；点击条目跳转对应帖子或评论锚点并标记已读，支持一键全部已读。
-- 通知类型 `post_approved` / `post_reply` / `comment_reply`；评论插入回填自增评论 id，通知关联评论锚点；演示通知数据并入 `SW-SQL.sql`。
+- 通知类型 `post_approved` / `post_reply` / `comment_reply`；评论插入回填自增评论 id，通知关联评论锚点；演示通知数据并入 `sw-sql.sql`。
 
 ### v2.9.0 · 统一账号体系与角色权限（2026-12-07）
 
@@ -559,7 +551,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - `SWBlogAdminInterceptor` 调整为注册在自动登录之后，按库中最新角色与状态校验（防会话旧角色越权、禁言即时生效），并回写最新用户资料；「记住我」的管理员重开浏览器可直达后台。
 - 管理员账号保护：注册一律普通会员，角色仅能由数据库授予；禁言 / 删除接口对管理员直接拒绝，会员管理页对管理员隐藏相应按钮并新增「角色」列与角色徽章。
 - 后台「退出」即全站退出（清 session 与记住我 cookie）；旧 `/admin/login` 地址保留重定向兼容。
-- 新增 `SW-SQL-upgrade-v4.sql` 幂等升级脚本（加列、授权、迁移旧管理员邮箱账号、删表）；`SW-SQL.sql` 同步更新为 8 张表。
+- 新增 `sw-sql-upgrade-v4.sql` 幂等升级脚本（加列、授权、迁移旧管理员邮箱账号、删表）；`sw-sql.sql` 同步更新为 8 张表。
 
 ### v3.0.0 · 账号权限分级与操作审计（2026-12-08）
 
@@ -568,7 +560,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - 会员管理页新增角色分配下拉、封禁 / 解封、`canManage()` 等级保护；角色只能分配给自己等级以下的账号，编辑 / 管理员等管理级角色仅站长可授予，任何角色变更都写审计。
 - `user_status` 拆为 0 正常 / 1 禁言 / 2 封禁：禁言只阻止写入，封禁禁止登录并使自动登录令牌失效；帖子、评论、收藏的写入校验同步覆盖封禁状态。
 - 新增 `tb_sw_blog_audit_log` 与后台「操作审计」页，记录审核、公告增删、状态变更、角色分配与删除会员（最近 100 条，管理员及以上可见）。
-- 新增 `SW-SQL-upgrade-v5.sql`（幂等迁移旧管理员与演示角色），`SW-SQL.sql` 同步为 9 张业务表；README 功能、架构、数据库与演示账号说明同步更新。
+- 新增 `sw-sql-upgrade-v5.sql`（幂等迁移旧管理员与演示角色），`sw-sql.sql` 同步为 9 张业务表；README 功能、架构、数据库与演示账号说明同步更新。
 - 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；五级账号后台路由 **25/25** 通过，分级业务（越权拦截、角色分配、禁言 / 封禁、审计）**12/12** 通过；作者发帖 `post_status=1`、会员发帖 `post_status=0` 实测正确，测试数据已清理。
 
 ### v3.1.0 · P0 安全与数据正确性修复（2026-12-08）
@@ -577,7 +569,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **CSRF 与 GET 写操作**：后台审核 / 一键通过 / 公告增删 / 会员状态与角色变更 / 删除会员统一改 POST；新增 `SWBlogCsrfInterceptor` 会话令牌校验、表单隐藏域、`SameSite=Lax`；GET 写操作返回 405（新增全局异常处理）。
 - **软删除**：`tb_sw_blog_user` 新增 `deleted` 标记，`deluser` 不再物理删除；登录 / 自动登录 / 后台列表排除已删账号，其帖子、评论、收藏数据保留；会话期间被封禁或软删除立即失效。
 - **密码与限流**：新增 `PasswordUtil`（PBKDF2WithHmacSHA256 + 16 字节随机盐 + 12 万次迭代），旧 MD5 登录成功透明升级；新增 `LoginAttemptGuard`，同一账号 + IP 10 分钟内失败 5 次锁定 15 分钟。
-- 新增幂等 `SW-SQL-upgrade-v6.sql`，`SW-SQL.sql` 同步扩列与软删除字段；README 功能、架构、数据库、关键机制与快速开始说明同步更新。
+- 新增幂等 `sw-sql-upgrade-v6.sql`，`sw-sql.sql` 同步扩列与软删除字段；README 功能、架构、数据库、关键机制与快速开始说明同步更新。
 - 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；XSS 清洗、CSRF / 405、软删除、密码升级与失败限流全部实测通过（一条测试断言误把 PBKDF2 摘要长度写成 >80，实际 80 字符，已用 JDK 单独复核摘要格式与正确 / 错误密码校验均符合预期）；v3.0 权限路由回归 25/25、会话内 CSRF 复测 3/3，关键页面全部 200；测试数据已清理。
 
 ### v3.2.0 · P1 现代博客的标配能力（2026-12-08）
@@ -590,7 +582,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **站点配置**：新增 `tb_sw_blog_site_config` 与站长专属配置页，站名 / 页脚 / 备案号 / SEO 描述与关键词全站注入视图，评论审核与敏感词即时生效。
 - **SEO 分发**：新增 `sitemap.xml`、`robots.txt`、`rss.xml`，详情页输出 canonical、Open Graph 与 JSON-LD；全文搜索从标题扩展到标题 + 摘要 + 正文。
 - **可信统计**：新增 `tb_sw_blog_post_view`，匿名访客 cookie 按天去重，重复刷新不虚增阅读量；保留来源与登录用户。
-- 新增幂等 `SW-SQL-upgrade-v7.sql`，`SW-SQL.sql` 同步为 15 张业务表；后台侧栏新增评论管理、举报管理、站点配置入口，对应权限点接入拦截器。
+- 新增幂等 `sw-sql-upgrade-v7.sql`，`sw-sql.sql` 同步为 15 张业务表；后台侧栏新增评论管理、举报管理、站点配置入口，对应权限点接入拦截器。
 - 验证：`mvn clean package -DskipTests` BUILD SUCCESS；应用启动日志 0 ERROR；端到端覆盖草稿 / 定时发布 / 标签同步 / 版本回溯 / 敏感词与先审后发 / 评论编辑与举报处理 / 站点配置生效 / SEO 输出 / 浏览去重 / 角色权限（编辑访问站点配置 403），全部通过；测试数据已清理并还原配置。
 
 ### v3.3.0 · 手机 / 折叠屏 / 平板 / PC 多端适配（2026-12-08）
@@ -611,7 +603,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **数据备份与恢复**：新增站长专属权限点 `data.backup` 与后台「数据备份」页；基于 JDBC 导出全部业务表的建表语句与数据为 UTF-8 SQL 文件，上传 ≤10MB 脚本逐条恢复，危险语句黑名单拦截，导出 / 恢复 / 失败均写操作审计。
 - **邮件通知兜底**：新增 `spring-boot-starter-mail`；站点配置增加 SMTP 总开关与服务器 / 端口 / 账号 / 授权码 / 发件人 / SSL 参数（默认关闭），个人设置新增「通知」页签可自主开启邮件通知；站内通知写入成功后按配置发送 HTML 邮件并打 `email_sent` 标记，发信失败静默降级不影响站内链路。
 - **署名清理**：`util/` 8 个类与 `SWBlogLoginInterceptor` 的 Javadoc 原作者署名统一替换为 `@author aeon20071`，移除原作者 QQ 群与邮箱；LICENSE 与第三方库版权头按协议保留原样。
-- 新增幂等 `SW-SQL-upgrade-v8.sql`，`SW-SQL.sql` 同步为 18 张业务表；README 功能、架构、数据库与快速开始说明同步更新。
+- 新增幂等 `sw-sql-upgrade-v8.sql`，`sw-sql.sql` 同步为 18 张业务表；README 功能、架构、数据库与快速开始说明同步更新。
 
 ### v3.5.0 · 内容自动审核（2026-12-08）
 
@@ -619,7 +611,7 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **内容分流**：普通敏感词（每个 +12，最多 +36）、外链超量（每多一条 +10，最多 +30）、手机号 / 社群引导（+18）、长串重复字符（+15）、连续感叹号（+8）、正文过短（文章 +25 / 评论 +10）、纯数字（+10）；作者维度叠加历史被拒次数（+25）、新账号（+8）、低积分（+6）。阈值与全部规则均可在后台调整。
 - **落地方式**：文章在角色判定前调用审核，草稿与定时发布跳过；硬拒绝直接返回原因且不入库，中风险进入待审队列，低风险按原积分 / 通知流程发布。评论先按原文审核再打码存储，垃圾评论静默丢弃，原「先审后发」开关可叠加。
 - **审计与运维**：新增 `tb_sw_blog_moderation_log` 记录每次决策的类型 / 对象 / 分数 / 原因 / 摘要 / 耗时；站长专属权限点 `moderation.manage` 与后台「自动审核」页提供 6 项统计、13 项规则表单、待审队列与「按当前规则重审 50 条」，配置与重审均写操作审计；审核日志写入失败不影响内容发布主流程。
-- 新增幂等 `SW-SQL-upgrade-v9.sql`（含 `SET NAMES utf8mb4`），`SW-SQL.sql` 同步为 19 张业务表；README 功能、数据库与快速开始说明同步更新。
+- 新增幂等 `sw-sql-upgrade-v9.sql`（含 `SET NAMES utf8mb4`），`sw-sql.sql` 同步为 19 张业务表；README 功能、数据库与快速开始说明同步更新。
 - 验证：新增 `ContentRiskAnalyzerTest`（5 个规则单元测试）与 `SWBlogModerationIntegrationTest`（5 个端到端用例：违禁词文章拒绝并留痕、正常文章自动通过、垃圾评论丢弃、审核台权限、开关关闭回退）；`mvn test` 全量通过，测试数据自清理。
 
 ### v3.6.0 · P0 安全与体验补齐（2026-12-08）
@@ -704,6 +696,23 @@ The member manager searches users, shows a profile card, and supports mute / unm
 - **覆盖前台页面**：顶栏 / 首页、登录、注册、用户主页、个人中心、设置、搜索、标签、订阅、文章详情、发文 / 编辑页及自定义错误页（400 / 403 / 404 / 5xx）均接入消息解析；带参数文案用 `{0}` / `{1}` 占位（评论数、关注 / 粉丝数、文章数、版本数等）。
 - **脚本文案同步**：内联 `<script>` 中的弹窗 / Toast / 确认 / 举报 / 评论编辑等中文提示改为 Thymeleaf JS 内联（`th:inline="javascript"` + `[[#{key}]]`）；需拼接昵称的回复前缀先渲染为常量再与昵称拼接。
 - **范围边界**：本轮只动前台模板与消息属性文件，不改动数据库与既有表结构；数据库存储的动态内容（昵称、标题、分类名、城市、签名、等级标签等）仍按原文展示。后台管理页面、服务端枚举标签与接口返回提示暂保留中文，留待后续版本接入。
+
+### v3.13.0 · SQL 脚本精简（2026-12-10）
+
+- 删除根目录 `sw-sql-upgrade-v3.sql` 至 `sw-sql-upgrade-v10.sql` 共 8 个历史升级脚本；全新安装继续使用 `sw-sql.sql`，Flyway 迁移仍保留在 `src/main/resources/db/migration`。
+- 同步更新 README 快速开始、工程化说明与目录结构，并清理审计日志相关的旧提示文案，避免指向已删除脚本。
+
+### v3.13.1 · 顶栏弹窗统一 MD3 sheet（2026-12-10）
+
+- 语言、外观、通知三个顶栏弹窗统一为 28px 圆角的 MD3 sheet：一致的标题栏、关闭按钮、tonal 表面与 elevation，并改为互斥开合。
+- 语言选项改为 MD3 translate 图标 + 文字，并标记当前语言；配色圆点与主题模式分段按钮左右对齐，外观底部说明卡在任何视口下完整显示。
+- 同步补齐中英文消息键，刷新浅色首页预览截图。
+
+### v3.13.2 · 模板文件命名规范化与搜索测试同步（2026-12-10）
+
+- 后台公共片段与页面模板统一为 kebab-case：`head_Component.html`→`head-component.html`、`nav_Component.html`→`nav-component.html`、`top2_Component.html`→`top-component.html`、`index_v1.html`→`index-v1.html`、`siteSettings.html`→`site-settings.html`，并同步控制器中的视图名（`toIndex` / `toSiteSettings`）。
+- 全站文案与注释中残留的 SQL 脚本旧文件名统一为小写 `sw-sql.sql`，CI 注释同步。
+- 搜索结果数因 v3.12.0 国际化改造渲染为消息文本（不再是 `<strong>` 标签），同步修正 `SWBlogSearchIntegrationTest` 的两处断言，全量测试恢复 183/183 通过。
 
 ## 8. 许可证 License
 

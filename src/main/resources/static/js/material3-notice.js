@@ -184,11 +184,20 @@
     }
 
     /* ------------------------------ 开合交互 ------------------------------ */
+    function broadcastCloseSheets() {
+        document.dispatchEvent(new CustomEvent('md3:close-drop-sheets', {
+            detail: {except: panel.id}
+        }));
+    }
+
     function setOpen(open) {
         panel.dataset.open = open ? 'true' : 'false';
         panel.setAttribute('aria-hidden', open ? 'false' : 'true');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) { loadList(1, false); }
+        if (open) {
+            broadcastCloseSheets();
+            loadList(1, false);
+        }
     }
 
     btn.addEventListener('click', function () {
@@ -266,6 +275,9 @@
         }
     });
 
+    document.addEventListener('md3:close-drop-sheets', function (e) {
+        if (!e.detail || e.detail.except !== panel.id) { setOpen(false); }
+    });
     document.addEventListener('pointerdown', function (e) {
         if (panel.dataset.open === 'true' &&
             !panel.contains(e.target) && !btn.contains(e.target)) {

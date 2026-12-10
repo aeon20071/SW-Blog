@@ -37,8 +37,8 @@
 
     <form id="subscribeForm" onsubmit="return false;" th:if="${enabled}">
         <div class="md3-field">
-            <label for="subEmail" th:text="#{sub.field.email}">邮箱</label>
             <input type="email" id="subEmail" name="email" required placeholder="your@email.com">
+            <label for="subEmail" th:text="#{sub.field.email}">邮箱</label>
         </div>
         <div class="md3-form-actions">
             <button type="button" class="md3-btn is-large" onclick="submitSubscribe()" th:text="#{sub.submit}">订阅更新</button>

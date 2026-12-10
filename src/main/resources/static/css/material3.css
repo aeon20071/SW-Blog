@@ -62,6 +62,8 @@
     --md-surface-bright: #FFFBFE;
     --md-outline: #79747E;
     --md-outline-variant: #CAC4D0;
+    /* 层级阶梯：页面 surface → 卡片 container → 卡片内次级区块 high → 控件填充 highest。
+       相邻两档在明暗两套里都保持「单调递进 + 明显跨度」，不依赖阴影也能区分层级。 */
     --md-surface-container-lowest: #FFFFFF;
     --md-surface-container-low: #F7F2FA;
     --md-surface-container: #F3EDF7;
@@ -128,13 +130,14 @@
     --md-gap-inline: 16px;                     /* 图标与文字、横向元素间距 */
     --md-row-min: 56px;                        /* 列表行最小高度 */
 
-    /* Elevation */
+    /* Elevation —— 只保留给真正「浮在内容之上」的层（菜单 / 对话框 / 侧边面板 / FAB）。
+       卡片、列表、输入框等页内层级一律走 tonal 色阶，不再叠加阴影。 */
     --md-elev-0: none;
-    --md-elev-1: 0 1px 2px rgba(0, 0, 0, .20), 0 1px 3px 1px rgba(0, 0, 0, .08);
-    --md-elev-2: 0 1px 2px rgba(0, 0, 0, .20), 0 2px 6px 2px rgba(0, 0, 0, .10);
-    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .14);
-    --md-elev-4: 0 6px 10px 4px rgba(0, 0, 0, .12), 0 2px 3px rgba(0, 0, 0, .16);
-    --md-elev-5: 0 8px 12px 6px rgba(0, 0, 0, .12), 0 4px 4px rgba(0, 0, 0, .18);
+    --md-elev-1: 0 1px 2px rgba(0, 0, 0, .12), 0 1px 3px 1px rgba(0, 0, 0, .05);
+    --md-elev-2: 0 1px 2px rgba(0, 0, 0, .12), 0 2px 6px 2px rgba(0, 0, 0, .06);
+    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .07), 0 1px 3px rgba(0, 0, 0, .08);
+    --md-elev-4: 0 6px 10px 4px rgba(0, 0, 0, .07), 0 2px 3px rgba(0, 0, 0, .09);
+    --md-elev-5: 0 8px 12px 6px rgba(0, 0, 0, .08), 0 4px 4px rgba(0, 0, 0, .10);
 
     /* Type scale —— m3.material.io/styles/typography */
     --md-font: "Roboto", "Google Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -208,9 +211,9 @@ html[data-md-scheme="dark"] {
     --md-on-error: #601410;
     --md-error-container: #8C1D18;
     --md-on-error-container: #F9DEDC;
-    --md-background: #1C1B1F;
+    --md-background: #141218;
     --md-on-background: #E6E0E9;
-    --md-surface: #1C1B1F;
+    --md-surface: #141218;
     --md-on-surface: #E6E0E9;
     --md-surface-variant: #49454F;
     --md-on-surface-variant: #CAC4D0;
@@ -218,11 +221,13 @@ html[data-md-scheme="dark"] {
     --md-surface-bright: #3B383E;
     --md-outline: #938F99;
     --md-outline-variant: #49454F;
+    /* 暗色阶梯必须比亮色拉得更开：暗色下相邻色阶的感知差远小于亮色，
+       若沿用官方默认步进，页面底色与卡片底色会几乎无法区分。 */
     --md-surface-container-lowest: #0F0D13;
-    --md-surface-container-low: #1D1B20;
-    --md-surface-container: #211F26;
-    --md-surface-container-high: #2B2930;
-    --md-surface-container-highest: #36343B;
+    --md-surface-container-low: #1C1A20;
+    --md-surface-container: #25232B;
+    --md-surface-container-high: #302E37;
+    --md-surface-container-highest: #3C3A43;
     --md-inverse-surface: #E6E0E9;
     --md-inverse-on-surface: #313033;
     --md-inverse-primary: #6750A4;
@@ -245,11 +250,11 @@ html[data-md-scheme="dark"] {
     --md-state-dragged: rgba(230, 224, 233, .16);
     --md-state-on-primary: rgba(56, 30, 114, .12);
 
-    --md-elev-1: 0 1px 2px rgba(0, 0, 0, .40), 0 1px 3px 1px rgba(0, 0, 0, .30);
-    --md-elev-2: 0 1px 2px rgba(0, 0, 0, .40), 0 2px 6px 2px rgba(0, 0, 0, .34);
-    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .38), 0 1px 3px rgba(0, 0, 0, .40);
-    --md-elev-4: 0 6px 10px 4px rgba(0, 0, 0, .38), 0 2px 3px rgba(0, 0, 0, .42);
-    --md-elev-5: 0 8px 12px 6px rgba(0, 0, 0, .38), 0 4px 4px rgba(0, 0, 0, .44);
+    --md-elev-1: 0 1px 2px rgba(0, 0, 0, .32), 0 1px 3px 1px rgba(0, 0, 0, .22);
+    --md-elev-2: 0 1px 2px rgba(0, 0, 0, .32), 0 2px 6px 2px rgba(0, 0, 0, .26);
+    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .30);
+    --md-elev-4: 0 6px 10px 4px rgba(0, 0, 0, .28), 0 2px 3px rgba(0, 0, 0, .32);
+    --md-elev-5: 0 8px 12px 6px rgba(0, 0, 0, .30), 0 4px 4px rgba(0, 0, 0, .34);
 }
 
 /* ==========================================================================
@@ -306,7 +311,7 @@ code, pre { font-family: "Roboto Mono", "JetBrains Mono", Consolas, monospace; }
 code {
     padding: 2px 6px;
     border-radius: var(--md-shape-xs);
-    background: var(--md-surface-container-high);
+    background: var(--md-surface-container-highest);
     color: var(--md-on-surface);
     font-size: .92em;
 }
@@ -325,7 +330,7 @@ blockquote {
     padding: 12px 20px;
     border-left: 4px solid var(--md-primary);
     border-radius: var(--md-radius-list);
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-high);
     color: var(--md-on-surface-variant);
 }
 
@@ -394,8 +399,17 @@ html.md3-theme-changing * {
     align-items: start;
 }
 .md3-layout > * { min-width: 0; }
+/* 首页：两栏等高，侧栏最后一张卡片吸收剩余高度，使两栏底边对齐 */
+.md3-layout.is-stretch { align-items: stretch; }
+.md3-layout.is-stretch > .md3-side { height: 100%; }
+.md3-layout.is-stretch > .md3-side > :last-child { flex: 1 1 auto; }
+/* 主卡改为纵向 flex：多出来的高度平分给每条文章行，而不是堆在列表卡片底部 */
+.md3-layout.is-stretch > section:first-child { display: flex; flex-direction: column; }
+.md3-layout.is-stretch > section:first-child > .md3-post-list { flex: 1 1 auto; }
+.md3-layout.is-stretch > section:first-child > .md3-post-list > .md3-post-item { flex: 1 1 0; }
 @media (max-width: 980px) {
     .md3-layout { grid-template-columns: minmax(0, 1fr); }
+    .md3-layout.is-stretch > .md3-side > :last-child { flex: 0 0 auto; }
 }
 
 /* 页脚：用 tonal 色阶分区，不画分隔线 */
@@ -432,8 +446,7 @@ html.md3-theme-changing * {
     white-space: nowrap;
     cursor: pointer;
     overflow: hidden;
-    transition: box-shadow var(--md-dur-short) var(--md-ease-standard),
-    background-color var(--md-dur-short) var(--md-ease-standard),
+    transition: background-color var(--md-dur-short) var(--md-ease-standard),
     color var(--md-dur-short) var(--md-ease-standard),
     transform var(--md-dur-short) var(--md-ease-standard);
 }
@@ -446,7 +459,7 @@ html.md3-theme-changing * {
     transition: opacity var(--md-dur-short) var(--md-ease-standard);
     pointer-events: none;
 }
-.md3-btn:hover { box-shadow: var(--md-elev-1); }
+/* 按钮按压/悬停一律用 state layer 表达，不叠加阴影 */
 .md3-btn:hover::before { opacity: .08; }
 .md3-btn:focus-visible::before { opacity: .10; }
 .md3-btn:active::before { opacity: .12; }
@@ -457,22 +470,18 @@ html.md3-theme-changing * {
 .md3-btn.is-tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .md3-btn.is-following { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .md3-btn.is-outlined { background: transparent; color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-outline); }
-.md3-btn.is-outlined:hover { box-shadow: inset 0 0 0 1px var(--md-outline), var(--md-elev-1); }
 .md3-btn.is-text { background: transparent; color: var(--md-primary); padding: 0 12px; }
-.md3-btn.is-text:hover { box-shadow: none; }
-.md3-btn.is-elevated { background: var(--md-surface-container-low); color: var(--md-primary); box-shadow: var(--md-elev-1); }
-.md3-btn.is-elevated:hover { box-shadow: var(--md-elev-2); }
+/* is-elevated 保留类名以兼容既有模板，但实现改为 tonal 填充（已统一去阴影） */
+.md3-btn.is-elevated { background: var(--md-surface-container-high); color: var(--md-primary); }
 .md3-btn.is-danger { background: var(--md-error); color: var(--md-on-error); }
 .md3-btn.is-danger-tonal { background: var(--md-error-container); color: var(--md-on-error-container); }
 .md3-btn.is-danger-text { background: transparent; color: var(--md-error); padding: 0 12px; }
-.md3-btn.is-danger-text:hover { box-shadow: none; }
 .md3-btn.is-small { min-height: 32px; padding: 0 16px; font: var(--md-type-label-m); letter-spacing: var(--md-track-label-m); gap: 6px; }
 .md3-btn.is-small svg { width: 16px; height: 16px; flex-basis: 16px; }
 .md3-btn.is-large { min-height: 48px; padding: 0 32px; }
 .md3-btn.is-block { display: flex; width: 100%; }
 .md3-btn[disabled], .md3-btn.is-disabled {
     cursor: not-allowed;
-    box-shadow: none;
     opacity: .38;
     pointer-events: none;
 }
@@ -504,7 +513,7 @@ html.md3-theme-changing * {
 .md3-icon-btn.is-filled { background: var(--md-surface-container-highest); }
 .md3-icon-btn.is-tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
-/* FAB */
+/* FAB —— 真正浮在内容之上，保留 MD3 elevation 3；返回顶部按钮复用此样式 */
 .md3-fab {
     position: fixed;
     right: 24px;
@@ -531,12 +540,26 @@ html.md3-theme-changing * {
 .md3-fab:active { transform: scale(.97); }
 .md3-fab svg { width: 24px; height: 24px; fill: currentColor; }
 
+/* 返回顶部 FAB：滚动到位前不占位、不拦截点击，出现时用 scale + fade 入场 */
+.md3-back-top {
+    opacity: 0;
+    transform: translateY(16px) scale(.8);
+    pointer-events: none;
+    transition: opacity var(--md-dur-exit) var(--md-ease-standard),
+    transform var(--md-dur-enter) var(--md-ease-emphasized-decelerate),
+    box-shadow var(--md-dur-short) var(--md-ease-standard);
+}
+.md3-back-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+/* 页面没有 data-md3-theme-slot 时，外观触发器会退化为右下角 FAB，
+   返回顶部按钮自动上移一档避让，避免两个 FAB 叠在一起。 */
+body:has(> .md3-fab.md3-theme-trigger) .md3-back-top { bottom: 96px; }
+
 /* Segmented button：tonal 轨道 + 选中态胶囊，不画描边 */
 .md3-segment {
     display: inline-flex;
     border-radius: var(--md-radius-pill);
     overflow: hidden;
-    background: var(--md-surface-container-high);
+    background: var(--md-surface-container-highest);
 }
 .md3-segment > button {
     position: relative;
@@ -574,18 +597,19 @@ html.md3-theme-changing * {
 /* ==========================================================================
    5. Cards / surfaces
    ========================================================================== */
-/* Card = medium 12。overflow:hidden 让 full-bleed 的列表行在卡片圆角处被正确裁剪，
-   不会出现「方角悬停态压在圆角卡片上」的破面。 */
+/* Card = medium 12。层级完全走 tonal 色阶：页面 surface → 卡片 container →
+   卡内分区 high → 控件 highest，不叠阴影。overflow:hidden 让 full-bleed 的列表行
+   在卡片圆角处被正确裁剪，不会出现「方角悬停态压在圆角卡片上」的破面。 */
 .md3-card {
-    background: var(--md-surface-container-lowest);
+    background: var(--md-surface-container);
     border-radius: var(--md-radius-card);
-    box-shadow: var(--md-elev-1);
     color: var(--md-on-surface);
     overflow: hidden;
 }
-.md3-card.is-filled { background: var(--md-surface-container-highest); box-shadow: none; }
+.md3-card.is-filled { background: var(--md-surface-container-high); }
 .md3-card.is-outlined { background: var(--md-surface); box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
-.md3-card.is-tonal { background: var(--md-surface-container); box-shadow: none; }
+.md3-card.is-tonal { background: var(--md-surface-container-high); }
+.md3-card.is-elevated { background: var(--md-surface-container-low); box-shadow: var(--md-elev-1); }
 
 .md3-card-header {
     display: flex;
@@ -616,7 +640,7 @@ html.md3-theme-changing * {
     padding: 0 var(--md-space-4);
     border: 0;
     border-radius: var(--md-radius-chip);
-    background: var(--md-surface-container-high);
+    background: var(--md-surface-container-highest);
     color: var(--md-on-surface-variant);
     font: var(--md-type-label-l);
     letter-spacing: var(--md-track-label-l);
@@ -626,12 +650,12 @@ html.md3-theme-changing * {
     color var(--md-dur-short) var(--md-ease-standard),
     transform var(--md-dur-short) var(--md-ease-emphasized);
 }
-.md3-chip:hover { background: var(--md-surface-container-highest); color: var(--md-on-surface); }
+.md3-chip:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
 .md3-chip.is-selected, .md3-chip.is-active {
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
 }
-.md3-chip.is-suggestion { background: var(--md-surface-container); }
+.md3-chip.is-suggestion { background: var(--md-surface-container-high); }
 .md3-chip svg { width: 16px; height: 16px; fill: currentColor; }
 
 .md3-badge {
@@ -723,29 +747,71 @@ html.md3-theme-changing * {
 /* ==========================================================================
    8. Text fields / selects / checkbox / switch
    ========================================================================== */
+/* 默认变体 = M3 filled text field：container-highest 填充 + 顶部 4px 圆角 +
+   底部 1px 指示线，聚焦时指示线变 2px 主色。标签浮在框内左上角，
+   有值或聚焦时上移并缩小（由 material3.js 加 .is-floated，:has(:focus) 作为无 JS 兜底）。 */
 .md3-field { position: relative; display: flex; flex-direction: column; gap: var(--md-space-2); min-width: 0; }
 .md3-field > label {
-    font: var(--md-type-label-m);
-    letter-spacing: var(--md-track-label-m);
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1;
+    font: var(--md-type-body-l);
+    letter-spacing: var(--md-track-body-l);
+    color: var(--md-on-surface-variant);
+    transform-origin: left top;
+    pointer-events: none;
+    transition: transform var(--md-dur-short) var(--md-ease-emphasized),
+    color var(--md-dur-short) var(--md-ease-standard);
+}
+.md3-field.is-floated > label,
+.md3-field:has(> :is(input, textarea, select):focus) > label {
+    transform: translateY(-10px) scale(.75);
     color: var(--md-on-surface-variant);
 }
+.md3-field:has(> :is(input, textarea, select):focus) > label { color: var(--md-primary); }
+/* textarea 的标签浮在首行，位移量更小 */
+.md3-field:has(> textarea) > label { top: 18px; }
+.md3-field.is-floated:has(> textarea) > label,
+.md3-field:has(> textarea:focus) > label { transform: translateY(-8px) scale(.75); }
+/* 日期时间类控件空值时浏览器仍会画原生占位（----/--/--），标签必须始终上浮避开；
+   同时把原生文字区下移到标签下方。 */
+.md3-field:has(> :is(input[type="date"], input[type="datetime-local"], input[type="month"], input[type="week"], input[type="time"])) > label {
+    transform: translateY(-10px) scale(.75);
+}
+.md3-field > :is(input[type="date"], input[type="datetime-local"], input[type="month"], input[type="week"], input[type="time"]) {
+    padding-top: 22px;
+}
+
 .md3-field > input,
 .md3-field > textarea,
 .md3-field > select,
 .md3-input {
     width: 100%;
-    min-height: 48px;
-    padding: 12px 16px;
-    border: 1px solid var(--md-outline);
-    border-radius: var(--md-radius-field);
-    background: var(--md-surface);
+    min-height: 56px;
+    padding: 24px 16px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--md-outline);
+    border-radius: var(--md-radius-field) var(--md-radius-field) 0 0;
+    background: var(--md-surface-container-highest);
     color: var(--md-on-surface);
     font: var(--md-type-body-l);
     letter-spacing: var(--md-track-body-l);
     transition: border-color var(--md-dur-short) var(--md-ease-standard),
-    box-shadow var(--md-dur-short) var(--md-ease-standard);
+    background-color var(--md-dur-short) var(--md-ease-standard);
 }
-.md3-field > textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+.md3-field > textarea { min-height: 132px; padding-top: 28px; resize: vertical; line-height: 1.6; }
+/* 标签上浮前占位符与标签重叠，因此只有聚焦/已上浮时才显示占位符 */
+.md3-field > input::placeholder,
+.md3-field > textarea::placeholder,
+.md3-input::placeholder { color: var(--md-on-surface-variant); opacity: 0; transition: opacity var(--md-dur-short) var(--md-ease-standard); }
+.md3-field.is-floated > input::placeholder,
+.md3-field.is-floated > textarea::placeholder,
+.md3-field > input:focus::placeholder,
+.md3-field > textarea:focus::placeholder { opacity: .7; }
+/* 日期时间控件：原生占位不是 ::placeholder，不能用 opacity 隐藏，靠浮动标签避让 */
+/* 独立使用的 .md3-input（验证码等）没有浮动标签，保留常规内边距 */
+.md3-input { min-height: 56px; padding: 12px 16px; }
 .md3-field > select,
 select.md3-input {
     appearance: none;
@@ -758,41 +824,38 @@ select.md3-input {
 .md3-field > input:hover,
 .md3-field > textarea:hover,
 .md3-field > select:hover,
-.md3-input:hover { border-color: var(--md-on-surface-variant); }
+.md3-input:hover { border-bottom-color: var(--md-on-surface-variant); }
 .md3-field > input:focus,
 .md3-field > textarea:focus,
 .md3-field > select:focus,
 .md3-input:focus {
     outline: none;
-    border-color: var(--md-primary);
-    box-shadow: inset 0 0 0 1px var(--md-primary);
+    border-bottom: 2px solid var(--md-primary);
+    /* 2px 指示线不改变盒模型：用 padding-bottom 补偿，保持文字位置不跳 */
+    padding-bottom: 7px;
 }
-.md3-field > input::placeholder,
-.md3-field > textarea::placeholder,
-.md3-input::placeholder { color: var(--md-on-surface-variant); opacity: .7; }
-.md3-field > input[disabled],
+.md3-field > textarea:focus { padding-bottom: 7px; }
 .md3-field > input:disabled { background: var(--md-surface-container); color: var(--md-on-surface-variant); cursor: not-allowed; }
 .md3-field-hint { font: var(--md-type-body-s); letter-spacing: var(--md-track-body-s); color: var(--md-on-surface-variant); }
 .md3-field-error { font: var(--md-type-body-s); color: var(--md-error); }
 .md3-field.is-error > input,
 .md3-field.is-error > textarea,
-.md3-field.is-error > select { border-color: var(--md-error); }
+.md3-field.is-error > select { border-bottom-color: var(--md-error); }
+.md3-field.is-error > label { color: var(--md-error); }
 
-/* Filled text field（M3 filled 变体） */
-.md3-field.is-filled > input,
-.md3-field.is-filled > textarea,
-.md3-field.is-filled > select {
-    border: 0;
-    border-bottom: 1px solid var(--md-outline);
-    border-radius: var(--md-radius-field) var(--md-radius-field) 0 0;
-    background: var(--md-surface-container-highest);
+/* Outlined 变体：仅在需要与 filled 区分时显式使用（描边降为 outline-variant） */
+.md3-field.is-outlined > input,
+.md3-field.is-outlined > textarea,
+.md3-field.is-outlined > select {
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-radius-field);
+    background: transparent;
 }
-.md3-field.is-filled > input:focus,
-.md3-field.is-filled > textarea:focus,
-.md3-field.is-filled > select:focus {
-    border-bottom: 2px solid var(--md-primary);
-    box-shadow: none;
+.md3-field.is-outlined > :is(input, textarea, select):focus {
+    border: 2px solid var(--md-primary);
+    padding: 23px 15px 7px;
 }
+.md3-field.is-outlined > textarea:focus { padding-top: 27px; }
 
 /* 表单栅格 */
 .md3-form-grid {
@@ -866,18 +929,31 @@ select.md3-input {
 .md3-switch input:checked { background: var(--md-primary); box-shadow: none; }
 .md3-switch input:checked::after { transform: translateX(20px) scale(1.4); background: var(--md-on-primary); }
 
-/* 验证码：标签独占一行，输入框与图片在同一行内居中对齐 */
-.md3-captcha-field { flex: 1 1 200px; }
-.md3-captcha-row { display: flex; align-items: center; gap: var(--md-gap-inline); flex-wrap: wrap; }
-.md3-captcha-row .md3-input { flex: 1 1 200px; min-width: 0; }
+/* 验证码：与其他字段同构的 filled 文本框（标签浮在框内），图片与框底对齐。 */
+/* 不写 flex-grow/basis：纵向 stack 里 flex-basis 会变成 200px 高度，撑出大片空白 */
+.md3-captcha-field { flex: 0 0 auto; min-width: 0; }
+.md3-captcha-row { display: flex; align-items: flex-end; gap: var(--md-gap-inline); flex-wrap: nowrap; }
+.md3-captcha-row .md3-captcha-input { flex: 1 1 0; min-width: 0; }
+/* 验证码行整体压缩到 48px：标签在框内上方，聚焦时上浮 */
+.md3-captcha-input > input {
+    min-height: 48px;
+    padding: 22px 12px 6px;
+}
+.md3-captcha-input > label { top: 12px; left: 12px; }
+.md3-captcha-input.is-floated > label,
+.md3-captcha-input:has(> input:focus) > label { transform: translateY(-8px) scale(.75); }
 .md3-captcha {
     height: 48px;
-    width: 132px;
-    flex: 0 0 auto;
-    border-radius: var(--md-radius-field);
-    background: var(--md-surface-container-high);
+    width: 120px;
+    flex: 0 0 120px;
+    border-radius: var(--md-radius-field) var(--md-radius-field) 0 0;
+    background: var(--md-surface-container-highest);
     object-fit: cover;
     cursor: pointer;
+}
+@media (max-width: 520px) {
+    .md3-captcha-row { flex-wrap: wrap; }
+    .md3-captcha-row .md3-captcha-input { flex: 1 1 100%; }
 }
 
 /* ==========================================================================
@@ -1009,7 +1085,7 @@ select.md3-input {
     font: var(--md-type-label-m);
     letter-spacing: var(--md-track-label-m);
     color: var(--md-on-surface-variant);
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-high);
     white-space: nowrap;
 }
 .md3-card > .md3-table-wrap .md3-table thead th:first-child,
@@ -1039,8 +1115,8 @@ select.md3-input {
     min-width: 200px;
     padding: var(--md-space-2);
     border-radius: var(--md-radius-menu);
-    background: var(--md-surface-container);
-    box-shadow: var(--md-elev-2);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elev-3);
     opacity: 0;
     transform: scale(.96);
     transform-origin: top right;
@@ -1183,7 +1259,7 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
     max-height: calc(100vh - 100px);
     padding: var(--md-pad-card);
     border-radius: var(--md-radius-dialog);
-    background: var(--md-surface-container-low);
+    background: var(--md-surface-container-high);
     box-shadow: var(--md-elev-3);
     color: var(--md-on-surface);
     overflow-y: auto;
@@ -1201,7 +1277,7 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
     top: calc(100% + 8px);
     right: 0;
     width: min(360px, calc(100vw - 32px));
-    max-height: calc(100vh - 96px);
+    max-height: calc(100vh - 32px);
 }
 .md3-sheet-header { display: flex; align-items: center; gap: 12px; }
 .md3-sheet-header h2 { margin: 0; font: var(--md-type-title-l); }
@@ -1216,7 +1292,15 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
 }
 .md3-sheet .md3-segment { width: 100%; }
 .md3-sheet .md3-segment > button { flex: 1 1 0; padding: 0 8px; }
-.md3-swatches { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* 五个色点与上方分段按钮同宽，首尾色点严格贴齐按钮左右边缘 */
+.md3-swatches {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
 .md3-swatch {
     position: relative;
     width: 44px;
@@ -1230,9 +1314,18 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
     transition: transform var(--md-dur-short) var(--md-ease-emphasized);
 }
 .md3-swatch:hover { transform: scale(1.08); }
-.md3-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--md-surface-container-low), 0 0 0 6px var(--swatch, var(--md-primary)); }
+.md3-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--md-surface-container-high), 0 0 0 6px var(--swatch, var(--md-primary)); }
 .md3-palette-name { margin-top: 14px; font: var(--md-type-label-m); color: var(--md-on-surface-variant); }
-.md3-sheet-foot { margin-top: 20px; padding: 16px 16px 0; border-radius: var(--md-radius-field); background: var(--md-surface-container); font: var(--md-type-body-s); color: var(--md-on-surface-variant); }
+.md3-sheet-foot { margin-top: 16px; padding: 16px; border-radius: var(--md-radius-card); background: var(--md-surface-container-highest); font: var(--md-type-body-s); color: var(--md-on-surface-variant); }
+
+/* 语言面板：与外观 / 通知共用 sheet 容器、圆角与阴影 */
+.md3-lang-panel { width: 320px; }
+.md3-lang-panel .md3-sheet-sub { margin-bottom: 12px; }
+.md3-lang-item { min-height: 56px; border-radius: var(--md-radius-list); }
+.md3-lang-item svg:first-child { width: 22px; height: 22px; fill: currentColor; }
+.md3-lang-check { margin-left: auto; width: 20px; height: 20px; opacity: 0; color: var(--md-primary); }
+.md3-lang-item.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.md3-lang-item.is-active .md3-lang-check { opacity: 1; }
 
 @media (max-width: 640px) {
     .md3-sheet {
@@ -1298,7 +1391,7 @@ dialog.md3-dialog.is-compact { width: min(400px, calc(100vw - 48px)); }
     transition: background-color var(--md-dur-short) var(--md-ease-standard);
 }
 .md3-notice-item:hover { background: var(--md-state-hover); }
-.md3-notice-item.is-unread { background: var(--md-surface-container); }
+.md3-notice-item.is-unread { background: var(--md-surface-container-high); }
 .md3-notice-avatar { width: 40px; height: 40px; border-radius: var(--md-radius-pill); object-fit: cover; flex: 0 0 40px; }
 .md3-notice-main { min-width: 0; flex: 1 1 auto; }
 .md3-notice-line { display: flex; align-items: baseline; gap: var(--md-space-2); }

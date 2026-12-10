@@ -133,7 +133,7 @@ public class SWBlogAdminController {
         model.addAttribute("allTitle", allTitle);
         SWBlogUser currentAdmin = (SWBlogUser) request.getSession().getAttribute(Constants.USER_SESSION_KEY);
         model.addAttribute("adminName", currentAdmin == null ? "" : currentAdmin.getNickName());
-        return "admin/index_v1";
+        return "admin/index-v1";
     }
 
     /** 后台退出即全站退出：统一账号只有一个会话 */
@@ -327,7 +327,7 @@ public class SWBlogAdminController {
     @RequestMapping("/toSiteSettings")
     public String toSiteSettings(Model model) {
         model.addAttribute("configs", siteConfigService.findAll());
-        return "admin/siteSettings";
+        return "admin/site-settings";
     }
 
     @PostMapping("/saveSiteConfig")

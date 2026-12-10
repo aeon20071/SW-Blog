@@ -112,6 +112,14 @@
     }
 
     var sheet, trigger;
+    var langPanel, langToggle;
+
+    /* 三个下拉面板互斥：打开其中一个时关闭另外两个 */
+    function broadcastCloseSheets(exceptId) {
+        document.dispatchEvent(new CustomEvent('md3:close-drop-sheets', {
+            detail: {except: exceptId}
+        }));
+    }
 
     function setOpen(open) {
         if (!sheet || !trigger) { return; }
@@ -119,10 +127,51 @@
         sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (open) {
+            broadcastCloseSheets(sheet.id);
             var first = sheet.querySelector('.md3-segment button[aria-pressed="true"]') ||
                 sheet.querySelector('.md3-segment button');
             if (first) { first.focus({preventScroll: true}); }
         }
+    }
+
+    /* ------------------------------------------------------------------
+     * 语言面板（与外观 / 通知共用 MD3 sheet 形态）
+     * ------------------------------------------------------------------ */
+    function setLangOpen(open) {
+        if (!langPanel || !langToggle) { return; }
+        langPanel.dataset.open = open ? 'true' : 'false';
+        langPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        langToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            broadcastCloseSheets(langPanel.id);
+            var first = langPanel.querySelector('.md3-lang-item');
+            if (first) { first.focus({preventScroll: true}); }
+        }
+    }
+
+    function initLangSheet() {
+        langPanel = document.getElementById('md3-lang-panel');
+        langToggle = document.querySelector('[data-md3-sheet-toggle][aria-controls="md3-lang-panel"]');
+        if (!langPanel || !langToggle) { return; }
+        langPanel.dataset.open = 'false';
+        langToggle.setAttribute('aria-expanded', 'false');
+        langToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setLangOpen(langPanel.dataset.open !== 'true');
+        });
+        var close = langPanel.querySelector('[data-md3-sheet-close]');
+        if (close) {
+            close.addEventListener('click', function () {
+                setLangOpen(false);
+                langToggle.focus();
+            });
+        }
+        langPanel.addEventListener('click', function (e) {
+            if (e.target.closest('a')) { setLangOpen(false); }
+        });
+        document.addEventListener('md3:close-drop-sheets', function (e) {
+            if (!e.detail || e.detail.except !== langPanel.id) { setLangOpen(false); }
+        });
     }
 
     function syncUI() {
@@ -411,6 +460,74 @@
     }
 
     /* ------------------------------------------------------------------
+     * Filled text field 浮动标签
+     * 有值或聚焦时给 .md3-field 加 .is-floated，让标签上移缩小。
+     * CSS 里的 :has(:focus) 只覆盖聚焦态，:placeholder-shown 在部分控件
+     * （select / datetime-local）上不可靠，所以这里统一用 JS 判定。
+     * ------------------------------------------------------------------ */
+    function floatLabels(root) {
+        var fields = Array.prototype.slice.call(
+            (root || document).querySelectorAll('.md3-field')
+        );
+        fields.forEach(function (field) {
+            var control = field.querySelector('input, textarea, select');
+            if (!control) { return; }
+            var sync = function () {
+                var type = (control.type || '').toLowerCase();
+                /* 日期时间类控件空值时浏览器仍会画原生占位（----/--/--），必须让标签上浮避开 */
+                var alwaysFloated = type === 'checkbox' || type === 'radio' || type === 'file' ||
+                    type === 'date' || type === 'datetime-local' || type === 'month' ||
+                    type === 'week' || type === 'time' || control.tagName === 'SELECT';
+                var has = alwaysFloated ? true : String(control.value || '').length > 0;
+                field.classList.toggle('is-floated', has || document.activeElement === control);
+            };
+            ['input', 'change', 'focus', 'blur'].forEach(function (evt) {
+                control.addEventListener(evt, sync);
+            });
+            sync();
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * 返回顶部 FAB
+     * 滚动超过一屏后以 scale + fade 入场；点击平滑滚回顶部。
+     * 尊重 prefers-reduced-motion（退化为瞬时滚动）。
+     * ------------------------------------------------------------------ */
+    var ICON_TOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 4 12h5v8h6v-8h5L12 4Z"/></svg>';
+    function backToTop() {
+        if (document.querySelector('.md3-back-top')) { return; }
+        var btn = make('button', 'md3-fab md3-back-top', ICON_TOP);
+        btn.type = 'button';
+        btn.setAttribute('aria-label', '回到顶部');
+        btn.setAttribute('title', '回到顶部');
+        btn.tabIndex = -1;
+        document.body.appendChild(btn);
+
+        btn.addEventListener('click', function () {
+            window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+            /* 焦点回到文档顶部，避免键盘用户焦点仍停在按钮上 */
+            var main = document.querySelector('main');
+            if (main) {
+                main.setAttribute('tabindex', '-1');
+                main.focus({preventScroll: true});
+            }
+        });
+
+        var ticking = false;
+        var update = function () {
+            var show = window.scrollY > Math.max(320, window.innerHeight * 0.6);
+            btn.classList.toggle('is-visible', show);
+            /* 隐藏时不参与 Tab 序列 */
+            btn.tabIndex = show ? 0 : -1;
+            ticking = false;
+        };
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, {passive: true});
+        update();
+    }
+
+    /* ------------------------------------------------------------------
      * 启动
      * ------------------------------------------------------------------ */
     function init() {
@@ -421,19 +538,30 @@
         trigger = mountTrigger(sheet);
         syncUI();
         initMenus();
+        initLangSheet();
 
         trigger.addEventListener('click', function (e) {
             e.stopPropagation();
             setOpen(sheet.dataset.open !== 'true');
         });
+        document.addEventListener('md3:close-drop-sheets', function (e) {
+            if (!e.detail || e.detail.except !== sheet.id) { setOpen(false); }
+        });
         document.addEventListener('pointerdown', function (e) {
             if (sheet.dataset.open === 'true' &&
                 !sheet.contains(e.target) && !trigger.contains(e.target)) { setOpen(false); }
+            if (langPanel && langPanel.dataset.open === 'true' &&
+                !langPanel.contains(e.target) && !langToggle.contains(e.target)) { setLangOpen(false); }
             if (openMenu && !openMenu.anchor.contains(e.target)) { closeMenu(false); }
         });
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') { return; }
             if (openMenu) { closeMenu(true); return; }
+            if (langPanel && langPanel.dataset.open === 'true') {
+                setLangOpen(false);
+                langToggle.focus();
+                return;
+            }
             if (sheet.dataset.open === 'true') { setOpen(false); trigger.focus(); }
         });
         document.addEventListener('pointerdown', ripple);
@@ -456,6 +584,8 @@
         pageEnter();
         containerTransform();
         microInteractions();
+        floatLabels();
+        backToTop();
 
         /* ?md3ui=theme 可直接打开外观面板，便于分享/调试 */
         try {
@@ -470,4 +600,8 @@
     } else {
         init();
     }
+
+    /* 供动态插入的表单（弹窗）补做浮动标签初始化 */
+    window.MD3 = window.MD3 || {};
+    window.MD3.floatLabels = floatLabels;
 })(window, document);
