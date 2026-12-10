@@ -65,18 +65,6 @@
                     <div class="md3-prose detail-body photos" th:utext="${swBlogPost.postContent}"></div>
                 </div>
 
-                <!-- 相关阅读 -->
-                <div class="md3-related-inline"
-                     th:if="${tagRelatedPosts != null and !#lists.isEmpty(tagRelatedPosts)}">
-                    <h2 class="md3-section-title"><span th:text="#{detail.related}">相关阅读</span> <small th:text="#{detail.related.by_tag}">按共同标签推荐</small></h2>
-                    <ul class="md3-related-list">
-                        <li th:each="rp : ${tagRelatedPosts}">
-                            <a th:href="@{'/detail/'+${rp.postId}}" th:text="${rp.postTitle}">相关文章</a>
-                            <span th:text="#{detail.related.views(${rp.postViews})}">0 阅读</span>
-                        </li>
-                    </ul>
-                </div>
-
                 <!-- 互动条：收藏 / 点赞 / 分享 -->
                 <div class="md3-action-bar">
                     <button type="button" class="md3-action-btn" id="collectBtn"
@@ -265,9 +253,7 @@
                 <nav class="md3-toc" id="md3Toc" th:attr="aria-label=#{detail.toc}"></nav>
             </aside>
 
-            <aside th:replace="header::side-announce"></aside>
-            <aside th:replace="header::side-hot"></aside>
-
+            <!-- v3.14.1 侧栏顺序：目录 → 相关文章 → 协会公告(最新3条) → 本周热议 -->
             <aside class="md3-card md3-sidecard" th:if="${relatedPosts != null and !#lists.isEmpty(relatedPosts)}">
                 <div class="md3-sidecard-head">
                     <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2ZM9 20h6v1H9v-1Z"/></svg></span>
@@ -283,7 +269,24 @@
                 </ul>
             </aside>
 
-            <aside th:replace="header::side-resources"></aside>
+            <aside class="md3-card md3-sidecard">
+                <div class="md3-sidecard-head">
+                    <span class="md3-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 16.5 12ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z"/></svg></span>
+                    <span class="md3-sidecard-title" th:text="#{side.announce}">协会公告</span>
+                    <span class="md3-side-count" th:text="#{side.announce.count(${#lists.size(allTitle) > 3 ? 3 : #lists.size(allTitle)})}">3 条</span>
+                </div>
+                <ul class="md3-side-list">
+                    <li th:each="title,titleStat : ${allTitle}" th:if="${titleStat.count <= 3}">
+                        <span class="md3-side-dot"></span>
+                        <a class="md3-side-link" th:href="${title.getTurl()}" target="_blank" rel="noopener" th:text="${title.getTitle()}">协会公告</a>
+                        <span class="md3-side-meta">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7v7h2V5h-9v2h7L7 17Z"/></svg>
+                        </span>
+                    </li>
+                </ul>
+            </aside>
+
+            <aside th:replace="header::side-hot"></aside>
         </div>
     </div>
 </main>

@@ -399,14 +399,11 @@ html.md3-theme-changing * {
     align-items: start;
 }
 .md3-layout > * { min-width: 0; }
-/* 首页：两栏等高，侧栏最后一张卡片吸收剩余高度，使两栏底边对齐 */
+/* 首页：两栏等高，侧栏最后一张卡片吸收剩余高度，使两栏底边对齐。
+   文章行保持自然高度，不随页面高度拉伸——否则末页篇数少时每行会被拉得异常高。 */
 .md3-layout.is-stretch { align-items: stretch; }
-.md3-layout.is-stretch > .md3-side { height: 100%; }
+.md3-layout.is-stretch > .md3-side { height: 100%; display: flex; flex-direction: column; }
 .md3-layout.is-stretch > .md3-side > :last-child { flex: 1 1 auto; }
-/* 主卡改为纵向 flex：多出来的高度平分给每条文章行，而不是堆在列表卡片底部 */
-.md3-layout.is-stretch > section:first-child { display: flex; flex-direction: column; }
-.md3-layout.is-stretch > section:first-child > .md3-post-list { flex: 1 1 auto; }
-.md3-layout.is-stretch > section:first-child > .md3-post-list > .md3-post-item { flex: 1 1 0; }
 @media (max-width: 980px) {
     .md3-layout { grid-template-columns: minmax(0, 1fr); }
     .md3-layout.is-stretch > .md3-side > :last-child { flex: 0 0 auto; }

@@ -106,10 +106,9 @@ public class SWBlogPostController {
         request.setAttribute("jsonLd", jsonLd);
         request.setAttribute("commentSort", "hot".equals(commentSort) ? "hot" : "new");
 
-        // v3.2.0 标签与相关文章
+        // v3.14.1 标签与相关文章：侧栏统一用「共同标签」逻辑（比同分类更贴合主题相关性）
         request.setAttribute("postTags", swBlogTagService.tagsOfPost(postId));
-        request.setAttribute("relatedPosts", swBlogPostService.getRelatedPosts(postId, swBlogPost.getPostCategoryId(), 5));
-        request.setAttribute("tagRelatedPosts", swBlogPostService.getRelatedPostsByTags(postId, 4));
+        request.setAttribute("relatedPosts", swBlogPostService.getRelatedPostsByTags(postId, 5));
         request.setAttribute("uniqueVisitors", viewService.countUniqueVisitors(postId));
 
         // 发帖用户信息

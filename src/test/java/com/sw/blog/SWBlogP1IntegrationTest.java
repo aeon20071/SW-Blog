@@ -134,4 +134,34 @@ class SWBlogP1IntegrationTest {
         assertTrue(html.contains("</article>"), "article 未正确闭合");
         assertTrue(html.contains("id=\"comments\""), "评论区缺失");
     }
+
+    @Test
+    void detailPageSidebarOrderAndSingleRelatedBlock() throws Exception {
+        // v3.14.1：正文末尾「相关阅读」已取消；侧栏顺序为 目录 → 相关文章 → 协会公告 → 本周热议，
+        // 且不再渲染「协会常用资源」卡片。
+        MvcResult result = mvc.perform(get("/detail/21").session(adminSession))
+                .andExpect(status().isOk()).andReturn();
+        String html = result.getResponse().getContentAsString();
+        assertFalse(html.contains("md3-related-inline"), "正文末尾相关阅读未移除");
+        assertFalse(html.contains("协会常用资源"), "详情页不应出现协会常用资源卡片");
+
+        // 侧栏卡片标题按渲染顺序提取，逐一核对先后
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("md3-sidecard-title\"[^>]*>\\s*([^<]+?)\\s*<").matcher(html);
+        java.util.List<String> titles = new java.util.ArrayList<>();
+        while (matcher.find()) { titles.add(matcher.group(1).trim()); }
+        int toc = titles.indexOf("本页目录");
+        int related = titles.indexOf("相关文章");
+        int announce = titles.indexOf("协会公告");
+        int hot = titles.indexOf("本周热议");
+        assertTrue(toc >= 0 && related > toc && announce > related && hot > announce,
+                "侧栏顺序错乱: " + titles);
+
+        // 协会公告在详情页最多 3 条
+        int annPos = html.lastIndexOf("协会公告");
+        int hotPos = html.lastIndexOf("本周热议");
+        String annBlock = html.substring(annPos, hotPos);
+        int items = annBlock.split("md3-side-link", -1).length - 1;
+        assertTrue(items <= 3, "详情页协会公告超过 3 条: " + items);
+    }
 }
